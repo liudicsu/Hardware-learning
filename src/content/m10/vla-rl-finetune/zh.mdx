@@ -538,10 +538,644 @@ distinct from advantage filtering/10.6 HIL-SERL; consistency head not reproduced
 4.（45 min）运行同数据完整表格对照，副本改变 α/η，保留全部结果，不只挑最好臂。
 5.（30 min）列出在线下跌实验和一致性头训练还缺什么，说明本例及优势过滤为何不复现10.6 HIL-SERL。
 
+## 官方 SARM / RA-BC 公式与 κ 默认值 0.01
+
+前面的部分保持原样：四类 VLA 改进阅读地图，SimpleVLA-RL / π*0.6 / ResiP / Policy Decorator 的阅读，可选的优势过滤玩具，以及已有的 Cal-ConRFT 练习。本页已在上文的 SARM + RA-BC 一节用散文写过 κ 的三段规则：超过阈值 κ 时权重为 1，0 到 κ 之间是软权重，进度倒退时权重为 0。本节不把该规则写成站点上的新内容。这里补的是本页从未写出的官方归一化进度公式、官方 RA-BC 方程 8–9 的 clip 公式，以及官方数值默认。
+
+此处引用的正文按 `huggingface/lerobot` tip `aa2cdaeffedf0919f8a9e3ca26fa21d5fdbb3cea` 重读（以文档为准）：官方 [SARM 页面](https://raw.githubusercontent.com/huggingface/lerobot/aa2cdaeffedf0919f8a9e3ca26fa21d5fdbb3cea/docs/source/sarm.mdx)。同一 tip 下的配套 `rabc.py` 只为避免发明 μ、σ 的总体（已声明进度增量的均值与总体标准差）而打开。本节不把任何额外的实现下限或事后权重重标定写成官方文档约定。官方正文没有给出官方 SARM 默认 `chunk_size`；本节也不发明一个。`compute_rabc_weights`、`lerobot-train`、GPU 训练和真实 SARM 模型：本页未运行。
+
+### 官方公式与默认值
+
+官方公式 (2)，以文档为准，用数据集级时间比例 `ᾱ_k`（存在 `meta/temporal_proportions_*.json`）把原始的阶段+τ 目标换成 `[0, 1]` 里的归一化进度：
+
+<Formula label="sarm-progress">{'progress_t = P_{k-1} + ᾱ_k × τ_t'}</Formula>
+
+其中 `τ_t = (t − s_k) / (e_k − s_k)` 是子任务内归一化时间，`P_{k-1}` 是累计先验（前面各子任务比例之和），`ᾱ_k` 是子任务 k 的时间比例。这就是为什么即使示范长度不同，相同的任务状态也可以对应相同的官方进度。
+
+官方 RA-BC，以文档为准，再用官方 `φ`（即上面的 `progress_t`）构造进度增量：
+
+<Formula label="rabc-delta">{'r_i = φ(o_{t+Δ}) − φ(o_t)'}</Formula>
+
+`Δ` 是策略的 `chunk_size`。官方页面没有给出该 `chunk_size` 的官方 SARM 默认值；玩具只用一个已声明的教学 `Δ`。
+
+加权遵循官方方程 8–9，以文档为准：
+
+<Formula label="rabc-soft">{'w̃_i = clip((r_i − (μ − 2σ)) / (4σ + ε), 0, 1)'}</Formula>
+
+<Formula label="rabc-final">{'w_i = 𝟙{r_i > κ} + 𝟙{0 ≤ r_i ≤ κ} × w̃_i'}</Formula>
+
+官方 CLI 默认，以文档为准：`--sample_weighting.kappa=0.01`（“Threshold κ for high-quality samples”）和 `--sample_weighting.epsilon=1e-6`（“Small constant for numerical stability”）。μ 和 σ 是已声明 `r_i` 列表的均值与总体标准差（配套实现用 `np.mean` / `np.std`，默认 `ddof=0`，对所有有效进度增量）。玩具里已声明语料的均值本身已经 ≥ 0，并打印方程 8–9 的官方原始 `w_i`。
+
+官方警示，以文档为准：默认 `kappa=0.01` “was tuned for the paper’s T-shirt folding task (~90s episodes at 30fps)”，应按记录的 `sample_weighting/delta_mean` 和 `sample_weighting/delta_std` 重调。若 `sample_weight_mean_weight ≈ 1.0`，则 κ 过低，多数样本满足 `delta > kappa` 并绕过软加权，“RA-BC becomes equivalent to vanilla BC.”
+
+<Resource id="lerobot-sarm" />
+
+### 公平设定
+
+`sarm_rabc_official_weight_toy.py` 是**合成**的，只用标准库。**模型假定:** 已声明的教学示范和已声明的教学增量，不是官方数据集数值，也不是论文测量。官方 `κ=0.01` 和官方 `ε=1e-6`。教学 `Δ=5` 不是官方 SARM 默认 `chunk_size`。教学时间比例 `ᾱ=(0.2000, 0.5000, 0.3000)` 之和为 1，且不等于各阶段时长份额。小与清楚的分界打印为 `0.2000`（较小臂均值的 20 %）。标签顺序是完全相同（每个样本都相同）、数值为零、近平（`|m| <= sd`），再用较小臂均值的 20 % 以及符号计数区分小差距与清楚差距。工作安排 `30+25+50+40+35=180`。`compute_rabc_weights`、`lerobot-train`、GPU 训练和真实 SARM 模型：本页未运行。这是官方公式与官方默认的标准库替代，不是复现 LeRobot 训练，不是 VLM 标注器，也不是对 `advantage_filter_toy.py` 或 `cal_conrft_offline_toy.py` 的重调。
+
+| 对照 | 计算什么 |
+| --- | --- |
+| 官方 `progress_t` | 公式 (2) 用在同一阶段序列、长度不同的两条示范上（短 `(40, 40, 40)`，T=120；长 `(20, 80, 60)`，T=160）。 |
+| 按时长线性的 `t/T` | 一种替代，在阶段 k 的同一 `τ` 上不必跨示范一致。预先声明的**失败**，保留。 |
+| 大增量上的官方 κ=0.01 | 官方方程 8–9，用在已声明语料上，其教学增量与官方调参例子 `delta_mean ≈ 0.03` 同一量级。正样本上预先声明的**失败**（平均官方权重接近 1.0，于是 RA-BC 与均匀加权重合）。保留。不要悄悄提高 κ。 |
+| 中间带上的官方 κ=0.01 | 官方方程 8–9，用在已声明、部分 `r_i` 落在 `[0, κ]` 的语料上。 |
+| 把中间带当作 1 / 当作 0 | 同一中间带不走官方 `w̃_i`，而当作 1 或当作 0。均匀 / 「普通 BC」权重是官方警示里的对照，不是新理论。 |
+
+**情形，第一次运行前写好:** 同一 `τ` 上官方进度对按时长线性；大增量语料上的官方默认 κ=0.01，包括预先声明的官方默认失败；中间带语料上的官方默认 κ=0.01，对照把中间带当作 1、当作 0，以及均匀权重。
+
+### 运行标准库玩具
+
+```bash
+cd ~/Hardware-learning/examples/month-10/vla-rl-finetune
+python3 sarm_rabc_official_weight_toy.py
+```
+
+<CodeSource path="examples/month-10/vla-rl-finetune/sarm_rabc_official_weight_toy.py" />
+
+```python
+#!/usr/bin/env python3
+"""Official SARM progress and RA-BC weight formulas, stdlib only.
+
+Stand-in of the official LeRobot SARM docs formulas and official
+defaults: progress_t = P_{k-1} + a_bar_k * tau_t, r_i = phi(o_{t+Delta})
+- phi(o_t) with official phi = that progress_t, and Equations 8-9
+
+    soft  w_tilde_i = clip((r_i - (mu - 2*sigma)) / (4*sigma + eps), 0, 1)
+    final w_i       = 1{r_i > kappa} + 1{0 <= r_i <= kappa} * w_tilde_i
+
+with official --sample_weighting.kappa default 0.01 and official
+--sample_weighting.epsilon default 1e-6.  mu and sigma are the mean and
+population standard deviation (ddof=0) of the declared r_i list.  The
+declared corpora already have mean >= 0.  This file prints the official
+raw w_i from Equations 8-9, not a later rescaling that forces the weights to sum to the sample count.
+
+Not a LeRobot training run, not a VLM annotator, and not a retune of
+advantage_filter_toy.py or cal_conrft_offline_toy.py.  GPU training,
+compute_rabc_weights, lerobot-train, and real SARM models: 本页未运行.
+Official statements 以文档为准.
+
+The host page already states the three-regime kappa rule in prose
+(full weight above kappa, a soft weight between 0 and kappa, and zero
+weight when progress goes backwards).  This file does not reteach that
+rule as new.  It is the official formulas and the official numeric
+defaults the page had not stated.
+
+Teaching numbers, not official dataset values or paper measurements.
+Teaching Delta is a declared stand-in for the policy chunk_size that
+the official body names in r_i; it is not an official SARM default
+chunk_size.
+
+Arms / contrasts, declared before the first run:
+  official progress_t on two demos of the same stage sequence but
+      different lengths, versus a duration-linear stand-in t/T
+  official default kappa=0.01 on a declared large-delta corpus
+      (teaching deltas in the same spirit as the official tuning
+      example delta_mean ~= 0.03, so official default kappa sits
+      below almost every positive r_i)
+  official default kappa=0.01 on a declared mid-band corpus where
+      some r_i lie in [0, kappa]
+  mid-band treated as 1, or as 0, instead of official w_tilde_i
+  uniform / vanilla BC weights (all ones) as the official warning's
+      comparison, not a new theory
+
+Pre-declared lose, kept: on the large-delta corpus, official default
+kappa=0.01 is expected to yield a mean official weight at or near 1.0
+on the positive samples, so official RA-BC coincides with uniform
+weighting.  That is the official "kappa too low / RA-BC becomes
+equivalent to vanilla BC" warning.  Do not silently raise kappa.
+The duration-linear arm is pre-declared to lose the same-tau / same
+progress check across the two demos.
+"""
+
+from __future__ import annotations
+
+# Declared before the first official run.
+KAPPA = 0.01  # official --sample_weighting.kappa default
+EPSILON = 1e-6  # official --sample_weighting.epsilon default
+TEACHING_DELTA = 5  # declared teaching Delta; not an official SARM default
+# Teaching temporal proportions, sum to 1, not equal to duration shares.
+ALPHAS = (0.20, 0.50, 0.30)
+# Progress-formula demos: same three-stage sequence, different lengths.
+PROGRESS_SHORT = (40, 40, 40)  # T=120; duration shares all 1/3
+PROGRESS_LONG = (20, 80, 60)  # T=160; duration shares 1/8, 1/2, 3/8
+# Large-delta demos (teaching numbers in the spirit of delta_mean ~= 0.03).
+LARGE_DEMOS = (
+    ("L1", (50, 80, 50)),
+    ("L2", (40, 100, 60)),
+    ("L3", (30, 70, 40)),
+)
+LARGE_REWIND = -0.008  # declared teaching rewind delta
+# Mid-band demos: some official within-stage r_i lie in [0, kappa].
+MID_DEMOS = (
+    ("M1", (250, 80, 100)),
+    ("M2", (125, 200, 200)),
+    ("M3", (100, 80, 150)),
+)
+MID_STUTTER = 0.0  # declared teaching stutter delta
+MID_REWIND = -0.006  # declared teaching rewind delta
+# Mid-stage (stage k 1-indexed, tau) checkpoints for the progress contrast.
+# Endpoints t=0 and t=T are omitted: t/T also matches there.
+CHECKPOINTS = (
+    (1, 0.25),
+    (1, 0.75),
+    (2, 0.25),
+    (2, 0.50),
+    (3, 0.00),
+    (3, 0.50),
+)
+CLEAR_FRAC = 0.2000  # small-vs-clear factor; printed before the first official run
+NUM_ZERO = 1e-9
+WORK_PLAN = "30+25+50+40+35=180"
+
+
+def official_progress(durs: tuple[int, ...], t: float) -> float:
+    """progress_t = P_{k-1} + alpha_bar_k * tau_t on half-open stages [s, e)."""
+    start = 0
+    prior = 0.0
+    last = len(durs) - 1
+    for k, dur in enumerate(durs):
+        end = start + dur
+        if t < end or (k == last and t == end):
+            tau = 1.0 if t >= end else (t - start) / dur
+            return prior + ALPHAS[k] * tau
+        prior += ALPHAS[k]
+        start = end
+    raise ValueError("t is outside the declared demo")
+
+
+def duration_linear(durs: tuple[int, ...], t: float) -> float:
+    return t / sum(durs)
+
+
+def time_at(durs: tuple[int, ...], stage: int, tau: float) -> float:
+    """Absolute time at the given 1-indexed stage and within-stage tau."""
+    start = sum(durs[: stage - 1])
+    return start + tau * durs[stage - 1]
+
+
+def in_stage_delta(durs: tuple[int, ...], stage_index: int) -> float:
+    """Official r = alpha_k * Delta / duration_k when t and t+Delta stay in stage k."""
+    return ALPHAS[stage_index] * TEACHING_DELTA / durs[stage_index]
+
+
+def window_rs(demos: tuple[tuple[str, tuple[int, ...]], ...]) -> list[tuple[str, int, float]]:
+    rows: list[tuple[str, int, float]] = []
+    for name, durs in demos:
+        start = 0
+        for k, dur in enumerate(durs):
+            if TEACHING_DELTA >= dur:
+                raise ValueError("teaching Delta must sit inside the stage")
+            t = start
+            r_from_phi = official_progress(durs, t + TEACHING_DELTA) - official_progress(
+                durs, t
+            )
+            r_formula = in_stage_delta(durs, k)
+            if abs(r_from_phi - r_formula) > 1e-15:
+                raise AssertionError("official phi delta must match alpha*Delta/dur")
+            rows.append((name, k + 1, r_formula))
+            start += dur
+    return rows
+
+
+def pop_mean_std(xs: list[float]) -> tuple[float, float]:
+    mu = sum(xs) / len(xs)
+    var = sum((x - mu) ** 2 for x in xs) / len(xs)
+    return mu, var**0.5
+
+
+def clip01(x: float) -> float:
+    if x < 0.0:
+        return 0.0
+    if x > 1.0:
+        return 1.0
+    return x
+
+
+def soft_weight(r: float, mu: float, sigma: float) -> float:
+    return clip01((r - (mu - 2.0 * sigma)) / (4.0 * sigma + EPSILON))
+
+
+def official_weight(r: float, mu: float, sigma: float) -> float:
+    w_tilde = soft_weight(r, mu, sigma)
+    if r > KAPPA:
+        return 1.0
+    if 0.0 <= r <= KAPPA:
+        return w_tilde
+    return 0.0
+
+
+def midband_as_one(r: float) -> float:
+    return 1.0 if r >= 0.0 else 0.0
+
+
+def midband_as_zero(r: float) -> float:
+    return 1.0 if r > KAPPA else 0.0
+
+
+def mean_sd(xs: list[float]) -> tuple[float, float]:
+    mu = sum(xs) / len(xs)
+    if len(xs) == 1:
+        return mu, 0.0
+    return mu, (sum((x - mu) ** 2 for x in xs) / (len(xs) - 1)) ** 0.5
+
+
+def num(x: float) -> str:
+    if x != 0.0 and abs(x) < 5e-5:
+        return f"{x:.3e}"
+    return f"{x:.4f}"
+
+
+def sign_note(diffs: list[float], m: float) -> str:
+    n, opp, zero = len(diffs), sum(1 for d in diffs if d * m < 0), sum(1 for d in diffs if d == 0)
+    unit = "sample" if n != 5 else "seed"
+    units = "samples" if n != 5 else "seeds"
+    if opp == 0 and zero == 0:
+        return f"same sign on all {n} {units}"
+    if opp == 0:
+        return f"no {unit} has the opposite sign, {zero} of {n} equal"
+    note = f"{opp} of {n} {units} {'has' if opp == 1 else 'have'} the opposite sign"
+    return note + (f", {zero} of {n} equal" if zero else "")
+
+
+def fmt_pair(m: float, s: float) -> str:
+    return f"{num(m)}+-{num(s)}"
+
+
+def verdict(xa: list[float], xb: list[float]) -> str:
+    diffs = [a - b for a, b in zip(xa, xb)]
+    n = len(diffs)
+    unit = "sample" if n != 5 else "seed"
+    units = "samples" if n != 5 else "seeds"
+    if all(d == 0.0 for d in diffs):
+        return "0.0000+-0.0000: tie: identical on every " + unit
+    m, s = mean_sd(diffs)
+    if abs(m) < NUM_ZERO and s < NUM_ZERO:
+        return f"{fmt_pair(m, s)}: numerically zero (floating-point residue), effectively a tie"
+    if abs(m) <= s:
+        return f"{fmt_pair(m, s)}: near-tie (|m| <= sd)"
+    smaller = min(abs(sum(xa) / n), abs(sum(xb) / n))
+    if abs(m) < CLEAR_FRAC * smaller:
+        return (
+            f"{fmt_pair(m, s)}: small but consistent gap, not a tie "
+            f"(|m| > sd and |m| < 20 % of the smaller-arm mean); {sign_note(diffs, m)}"
+        )
+    return f"{fmt_pair(m, s)}: clear gap, not a tie (|m| > sd); {sign_note(diffs, m)}"
+
+
+def mean(xs: list[float]) -> float:
+    return sum(xs) / len(xs)
+
+
+def main() -> None:
+    print("official contract, 以文档为准")
+    print("Formula (2): progress_t = P_{k-1} + alpha_bar_k * tau_t")
+    print("r_i = phi(o_{t+Delta}) - phi(o_t); phi = official progress_t")
+    print("Eq. 8 soft: w_tilde = clip((r - (mu - 2*sigma)) / (4*sigma + eps), 0, 1)")
+    print("Eq. 9 final: w = 1{r > kappa} + 1{0 <= r <= kappa} * w_tilde")
+    print(f"official --sample_weighting.kappa default={num(KAPPA)}")
+    print(f"official --sample_weighting.epsilon default={EPSILON}")
+    print(
+        f"teaching Delta={TEACHING_DELTA}, not an official SARM default chunk_size"
+    )
+    print(
+        "teaching numbers, not official dataset values or paper measurements: "
+        f"alpha_bar={','.join(num(a) for a in ALPHAS)}"
+    )
+    print(
+        "mu, sigma = mean and population std (ddof=0) of the declared r_i list; "
+        "declared corpus means are already >= 0"
+    )
+    print("printed w_i are official raw Equation 8-9 weights, not rescaled to the sample count")
+    print(
+        "three-regime kappa rule already taught on the host page; "
+        "this file is the official formulas and official numeric defaults"
+    )
+    print(f"work_plan {WORK_PLAN}")
+    print(f"clear_frac={num(CLEAR_FRAC)}")
+    print(
+        "stdlib stand-in of the official formulas and official defaults; "
+        "not a LeRobot training run and not a VLM annotator"
+    )
+    print("compute_rabc_weights / lerobot-train / GPU / real SARM models: 本页未运行")
+
+    print("progress formula contrast, two demos of the same stages, different lengths")
+    print(
+        f"short durations={PROGRESS_SHORT} T={sum(PROGRESS_SHORT)} "
+        f"(shares all 1/3, not equal to alpha_bar)"
+    )
+    print(
+        f"long durations={PROGRESS_LONG} T={sum(PROGRESS_LONG)} "
+        f"(shares 1/8, 1/2, 3/8, not equal to alpha_bar)"
+    )
+    print("checkpoint stage tau t_short t_long official_short official_long linear_short linear_long")
+    official_short: list[float] = []
+    official_long: list[float] = []
+    linear_short: list[float] = []
+    linear_long: list[float] = []
+    for stage, tau in CHECKPOINTS:
+        ts = time_at(PROGRESS_SHORT, stage, tau)
+        tl = time_at(PROGRESS_LONG, stage, tau)
+        os_ = official_progress(PROGRESS_SHORT, ts)
+        ol_ = official_progress(PROGRESS_LONG, tl)
+        ls_ = duration_linear(PROGRESS_SHORT, ts)
+        ll_ = duration_linear(PROGRESS_LONG, tl)
+        official_short.append(os_)
+        official_long.append(ol_)
+        linear_short.append(ls_)
+        linear_long.append(ll_)
+        print(
+            f"checkpoint {stage} {num(tau)} {num(ts)} {num(tl)} "
+            f"{num(os_)} {num(ol_)} {num(ls_)} {num(ll_)}"
+        )
+    hand = ALPHAS[0] + ALPHAS[1] * 0.50
+    print(
+        f"hand_calc official progress at stage 2 tau=0.50: "
+        f"{num(ALPHAS[0])}+{num(ALPHAS[1])}*0.5000={num(hand)}"
+    )
+    print(
+        "paired official short-long progress at same tau: "
+        + verdict(official_short, official_long)
+    )
+    print(
+        "paired duration-linear short-long progress at same tau: "
+        + verdict(linear_short, linear_long)
+    )
+    print(
+        "Duration-linear lose mode, declared before the first run: "
+        "t/T need not match across the two demos at the same tau in stage k, "
+        "while official progress_t does. Pre-declared lose, kept."
+    )
+    # Official vs duration-linear r_i on one in-stage window of each demo.
+    print("in-stage official-phi vs duration-linear r at first frame of stage 2, teaching Delta")
+    for name, durs in (("short", PROGRESS_SHORT), ("long", PROGRESS_LONG)):
+        start = durs[0]
+        t = start
+        r_off = official_progress(durs, t + TEACHING_DELTA) - official_progress(durs, t)
+        r_lin = duration_linear(durs, t + TEACHING_DELTA) - duration_linear(durs, t)
+        print(
+            f"stage2_window {name} official_r={num(r_off)} linear_r={num(r_lin)}"
+        )
+        if name == "short":
+            hand_r = ALPHAS[1] * TEACHING_DELTA / durs[1]
+            print(
+                f"hand_calc official r short stage 2: "
+                f"{num(ALPHAS[1])}*{TEACHING_DELTA}/{durs[1]}={num(hand_r)}"
+            )
+
+    large_rows = window_rs(LARGE_DEMOS)
+    large_rs = [r for _, _, r in large_rows] + [LARGE_REWIND]
+    large_labels = [f"{name}_s{stage}" for name, stage, _ in large_rows] + ["rewind"]
+    large_mu, large_sd = pop_mean_std(large_rs)
+    if large_mu < 0.0:
+        raise AssertionError("declared large-delta mean must already be >= 0")
+    print("large-delta corpus, official default kappa=0.01")
+    print(
+        f"large_delta mu={num(large_mu)} population_sd={num(large_sd)} "
+        f"n={len(large_rs)} mean_already_nonneg=yes"
+    )
+    print("sample id r soft official_w")
+    large_official: list[float] = []
+    large_soft: list[float] = []
+    for lab, r in zip(large_labels, large_rs):
+        w_t = soft_weight(r, large_mu, large_sd)
+        w = official_weight(r, large_mu, large_sd)
+        large_soft.append(w_t)
+        large_official.append(w)
+        print(f"large {lab} {num(r)} {num(w_t)} {num(w)}")
+    pos_official = [w for r, w in zip(large_rs, large_official) if r > 0.0]
+    pos_uniform = [1.0] * len(pos_official)
+    all_uniform = [1.0] * len(large_official)
+    print(
+        f"large_delta mean official weight on positive samples={num(mean(pos_official))}"
+    )
+    print(
+        f"large_delta mean official weight on all samples={num(mean(large_official))}"
+    )
+    print(
+        "paired official-uniform weights on positive large-delta samples: "
+        + verdict(pos_official, pos_uniform)
+    )
+    print(
+        "paired official-uniform weights on all large-delta samples: "
+        + verdict(large_official, all_uniform)
+    )
+    print(
+        "Large-delta lose mode, declared before the first run: official default "
+        "kappa=0.01 yields a mean official weight at or near 1.0 on the "
+        "positive samples, so official RA-BC coincides with uniform weighting "
+        "(official kappa too low / RA-BC becomes equivalent to vanilla BC). "
+        "Pre-declared lose, kept. Do not silently raise kappa."
+    )
+    print(
+        f"hand_calc L1 stage 1 official r: "
+        f"{num(ALPHAS[0])}*{TEACHING_DELTA}/{LARGE_DEMOS[0][1][0]}="
+        f"{num(in_stage_delta(LARGE_DEMOS[0][1], 0))}"
+    )
+
+    mid_rows = window_rs(MID_DEMOS)
+    mid_rs = [r for _, _, r in mid_rows] + [MID_STUTTER, MID_REWIND]
+    mid_labels = [f"{name}_s{stage}" for name, stage, _ in mid_rows] + [
+        "stutter",
+        "rewind",
+    ]
+    mid_mu, mid_sd = pop_mean_std(mid_rs)
+    if mid_mu < 0.0:
+        raise AssertionError("declared mid-band mean must already be >= 0")
+    print("mid-band corpus, official default kappa=0.01")
+    print(
+        f"mid_band mu={num(mid_mu)} population_sd={num(mid_sd)} "
+        f"n={len(mid_rs)} mean_already_nonneg=yes"
+    )
+    print("sample id r band soft official_w as1 as0")
+    mid_official: list[float] = []
+    mid_soft: list[float] = []
+    mid_as1: list[float] = []
+    mid_as0: list[float] = []
+    n_mid = 0
+    for lab, r in zip(mid_labels, mid_rs):
+        if r < 0.0:
+            band = "backward"
+        elif r <= KAPPA:
+            band = "mid"
+            n_mid += 1
+        else:
+            band = "high"
+        w_t = soft_weight(r, mid_mu, mid_sd)
+        w = official_weight(r, mid_mu, mid_sd)
+        a1 = midband_as_one(r)
+        a0 = midband_as_zero(r)
+        mid_soft.append(w_t)
+        mid_official.append(w)
+        mid_as1.append(a1)
+        mid_as0.append(a0)
+        print(
+            f"mid {lab} {num(r)} {band} {num(w_t)} {num(w)} {num(a1)} {num(a0)}"
+        )
+    mid_uniform = [1.0] * len(mid_official)
+    print(f"mid_band count in [0, kappa]={n_mid}")
+    print(f"mid_band mean official_w={num(mean(mid_official))}")
+    print(f"mid_band mean as1={num(mean(mid_as1))}")
+    print(f"mid_band mean as0={num(mean(mid_as0))}")
+    print(f"mid_band mean uniform={num(mean(mid_uniform))}")
+    print("paired official-as1 mid-band weights: " + verdict(mid_official, mid_as1))
+    print("paired official-as0 mid-band weights: " + verdict(mid_official, mid_as0))
+    print(
+        "paired official-uniform mid-band weights: "
+        + verdict(mid_official, mid_uniform)
+    )
+    # One auditable mid-band soft-weight hand calc using the same floats.
+    r_hand = mid_rs[0]
+    w_hand = soft_weight(r_hand, mid_mu, mid_sd)
+    lower = mid_mu - 2.0 * mid_sd
+    denom = 4.0 * mid_sd + EPSILON
+    raw = (r_hand - lower) / denom
+    print(
+        f"hand_calc mid M1_s1 soft: clip(({num(r_hand)}-({num(mid_mu)}-2*{num(mid_sd)}))/"
+        f"(4*{num(mid_sd)}+{EPSILON}),0,1) raw={num(raw)} clipped={num(w_hand)}"
+    )
+    print(
+        "Mid-band-as-1/0 is a contrast against official w_tilde, not a retune of kappa. "
+        "Any gap versus official weights is kept."
+    )
+    print(
+        "official default kappa=0.01 was tuned for the paper's T-shirt folding task "
+        "(~90s episodes at 30fps) and should be retuned from logged "
+        "sample_weighting/delta_mean and sample_weighting/delta_std; "
+        "if sample_weight_mean_weight ~= 1.0, kappa is too low and RA-BC becomes "
+        "equivalent to vanilla BC"
+    )
+    print("compute_rabc_weights / lerobot-train / GPU / real SARM models: 本页未运行; official statements 以文档为准")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<SimOutput source="model">
+
+```text
+$ python3 sarm_rabc_official_weight_toy.py
+official contract, 以文档为准
+Formula (2): progress_t = P_{k-1} + alpha_bar_k * tau_t
+r_i = phi(o_{t+Delta}) - phi(o_t); phi = official progress_t
+Eq. 8 soft: w_tilde = clip((r - (mu - 2*sigma)) / (4*sigma + eps), 0, 1)
+Eq. 9 final: w = 1{r > kappa} + 1{0 <= r <= kappa} * w_tilde
+official --sample_weighting.kappa default=0.0100
+official --sample_weighting.epsilon default=1e-06
+teaching Delta=5, not an official SARM default chunk_size
+teaching numbers, not official dataset values or paper measurements: alpha_bar=0.2000,0.5000,0.3000
+mu, sigma = mean and population std (ddof=0) of the declared r_i list; declared corpus means are already >= 0
+printed w_i are official raw Equation 8-9 weights, not rescaled to the sample count
+three-regime kappa rule already taught on the host page; this file is the official formulas and official numeric defaults
+work_plan 30+25+50+40+35=180
+clear_frac=0.2000
+stdlib stand-in of the official formulas and official defaults; not a LeRobot training run and not a VLM annotator
+compute_rabc_weights / lerobot-train / GPU / real SARM models: 本页未运行
+progress formula contrast, two demos of the same stages, different lengths
+short durations=(40, 40, 40) T=120 (shares all 1/3, not equal to alpha_bar)
+long durations=(20, 80, 60) T=160 (shares 1/8, 1/2, 3/8, not equal to alpha_bar)
+checkpoint stage tau t_short t_long official_short official_long linear_short linear_long
+checkpoint 1 0.2500 10.0000 5.0000 0.0500 0.0500 0.0833 0.0312
+checkpoint 1 0.7500 30.0000 15.0000 0.1500 0.1500 0.2500 0.0938
+checkpoint 2 0.2500 50.0000 40.0000 0.3250 0.3250 0.4167 0.2500
+checkpoint 2 0.5000 60.0000 60.0000 0.4500 0.4500 0.5000 0.3750
+checkpoint 3 0.0000 80.0000 100.0000 0.7000 0.7000 0.6667 0.6250
+checkpoint 3 0.5000 100.0000 130.0000 0.8500 0.8500 0.8333 0.8125
+hand_calc official progress at stage 2 tau=0.50: 0.2000+0.5000*0.5000=0.4500
+paired official short-long progress at same tau: 0.0000+-0.0000: tie: identical on every sample
+paired duration-linear short-long progress at same tau: 0.0938+-0.0632: clear gap, not a tie (|m| > sd); same sign on all 6 samples
+Duration-linear lose mode, declared before the first run: t/T need not match across the two demos at the same tau in stage k, while official progress_t does. Pre-declared lose, kept.
+in-stage official-phi vs duration-linear r at first frame of stage 2, teaching Delta
+stage2_window short official_r=0.0625 linear_r=0.0417
+hand_calc official r short stage 2: 0.5000*5/40=0.0625
+stage2_window long official_r=0.0312 linear_r=0.0312
+large-delta corpus, official default kappa=0.01
+large_delta mu=0.0255 population_sd=0.0123 n=10 mean_already_nonneg=yes
+sample id r soft official_w
+large L1_s1 0.0200 0.3887 1.0000
+large L1_s2 0.0312 0.6171 1.0000
+large L1_s3 0.0300 0.5918 1.0000
+large L2_s1 0.0250 0.4902 1.0000
+large L2_s2 0.0250 0.4902 1.0000
+large L2_s3 0.0250 0.4902 1.0000
+large L3_s1 0.0333 0.6594 1.0000
+large L3_s2 0.0357 0.7078 1.0000
+large L3_s3 0.0375 0.7440 1.0000
+large rewind -0.0080 0.0000 0.0000
+large_delta mean official weight on positive samples=1.0000
+large_delta mean official weight on all samples=0.9000
+paired official-uniform weights on positive large-delta samples: 0.0000+-0.0000: tie: identical on every sample
+paired official-uniform weights on all large-delta samples: -0.1000+-0.3162: near-tie (|m| <= sd)
+Large-delta lose mode, declared before the first run: official default kappa=0.01 yields a mean official weight at or near 1.0 on the positive samples, so official RA-BC coincides with uniform weighting (official kappa too low / RA-BC becomes equivalent to vanilla BC). Pre-declared lose, kept. Do not silently raise kappa.
+hand_calc L1 stage 1 official r: 0.2000*5/50=0.0200
+mid-band corpus, official default kappa=0.01
+mid_band mu=0.0112 population_sd=0.0110 n=11 mean_already_nonneg=yes
+sample id r band soft official_w as1 as0
+mid M1_s1 0.0040 mid 0.3351 0.3351 1.0000 0.0000
+mid M1_s2 0.0312 high 0.9569 1.0000 1.0000 1.0000
+mid M1_s3 0.0150 high 0.5861 1.0000 1.0000 1.0000
+mid M2_s1 0.0080 mid 0.4263 0.4263 1.0000 0.0000
+mid M2_s2 0.0125 high 0.5290 1.0000 1.0000 1.0000
+mid M2_s3 0.0075 mid 0.4149 0.4149 1.0000 0.0000
+mid M3_s1 0.0100 mid 0.4720 0.4720 1.0000 0.0000
+mid M3_s2 0.0312 high 0.9569 1.0000 1.0000 1.0000
+mid M3_s3 0.0100 mid 0.4720 0.4720 1.0000 0.0000
+mid stutter 0.0000 mid 0.2438 0.2438 1.0000 0.0000
+mid rewind -0.0060 backward 0.1068 0.0000 0.0000 0.0000
+mid_band count in [0, kappa]=6
+mid_band mean official_w=0.5786
+mid_band mean as1=0.9091
+mid_band mean as0=0.3636
+mid_band mean uniform=1.0000
+paired official-as1 mid-band weights: -0.3305+-0.3227: clear gap, not a tie (|m| > sd); no sample has the opposite sign, 5 of 11 equal
+paired official-as0 mid-band weights: 0.2149+-0.2152: near-tie (|m| <= sd)
+paired official-uniform mid-band weights: -0.4214+-0.3591: clear gap, not a tie (|m| > sd); no sample has the opposite sign, 4 of 11 equal
+hand_calc mid M1_s1 soft: clip((0.0040-(0.0112-2*0.0110))/(4*0.0110+1e-06),0,1) raw=0.3351 clipped=0.3351
+Mid-band-as-1/0 is a contrast against official w_tilde, not a retune of kappa. Any gap versus official weights is kept.
+official default kappa=0.01 was tuned for the paper's T-shirt folding task (~90s episodes at 30fps) and should be retuned from logged sample_weighting/delta_mean and sample_weighting/delta_std; if sample_weight_mean_weight ~= 1.0, kappa is too low and RA-BC becomes equivalent to vanilla BC
+compute_rabc_weights / lerobot-train / GPU / real SARM models: 本页未运行; official statements 以文档为准
+```
+
+</SimOutput>
+
+### 阅读这些情形
+
+| 检查点 | 官方短 / 长 | 按时长线性短 / 长 |
+| --- | --- | --- |
+| 第 2 阶段，τ=0.50 | 0.4500 / 0.4500 | 0.5000 / 0.3750 |
+| 第 1 阶段，τ=0.25 | 0.0500 / 0.0500 | 0.0833 / 0.0312 |
+
+结果来自 `expected/`，除非标明手算。官方 `progress_t` 在阶段 k 的同一 `τ` 上两条示范相同：第 2 阶段、τ=0.50 时都是 **0.4500**（手算 `0.2000+0.5000*0.5000=0.4500`）；成对的官方短-长进度是 `0.0000+-0.0000`，每个样本都相同。按时长线性的 `t/T` 在该检查点是 **0.5000** 对 **0.3750**，成对的短-长对照是 `0.0938+-0.0632`，**清楚**。该按时长线性的失败在第一次运行前已声明，并予以保留。在第 2 阶段第一帧，短示范的官方 `r_i` 是 **0.0625**（手算 `0.5000*5/40=0.0625`），按时长线性是 `0.0417`。长示范上两个 `r_i` 都是 `0.0312`（已声明时长下的巧合：`0.5000*5/80=5/160`）；予以披露，并不用它掩盖按时长线性的失败。
+
+在大增量语料上，`μ=0.0255`，总体 `σ=0.0123`（n=10，均值本身已经 ≥ 0）。每个正的 `r_i` 都高于官方 `κ=0.01`，因此正样本的平均官方权重是 **1.0000**，这些正样本上成对的官方-均匀权重是 `0.0000+-0.0000`，每个样本都相同。于是官方 RA-BC 在正样本上与均匀加权重合。这就是官方「κ 过低 / RA-BC 退化成普通 BC」的警示。这是预先声明的失败，予以保留；没有提高 κ。把已声明的回退也算进去，十个样本的平均官方权重是 `0.9000`；全部样本上成对的官方-均匀权重是 `-0.1000+-0.3162`，是**近平**（`|m| <= sd`），同样保留。
+
+在中间带语料上，`μ=0.0112`，总体 `σ=0.0110`（n=11），有 **6** 个样本落在 `[0, κ]`。平均官方权重是 **0.5786**，把中间带当作 1 是 `0.9091`，当作 0 是 `0.3636`，均匀是 `1.0000`。成对的官方-当作 1 权重是 `-0.3305+-0.3227`，**清楚**；成对的官方-当作 0 权重是 `0.2149+-0.2152`，是**近平**（`|m| <= sd`），保留；成对的官方-均匀权重是 `-0.4214+-0.3591`，**清楚**。中间带样本 `M1_s1` 的 `r=0.0040`，官方软权重 / 最终权重是 **0.3351**（手算见 stdout）。把中间带当作 1 / 当作 0 是对照官方 `w̃_i`，不是重调 κ。
+
+玩具的官方第一次运行就是上面的 stdout；官方 `expected/` 没有重调。本节的第一份正式稿已经用站点惯例的 text 围栏包住该 stdout，并把 `|m| <= sd` 放在反引号里。
+
+没有一种对照是普遍赢家：官方进度在同一 `τ` 上一致；官方默认 κ=0.01 在大增量语料上过低；中间带上的官方软权重既不是 1 也不是 0。`compute_rabc_weights`、`lerobot-train`、GPU 训练和真实 SARM 模型：本页未运行。
+
+### 练习
+
+1. 用手算官方 `progress_t`：第 2 阶段、τ=0.50，`ᾱ=(0.2000, 0.5000, 0.3000)`，然后确认两条示范都是 `0.4500`，以及手算 `0.2000+0.5000*0.5000=0.4500`。
+2. 说明为什么官方进度在同一 `τ` 上跨两条不同长度的示范一致，而按时长线性的 `t/T` 不必一致（该检查点上短 `0.5000`、长 `0.3750`）；保留预先声明的按时长线性失败。
+3. 在大增量语料上，读出正样本的平均官方权重 `1.0000`，并写出官方「κ 过低 / RA-BC 退化成普通 BC」的警示；不要为了让 0.01 看起来更有筛选力而提高 κ。
+4. 对中间带样本 `M1_s1`（`r=0.0040`），在 stdout 里确认官方软权重 `0.3351`，并对照官方 `w̃_i` 与把该中间带当作 1 或当作 0。
+5. 在运行任何 `compute_rabc_weights`、`lerobot-train`、GPU 训练或真实 SARM 模型之前（本页未运行），写明本节不声称什么：没有官方默认 `chunk_size`，不把三段规则写成新内容（它已在上文的 SARM + RA-BC 一节），也不把额外的实现下限或权重重标定写成官方文档默认。
+
+### 边界与时间分配
+
+这里只是官方公式与官方默认的标准库替代。没有官方 SARM 默认 `chunk_size`；不重调 `advantage_filter_toy.py` 或 `cal_conrft_offline_toy.py`；不把已经写过的 κ 三段规则再讲成新内容；不把额外的实现下限或权重重标定写成官方文档。`compute_rabc_weights`、`lerobot-train`、GPU 训练和真实 SARM 模型： **本页未运行**。
+
+**30+25+50+40+35=180 min:** 30 官方公式与默认 / 重调警示，并交叉引用 L48、不把三段规则写成新内容 +25 运行玩具 +50 查看官方与对照，包括预先声明的官方默认失败 +40 练习 +35 写清边界。
+
 <Summary>
 
 离线 Cal-ConRFT 简化在共享示范与等更新下比较 BC/CQL/Cal-QL，用两种 critic 表示区分参考屏蔽的 Q 校准与策略成功率，不复现一致性头或在线微调下跌。
 
 让 VLA 超越示范的四种方式：在整个模型上做结果奖励 RL（SimpleVLA-RL，基于 OpenVLA-OFT）、用全部数据做优势条件训练（π*0.6 / RECAP）、在冻结基座上训练小残差策略（ResiP、Policy Decorator）、进度加权模仿（LeRobot SARM + RA-BC）。玩具里普通 BC 成功率 49.6 %，只用成功回合 89.4 %，只用 A > 0 步骤 99.2 %；日志里成功次数为 0 时，过滤器无从排序。GPU 训练步骤本页未运行。对毕业项目而言，这些是 8.7 旁边的可选进阶阅读，不是替代。
+
+官方 SARM 归一化进度是 `progress_t = P_{k-1} + ᾱ_k × τ_t`，官方 RA-BC 使用方程 8–9 的 clip 公式以及官方默认 κ=0.01 与 ε=1e-6（κ 的三段规则本身已在本页前文写过）。`sarm_rabc_official_weight_toy.py`：官方进度在同一 τ 上跨两条不同长度的示范一致（第 2 阶段 τ=0.50 时为 0.4500），而按时长线性的 `t/T` 不必一致（预先声明的失败，保留）；在大增量教学语料上，官方默认 κ=0.01 给正样本的平均官方权重为 1.0000，与均匀加权重合（官方「κ 过低 / RA-BC 退化成普通 BC」警示；预先声明的失败，保留）。GPU 训练、`compute_rabc_weights` 和真实 SARM 模型本页未运行。
 
 </Summary>

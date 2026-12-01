@@ -46,4 +46,6 @@ check knowledge_insulation_flow_toy.txt "$PY" "$M10/flow-matching-policies/knowl
 check preference_dpo_lite_toy.txt "$PY" "$M10/real-world-rl/preference_dpo_lite_toy.py"
 check thinkact_visual_latent_toy.txt "$PY" "$M10/real-world-rl/thinkact_visual_latent_toy.py"
 
+check sarm_rabc_official_weight_toy.txt "$PY" "$M10/vla-rl-finetune/sarm_rabc_official_weight_toy.py"
+
 exit $fail
