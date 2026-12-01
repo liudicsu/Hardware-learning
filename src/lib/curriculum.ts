@@ -1469,10 +1469,10 @@ const month9Lessons: Lesson[] = [
     slug: "effort-admittance",
     title: { zh: "从位置环到接触：负载估计与导纳", en: "From position loops to contact: load estimates and admittance" },
     summary: {
-      zh: "分清阻抗与导纳方向；默认用 Feetech STS3215 Present Load（地址 60）/ Present Current（地址 69）作接触代理（Load 是占空比负载%，不是标定牛顿）。导纳方程 F = M a + D v + S (x−x_d)；ζ = D/(2√(MS))。CPU 对比负载回退、一维导纳刚度扫描与共同机械模型上的 effort 输出阻抗 / motion 输出导纳；不作普遍安全排名。 合成 F/T 六姿态 LS 估计质量、质心和偏置，以五种子留出姿态评估重力补偿；真实硬件本页未运行。",
-      en: "Tell impedance from admittance; default path uses Feetech STS3215 Present Load (addr 60) / Present Current (addr 69) as a contact proxy (Load is duty-cycle load %, not calibrated newtons). Admittance F = M a + D v + S (x−x_d); ζ = D/(2√(MS)). CPU toys: load-retreat vs position-only, a 1-D stiffness scan, and effort-out impedance vs motion-out admittance on one shared plant; no universal safety ranking. Synthetic F/T six-pose LS estimates mass, COM and offsets for five-seed held-out gravity-compensation evaluation; real hardware 本页未运行.",
+      zh: "分清阻抗与导纳方向；默认用 Feetech STS3215 Present Load（地址 60）/ Present Current（地址 69）作接触代理（Load 是占空比负载%，不是标定牛顿）。导纳方程 F = M a + D v + S (x−x_d)；ζ = D/(2√(MS))。CPU 对比负载回退、一维导纳刚度扫描与共同机械模型上的 effort 输出阻抗 / motion 输出导纳；不作普遍安全排名。 合成 F/T 六姿态 LS 估计质量、质心和偏置，以五种子留出姿态评估重力补偿；真实硬件本页未运行。官方导纳参数库默认 ft_sensor.filter_coefficient 0.05，在重力补偿之后做 filters::exponentialSmoothing；该递推与第 4 个月 ros2-graph 已教的 EMA 相同，勿与该演示的启动默认 0.2 或 (0, 1] 校验混淆。CPU 玩具对比默认 α=0.05、直通 α=1 与保持 α=0；真实 F/T 与现场控制器本页未运行。",
+      en: "Tell impedance from admittance; default path uses Feetech STS3215 Present Load (addr 60) / Present Current (addr 69) as a contact proxy (Load is duty-cycle load %, not calibrated newtons). Admittance F = M a + D v + S (x−x_d); ζ = D/(2√(MS)). CPU toys: load-retreat vs position-only, a 1-D stiffness scan, and effort-out impedance vs motion-out admittance on one shared plant; no universal safety ranking. Synthetic F/T six-pose LS estimates mass, COM and offsets for five-seed held-out gravity-compensation evaluation; real hardware 本页未运行. Official admittance parameter-library default ft_sensor.filter_coefficient 0.05, applied as filters::exponentialSmoothing after gravity compensation; the recurrence is the same EMA already taught on Month 4 ros2-graph — do not conflate that demo's launch default 0.2 or (0, 1] check with this official default or the official 0-1 range. CPU toy contrasts default α=0.05, pass-through α=1 and hold α=0; real F/T and the live controller 本页未运行.",
     },
-    minutes: 630,
+    minutes: 810,
     objectives: [
       {"zh": "用六姿态无接触 LS 估计 F/T 质量、质心和偏置，在五种子留出姿态对比单姿态置零、仅偏置和重力补偿，明确坐标与符号。", "en": "Estimate F/T mass, COM and offsets with six-pose contact-free LS; compare one-pose tare, bias-only and gravity compensation on five held-out seeds with explicit frames/signs."},
       { zh: "能说明阻抗与导纳的因果方向，并说明本课以导纳为主。", en: "State the causal directions of impedance vs admittance, and that this lesson focuses on admittance." },
@@ -1480,6 +1480,7 @@ const month9Lessons: Lesson[] = [
       { zh: "能读懂 load_contact_sim.py：回退峰值负载与穿透小于仅位置。", en: "Read load_contact_sim.py: retreat peak load and penetration are below position-only." },
       { zh: "能读懂 admittance_1d.py：三组刚度下 x_sim ≈ F/S。", en: "Read admittance_1d.py: for three stiffnesses x_sim ≈ F/S." },
       { zh: "说明阻抗输出 effort、导纳输出 motion 及其真实执行接口；在共同机械模型与共享噪声下比较力、穿透和稳定时间，不作普遍安全排名。", en: "Explain effort-out impedance and motion-out admittance interfaces; compare force, penetration and settling on one mechanical plant with shared noise, without a universal safety ranking." },
+      { zh: "能说出官方导纳参数库默认 ft_sensor.filter_coefficient 0.05，并说明官方 filters::exponentialSmoothing 在重力补偿之后调用；能把它与第 4 个月 ros2-graph 已教的 EMA（启动默认 0.2，校验 (0, 1]）区分开。", en: "State the official admittance parameter-library default ft_sensor.filter_coefficient 0.05, and that official filters::exponentialSmoothing runs after gravity compensation; distinguish it from the Month 4 ros2-graph EMA already taught (launch default 0.2, validation (0, 1])." },
     ],
     prereqs: ["pid-control", "control-modelling", "so101-arm", "ros2-hardware-interface", "safety-reliability"],
     resources: ["ros2-admittance", "ros2-controllers-index", "sts3215-register-ref", "feetech-sts3215", "ft-tools-calibration"],
@@ -1490,6 +1491,7 @@ const month9Lessons: Lesson[] = [
       { id: "regs", text: { zh: "写出 Present Load 与 Present Current 的地址与单位含义", en: "Write the addresses and unit meanings of Present Load and Present Current" } },
       { id: "optional", text: { zh: "（选做，本页未运行）真机记录空载 vs 轻触桌面的 Present Load", en: "(Optional, not run here) log Present Load idle vs light desk contact on hardware" } },
       { id: "interfaces", text: { zh: "运行 impedance_vs_admittance_toy.py；画出导纳虚拟模型与运动内环，改变墙刚度并同时报告三项指标，不把赢家等同安全", en: "Run impedance_vs_admittance_toy.py; draw the virtual admittance and inner motion loop, vary wall stiffness and report all three metrics without equating a winner with safety" } },
+      { id: "ft-sensor-smoothing", text: { zh: "运行 ft_sensor_exponential_smoothing_toy.py；核对官方默认 α=0.05 的台阶后首样 0.5000，以及 α=1 直通与 α=0 保持上次平滑值", en: "Run ft_sensor_exponential_smoothing_toy.py; confirm official default α=0.05 first post-step 0.5000, pass-through α=1 and hold-last-smoothed α=0" } },
     ],
   },
   {

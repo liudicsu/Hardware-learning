@@ -50,4 +50,6 @@ check internvla_a1_mot_foresight_toy.txt "$PY" "$M9/world-models-overview/intern
 
 check chatvla2_reasoning_following_toy.txt "$PY" "$M9/llm-skill-planning/chatvla2_reasoning_following_toy.py"
 
+check ft_sensor_exponential_smoothing_toy.txt "$PY" "$M9/effort-admittance/ft_sensor_exponential_smoothing_toy.py"
+
 exit $fail

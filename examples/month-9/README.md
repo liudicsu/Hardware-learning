@@ -6,7 +6,7 @@ CPU-reproducible scripts for Month 9 (site supplement). Run `./check.sh` from th
 |--------|--------|------------|-------|
 | mtc-long-horizon | `mtc-long-horizon/stage_graph_toy.py` | **full** | stdlib |
 | moveit-servo | `moveit-servo/servo_loop_sim.py`, `moveit-servo/servo_collision_proximity_toy.py` | **full** | stdlib |
-| effort-admittance | `effort-admittance/load_contact_sim.py`, `admittance_1d.py` | **full** | stdlib |
+| effort-admittance | `effort-admittance/load_contact_sim.py`, `admittance_1d.py`, `ft_sensor_exponential_smoothing_toy.py` | **full** | stdlib |
 | llm-skill-planning | `llm-skill-planning/saycan_score_toy.py`, `llm-skill-planning/chatvla2_reasoning_following_toy.py` | **full** (fake LLM only) | stdlib |
 | failure-recovery | `failure-recovery/recovery_bt_toy.py` + `failure_table.md` | **full** | stdlib |
 | nav-arm-compose | `nav-arm-compose/nav_pick_bt.py` | **full** | stdlib |
@@ -45,3 +45,13 @@ python3 examples/month-9/moveit-servo/servo_collision_proximity_toy.py
 
 Stdlib only. A planar stand-in for MoveIt Servo collision-proximity scaling: `check_collisions` off vs the opened 0.01 m / 0.02 m demo-config thresholds (1 at threshold to 0 at contact) vs an over-conservative huge threshold; progress and collision counts over five seeds with common random numbers. The 0.01 m / 0.02 m figures are opened demo-config constants, 以文档为准, not vendor-universal defaults. MoveIt / FCL 本页未运行.
 只用标准库。MoveIt Servo 碰撞接近缩放的平面替身：关闭 `check_collisions`、使用打开的 0.01 m / 0.02 m 演示配置阈值（阈值处为 1、接触处为 0）、以及过于保守的大阈值；5 个种子、共用随机数，报告行程和碰撞计数。0.01 m / 0.02 m 是打开的演示配置常量，以文档为准，不是厂商通用默认值。MoveIt / FCL 本页未运行。
+
+
+## Official F/T exponential smoothing (`ft_sensor_exponential_smoothing_toy.py`)
+
+```bash
+python3 examples/month-9/effort-admittance/ft_sensor_exponential_smoothing_toy.py
+```
+
+Stdlib only. A stand-in of the official Jazzy admittance `ft_sensor.filter_coefficient` default 0.05 and `filters::exponentialSmoothing` after gravity compensation; contrasts official default α=0.05 with official range endpoints α=1 (pass-through) and α=0 (hold last smoothed value) on a pre-declared teaching wrench. Official statements 以文档为准; real F/T hardware and the live controller 本页未运行.
+只用标准库。官方 Jazzy 导纳 `ft_sensor.filter_coefficient` 默认 0.05 与重力补偿之后 `filters::exponentialSmoothing` 的替身；在预先声明的教学扳手信号上对照官方默认 α=0.05、官方范围端点 α=1（直通）与 α=0（保持上次平滑值）。官方表述以文档为准；真实 F/T 与现场控制器本页未运行。
