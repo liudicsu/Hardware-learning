@@ -1911,16 +1911,17 @@ const month11Lessons: Lesson[] = [
     slug: "tactile-sensing",
     title: { zh: "触觉传感：GelSight / DIGIT 光学与 AnySkin 磁传感", en: "Tactile sensing: GelSight / DIGIT optics and AnySkin magnetics" },
     summary: {
-      zh: "接 3.6 鳍条几何：比较光学（弹性体+相机）与磁（磁粉+磁力计）触觉；读 AnySkin 可替换性数字；用标记网格变形估计接触，再以共享噪声练习轴序/符号、静态去偏、换皮重标定与低载荷首次接触门禁（无量纲代理值，不是实测牛顿）。标准库玩具；真机采集本页未运行。不强制购买 DIGIT / GelSight Mini。",
-      en: "Builds on 3.6 Fin Ray geometry: compare optical (elastomer + camera) and magnetic (powder + magnetometer) tactile sensing; read AnySkin replaceability numbers; estimate contact from marker deformation, then practise axes/signs, rest debias, skin-swap recalibration and a low-load first-contact gate under shared noise (dimensionless proxy, not measured Newtons). Standard-library toy; real capture is not run here. Buying a DIGIT / GelSight Mini is not required.",
+      zh: "接 3.6 鳍条几何：比较光学（弹性体+相机）与磁（磁粉+磁力计）触觉；读 AnySkin 可替换性数字；用标记网格变形估计接触，再以共享噪声练习轴序/符号、静态去偏、换皮重标定与低载荷首次接触门禁（无量纲代理值，不是实测牛顿）。标准库玩具；真机采集本页未运行。不强制购买 DIGIT / GelSight Mini。再读本页已引用的官方 3D Cal Table II：Overall / Type 1 / Type 2，已引用的摘要 156 / 205 µm 是 Type 2 三物体均值而不是 Overall MAE，以及官方至少探测 20 % 坐标或在 0.5 mm 网格上约 240 点的指南；点触与 TouchNet 本页未运行。",
+      en: "Builds on 3.6 Fin Ray geometry: compare optical (elastomer + camera) and magnetic (powder + magnetometer) tactile sensing; read AnySkin replaceability numbers; estimate contact from marker deformation, then practise axes/signs, rest debias, skin-swap recalibration and a low-load first-contact gate under shared noise (dimensionless proxy, not measured Newtons). Standard-library toy; real capture is not run here. Buying a DIGIT / GelSight Mini is not required. Then read official 3D Cal Table II already cited on this page: Overall / Type 1 / Type 2, that the already-quoted abstract 156 / 205 µm figures are the Type 2 three-object means rather than Overall MAE, and the official guideline of probing at least 20 % of coordinates or about 240 points on a 0.5 mm grid; probing and TouchNet are not run here.",
     },
-    minutes: 420,
+    minutes: 600,
     objectives: [
       { zh: "能用共享噪声比较去偏、纠轴符号和重标定的定位误差及接触前误报，区分磁场读数与实测力。", en: "Compare localisation error and precontact false positives under shared-noise debias, axis/sign correction and recalibration; distinguish field readings from measured force." },
       { zh: "能对比光学与磁触觉的物理量、形态约束与更换成本。", en: "Contrast optical and magnetic tactile sensing on physical quantity, form-factor limits and replace cost." },
       { zh: "能引用 AnySkin 的替换时间、滑觉准确率与插接成功率（以论文为准）。", en: "Cite AnySkin replace time, slip accuracy and plug-insertion success (paper as source of truth)." },
       { zh: "能在玩具上用位移加权质心估计接触并报告误差。", en: "Estimate contact on the toy with a displacement-weighted centroid and report the error." },
       { zh: "能说明本课不要求新购传感器，真机与 3D Cal 本页未运行。", en: "State that no new sensor purchase is required, and that on-robot capture and 3D Cal are not run here." },
+      { zh: "能说明本页已引用的摘要 156 / 205 µm 是官方 Table II 的 Type 2 三物体均值而不是 Overall MAE，并能引用官方 20 % / 约 240 / 0.5 mm 点触指南。", en: "Explain why the already-quoted abstract 156 / 205 µm figures are official Table II Type 2 three-object means, not Overall MAE, and cite the official 20 % / about 240 / 0.5 mm probing guideline." },
     ],
     prereqs: ["gripper-fingers", "sensors-fusion", "camera-calibration"],
     resources: ["anyskin-paper", "anyskin-site", "digit-design", "digit-interface", "gelsight-sensors-paper", "3dcal-paper"],
@@ -1931,6 +1932,7 @@ const month11Lessons: Lesson[] = [
       { id: "compare", text: { zh: "用自己的话写三行：光学 vs 磁，在可替换性上差在哪", en: "In your words, three lines: optical vs magnetic on replaceability" } },
 
       { id: "optional", text: { zh: "（选做，本页未运行）阅读 DIGIT 设计页或 AnySkin 制造视频，不下单", en: "(Optional, not run here) read the DIGIT design page or an AnySkin fabrication video — do not place an order" } },
+      { id: "3dcal-table-ii-probing", text: { zh: "运行 3dcal_table_ii_probing_toy.py，核对 expected/3dcal_table_ii_probing_toy.txt；解释为何把已引用的摘要 156 / 205 µm 当作 Overall MAE 是错的；引用官方 20 % / 约 240 / 0.5 mm 指南；点触与 TouchNet 本页未运行", en: "Run 3dcal_table_ii_probing_toy.py and match expected/3dcal_table_ii_probing_toy.txt; explain why treating the already-quoted abstract 156 / 205 µm as Overall MAE is false; cite the official 20 % / about 240 / 0.5 mm guideline; probing and TouchNet remain 本页未运行" } },
     ],
   },
   {

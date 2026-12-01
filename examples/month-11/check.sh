@@ -48,4 +48,6 @@ check egovla_human_pretrain_retarget_toy.txt "$PY" "$M11/umi-style-collection/eg
 check navila_midlevel_locomotion_toy.txt "$PY" "$M11/humanoid-wbc-overview/navila_midlevel_locomotion_toy.py"
 check fdvla_force_distill_toy.txt "$PY" "$M11/contact-rich-policies/fdvla_force_distill_toy.py"
 
+check 3dcal_table_ii_probing_toy.txt "$PY" "$M11/tactile-sensing/3dcal_table_ii_probing_toy.py"
+
 exit $fail

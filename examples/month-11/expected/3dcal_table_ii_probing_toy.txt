@@ -1,0 +1,31 @@
+official 3D Cal Table II (TouchNet, unseen objects, um)
+not a 3D Cal probing, training, or TouchNet run; 本页未运行
+official statements: 以论文为准
+work_plan 30+25+50+40+35=180
+setup official_grid_mm=0.5 official_probe_fraction=0.20 official_approx_coordinates=240
+object  overall_digit  overall_mini  type1_digit  type1_mini  type2_digit  type2_mini
+hemispheres  16.984  22.413  5.641  5.143  107.127  171.605
+pill  16.274  23.641  8.807  7.557  65.274  152.846
+pawn  52.211  48.821  18.788  17.360  296.381  290.014
+official_overall_range_digit_um 16.274-52.211
+official_overall_range_mini_um 22.413-48.821
+official_type2_range_digit_um 65.274-296.381
+official_type2_range_mini_um 152.846-290.014
+official_guideline_probe_at_least 20%
+official_guideline_approx_coordinates 240
+official_guideline_grid_mm 0.5
+hand_calc type2_digit_sum 107.127+65.274+296.381=468.782
+hand_calc type2_digit_mean_3dp 468.782/3=156.261
+hand_calc type2_mini_sum 171.605+152.846+290.014=614.465
+hand_calc type2_mini_mean_3dp 614.465/3=204.822
+abstract_integers 156 205
+type2_means_round_to_abstract_integers 156 205
+hand_calc overall_digit_three_object_mean_3dp 手算 (16.984+16.274+52.211)/3=28.490 (sum=85.469; not an official Table II entry)
+hand_calc overall_mini_three_object_mean_3dp 手算 (22.413+23.641+48.821)/3=31.625 (sum=94.875; not an official Table II entry)
+hand_calc type1_digit_three_object_mean_3dp 手算 (5.641+8.807+18.788)/3=11.079 (sum=33.236; not an official Table II entry)
+hand_calc type1_mini_three_object_mean_3dp 手算 (5.143+7.557+17.360)/3=10.020 (sum=30.060; not an official Table II entry)
+hand_calc type1_all_cells_below_20_um true
+abstract_156_in_official_overall_digit_range false
+abstract_205_in_official_overall_mini_range false
+predeclared_lose treating_abstract_156_205_as_overall_mae is false: held
+reason 156 and 205 are Type 2 three-object means and do not lie in official Overall ranges 16.274-52.211 / 22.413-48.821

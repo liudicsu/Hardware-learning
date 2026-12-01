@@ -249,6 +249,334 @@ low_load_ceiling=0.15
 - 力/力矩外接传感器与导纳（9.3；外接 F/T 仍为延伸）。
 - 商业 GelSight Mini 商店页价格（本站不写价格）。
 
+## 官方 3D Cal Table II 与点触指南
+
+本页已经引用 3D Cal（arXiv 2511.03078），并已写出摘要数字约 **156 µm** / **205 µm**（DIGIT / GelSight Mini），以及若与 PDF 表不一致以 PDF 为准的说明。这些表述在本页前文；本节不把 3D Cal 或那些摘要数字写成新内容。本页尚未写出的，是官方 Table II、Type 1 / Type 2 / Overall 的区分、上述已引用摘要数字其实是 Type 2 三物体均值而不是 Overall MAE，以及官方点触指南。
+
+此处引用的正文已对照官方 3D Cal PDF 重读（以论文为准）。3D Cal 点触、训练、TouchNet 与真机采集：本页未运行。
+
+### 官方 Table II、Type 1 / Type 2 / Overall
+
+官方 Table II 标题，以论文为准：“TABLE II AVERAGE OVERALL ERROR, TYPE 1 ERROR, AND TYPE 2 ERROR FOR THE TEST OBJECT DEPTH MAPS ON THE DIGIT AND GELSIGHT MINI USING TOUCHNET.” 单位 µm。未见测试物体为 Hemispheres / Pill / Pawn。TouchNet 是该论文的网络；本页不运行它。
+
+| 测试物体 | Overall DIGIT / Mini（µm） | Type 1 DIGIT / Mini（µm） | Type 2 DIGIT / Mini（µm） |
+| --- | --- | --- | --- |
+| Hemispheres | 16.984 / 22.413 | 5.641 / 5.143 | 107.127 / 171.605 |
+| Pill | 16.274 / 23.641 | 8.807 / 7.557 | 65.274 / 152.846 |
+| Pawn | 52.211 / 48.821 | 18.788 / 17.360 | 296.381 / 290.014 |
+
+官方 Overall 表述，以论文为准：“The mean absolute error (MAE) across the entire sensing surface ranged from 16.274 µm to 52.211 µm on the DIGIT and 22.413 µm to 48.821 µm on the GelSight Mini (Table II; Overall Error).”
+
+官方 Type 1 / Type 2 定义，以论文为准：像素级深度误差 “in regions where the ground-truth depth was zero (Type 1 Errors; Fig. 5A) and non-zero (Type 2 Errors; Fig. 5B)。” “For all three test objects, the average Type 1 error remained below 20 µm on both sensors (Table II, Type 1 Error).” 官方 Type 2 范围：“ranging from 65.274 µm to 296.381 µm on the DIGIT and 152.846 µm to 290.014 µm on the GelSight Mini (Table II, Type 2 Error).”
+
+本页已引用的摘要整数 156 / 205 是官方 Table II Type 2 的三物体均值，不是 Overall MAE，手算：`(107.127+65.274+296.381)/3` = `468.782/3` = 156.261 ≈ 156，以及 `(171.605+152.846+290.014)/3` = `614.465/3` = 204.822 ≈ 205。在这一读法下，PDF 表与摘要并不矛盾。把 156 / 205 当作 Overall MAE 是错的：官方 Overall 范围是 16.274–52.211 / 22.413–48.821，而 156 / 205 并不落在这些范围内。Overall 格子的教学平均值（手算 28.490 / 31.625）不是官方 Table II 条目。
+
+### 官方点触指南
+
+官方指南，以论文为准：“Consequently, for optimal performance on both sensors, we recommend probing at least 20 % of the total coordinates, or approximately 240 randomly selected coordinates along a 0.5 mm × 0.5 mm grid.” 官方配套表述：重建性能 “stabilizes when approximately 20 % of the coordinates are used to train the model, but further increases in training data yield negligible improvement.” 后文重述：重建损失 “stabilized when the models were trained with data captured from approximately 240 distinct spatial locations across the sensor surface `(P = 20 %; Fig. 3)`。” 官方网格间距是 **d = 0.5 mm**。
+
+<Resource id="3dcal-paper" />
+
+### 公平设定
+
+`3dcal_table_ii_probing_toy.py` 是**合成**的，且只用标准库。它重印官方 Table II 的每一个格子，并独立重算 Type 2 三物体均值。它不运行 3D Cal 点触、训练或 TouchNet。官方格子与官方 20 % / 240 / 0.5 mm 指南按官方数字打印。Overall 或 Type 1 格子的教学平均值标为手算。**预先声明的失败情形予以保留**。把已引用的摘要 156 / 205 当作 Overall MAE 是错的。时间安排 `30+25+50+40+35=180`。3D Cal 点触、训练、TouchNet 与真机采集：本页未运行。
+
+### 运行标准库玩具
+
+```bash
+cd ~/Hardware-learning/examples/month-11/tactile-sensing
+python3 3dcal_table_ii_probing_toy.py
+```
+
+<CodeSource path="examples/month-11/tactile-sensing/3dcal_table_ii_probing_toy.py" />
+
+```python
+#!/usr/bin/env python3
+"""Official 3D Cal Table II cells and Type 2 three-object means, stdlib only.
+
+Reprints official Table II (TouchNet, unseen objects, um) from
+arXiv 2511.03078 and independently recomputes the Type 2
+three-object means that match the already-quoted abstract integers
+156 and 205.  This file does not run 3D Cal probing, training,
+TouchNet, or real capture.  本页未运行.
+
+Official statements 以论文为准.  Teaching averages of Overall or
+Type 1 cells are labelled 手算 and are not official Table II entries.
+"""
+from __future__ import annotations
+
+from decimal import ROUND_HALF_UP, Decimal
+
+# Official Table II (TouchNet, um).  Declared before the first run.
+OBJECTS = ("hemispheres", "pill", "pawn")
+OVERALL_DIGIT = (Decimal("16.984"), Decimal("16.274"), Decimal("52.211"))
+OVERALL_MINI = (Decimal("22.413"), Decimal("23.641"), Decimal("48.821"))
+TYPE1_DIGIT = (Decimal("5.641"), Decimal("8.807"), Decimal("18.788"))
+TYPE1_MINI = (Decimal("5.143"), Decimal("7.557"), Decimal("17.360"))
+TYPE2_DIGIT = (Decimal("107.127"), Decimal("65.274"), Decimal("296.381"))
+TYPE2_MINI = (Decimal("171.605"), Decimal("152.846"), Decimal("290.014"))
+OFFICIAL_OVERALL_DIGIT_LO = Decimal("16.274")
+OFFICIAL_OVERALL_DIGIT_HI = Decimal("52.211")
+OFFICIAL_OVERALL_MINI_LO = Decimal("22.413")
+OFFICIAL_OVERALL_MINI_HI = Decimal("48.821")
+OFFICIAL_TYPE2_DIGIT_LO = Decimal("65.274")
+OFFICIAL_TYPE2_DIGIT_HI = Decimal("296.381")
+OFFICIAL_TYPE2_MINI_LO = Decimal("152.846")
+OFFICIAL_TYPE2_MINI_HI = Decimal("290.014")
+OFFICIAL_TYPE1_BELOW_UM = Decimal("20")
+ABSTRACT_DIGIT = 156
+ABSTRACT_MINI = 205
+OFFICIAL_PROBE_FRACTION = Decimal("0.20")
+OFFICIAL_APPROX_COORDINATES = 240
+OFFICIAL_GRID_MM = Decimal("0.5")
+WORK_PLAN = "30+25+50+40+35=180"
+
+
+def d3(value: Decimal) -> Decimal:
+    return value.quantize(Decimal("0.001"), rounding=ROUND_HALF_UP)
+
+
+def fmt3(value: Decimal) -> str:
+    return f"{d3(value):f}"
+
+
+def joined(values: tuple[Decimal, ...]) -> str:
+    return "+".join(fmt3(v) for v in values)
+
+
+def in_closed(value: Decimal | int, lo: Decimal, hi: Decimal) -> bool:
+    x = Decimal(value)
+    return lo <= x <= hi
+
+
+def mean3(values: tuple[Decimal, ...]) -> tuple[Decimal, Decimal]:
+    total = sum(values, start=Decimal("0"))
+    return total, d3(total / Decimal(3))
+
+
+def main() -> None:
+    print("official 3D Cal Table II (TouchNet, unseen objects, um)")
+    print("not a 3D Cal probing, training, or TouchNet run; 本页未运行")
+    print("official statements: 以论文为准")
+    print("work_plan " + WORK_PLAN)
+    print(
+        "setup official_grid_mm=0.5"
+        " official_probe_fraction="
+        + f"{OFFICIAL_PROBE_FRACTION:.2f}"
+        + " official_approx_coordinates="
+        + str(OFFICIAL_APPROX_COORDINATES)
+    )
+    print(
+        "object  overall_digit  overall_mini  type1_digit  type1_mini  "
+        "type2_digit  type2_mini"
+    )
+    for name, o_d, o_m, t1_d, t1_m, t2_d, t2_m in zip(
+        OBJECTS,
+        OVERALL_DIGIT,
+        OVERALL_MINI,
+        TYPE1_DIGIT,
+        TYPE1_MINI,
+        TYPE2_DIGIT,
+        TYPE2_MINI,
+    ):
+        print(
+            f"{name}  {fmt3(o_d)}  {fmt3(o_m)}  {fmt3(t1_d)}  {fmt3(t1_m)}  "
+            f"{fmt3(t2_d)}  {fmt3(t2_m)}"
+        )
+    print(
+        "official_overall_range_digit_um "
+        + fmt3(OFFICIAL_OVERALL_DIGIT_LO)
+        + "-"
+        + fmt3(OFFICIAL_OVERALL_DIGIT_HI)
+    )
+    print(
+        "official_overall_range_mini_um "
+        + fmt3(OFFICIAL_OVERALL_MINI_LO)
+        + "-"
+        + fmt3(OFFICIAL_OVERALL_MINI_HI)
+    )
+    print(
+        "official_type2_range_digit_um "
+        + fmt3(OFFICIAL_TYPE2_DIGIT_LO)
+        + "-"
+        + fmt3(OFFICIAL_TYPE2_DIGIT_HI)
+    )
+    print(
+        "official_type2_range_mini_um "
+        + fmt3(OFFICIAL_TYPE2_MINI_LO)
+        + "-"
+        + fmt3(OFFICIAL_TYPE2_MINI_HI)
+    )
+    print("official_guideline_probe_at_least 20%")
+    print("official_guideline_approx_coordinates 240")
+    print("official_guideline_grid_mm 0.5")
+
+    t2d_sum, t2d_mean = mean3(TYPE2_DIGIT)
+    t2m_sum, t2m_mean = mean3(TYPE2_MINI)
+    print(
+        "hand_calc type2_digit_sum "
+        + joined(TYPE2_DIGIT)
+        + "="
+        + fmt3(t2d_sum)
+    )
+    print(
+        "hand_calc type2_digit_mean_3dp "
+        + fmt3(t2d_sum)
+        + "/3="
+        + fmt3(t2d_mean)
+    )
+    print(
+        "hand_calc type2_mini_sum "
+        + joined(TYPE2_MINI)
+        + "="
+        + fmt3(t2m_sum)
+    )
+    print(
+        "hand_calc type2_mini_mean_3dp "
+        + fmt3(t2m_sum)
+        + "/3="
+        + fmt3(t2m_mean)
+    )
+    print(
+        "abstract_integers "
+        + str(ABSTRACT_DIGIT)
+        + " "
+        + str(ABSTRACT_MINI)
+    )
+    print(
+        "type2_means_round_to_abstract_integers "
+        + str(int(t2d_mean.to_integral_value(rounding=ROUND_HALF_UP)))
+        + " "
+        + str(int(t2m_mean.to_integral_value(rounding=ROUND_HALF_UP)))
+    )
+
+    o_d_sum, o_d_mean = mean3(OVERALL_DIGIT)
+    o_m_sum, o_m_mean = mean3(OVERALL_MINI)
+    print(
+        "hand_calc overall_digit_three_object_mean_3dp 手算 "
+        +  "(" + joined(OVERALL_DIGIT) + ")/3="
+        + fmt3(o_d_mean)
+        + " (sum="
+        + fmt3(o_d_sum)
+        + "; not an official Table II entry)"
+    )
+    print(
+        "hand_calc overall_mini_three_object_mean_3dp 手算 "
+        +  "(" + joined(OVERALL_MINI) + ")/3="
+        + fmt3(o_m_mean)
+        + " (sum="
+        + fmt3(o_m_sum)
+        + "; not an official Table II entry)"
+    )
+
+    t1_d_sum, t1_d_mean = mean3(TYPE1_DIGIT)
+    t1_m_sum, t1_m_mean = mean3(TYPE1_MINI)
+    print(
+        "hand_calc type1_digit_three_object_mean_3dp 手算 "
+        +  "(" + joined(TYPE1_DIGIT) + ")/3="
+        + fmt3(t1_d_mean)
+        + " (sum="
+        + fmt3(t1_d_sum)
+        + "; not an official Table II entry)"
+    )
+    print(
+        "hand_calc type1_mini_three_object_mean_3dp 手算 "
+        +  "(" + joined(TYPE1_MINI) + ")/3="
+        + fmt3(t1_m_mean)
+        + " (sum="
+        + fmt3(t1_m_sum)
+        + "; not an official Table II entry)"
+    )
+    type1_all = TYPE1_DIGIT + TYPE1_MINI
+    type1_below = all(v < OFFICIAL_TYPE1_BELOW_UM for v in type1_all)
+    print(
+        "hand_calc type1_all_cells_below_20_um "
+        + ("true" if type1_below else "false")
+    )
+
+    digit_in = in_closed(
+        ABSTRACT_DIGIT, OFFICIAL_OVERALL_DIGIT_LO, OFFICIAL_OVERALL_DIGIT_HI
+    )
+    mini_in = in_closed(
+        ABSTRACT_MINI, OFFICIAL_OVERALL_MINI_LO, OFFICIAL_OVERALL_MINI_HI
+    )
+    print(
+        "abstract_156_in_official_overall_digit_range "
+        + ("true" if digit_in else "false")
+    )
+    print(
+        "abstract_205_in_official_overall_mini_range "
+        + ("true" if mini_in else "false")
+    )
+    lose_held = (not digit_in) and (not mini_in)
+    print(
+        "predeclared_lose treating_abstract_156_205_as_overall_mae is false: "
+        + ("held" if lose_held else "BROKEN")
+    )
+    print(
+        "reason 156 and 205 are Type 2 three-object means and do not lie "
+        "in official Overall ranges 16.274-52.211 / 22.413-48.821"
+    )
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<SimOutput source="model">
+
+```text
+official 3D Cal Table II (TouchNet, unseen objects, um)
+not a 3D Cal probing, training, or TouchNet run; 本页未运行
+official statements: 以论文为准
+work_plan 30+25+50+40+35=180
+setup official_grid_mm=0.5 official_probe_fraction=0.20 official_approx_coordinates=240
+object  overall_digit  overall_mini  type1_digit  type1_mini  type2_digit  type2_mini
+hemispheres  16.984  22.413  5.641  5.143  107.127  171.605
+pill  16.274  23.641  8.807  7.557  65.274  152.846
+pawn  52.211  48.821  18.788  17.360  296.381  290.014
+official_overall_range_digit_um 16.274-52.211
+official_overall_range_mini_um 22.413-48.821
+official_type2_range_digit_um 65.274-296.381
+official_type2_range_mini_um 152.846-290.014
+official_guideline_probe_at_least 20%
+official_guideline_approx_coordinates 240
+official_guideline_grid_mm 0.5
+hand_calc type2_digit_sum 107.127+65.274+296.381=468.782
+hand_calc type2_digit_mean_3dp 468.782/3=156.261
+hand_calc type2_mini_sum 171.605+152.846+290.014=614.465
+hand_calc type2_mini_mean_3dp 614.465/3=204.822
+abstract_integers 156 205
+type2_means_round_to_abstract_integers 156 205
+hand_calc overall_digit_three_object_mean_3dp 手算 (16.984+16.274+52.211)/3=28.490 (sum=85.469; not an official Table II entry)
+hand_calc overall_mini_three_object_mean_3dp 手算 (22.413+23.641+48.821)/3=31.625 (sum=94.875; not an official Table II entry)
+hand_calc type1_digit_three_object_mean_3dp 手算 (5.641+8.807+18.788)/3=11.079 (sum=33.236; not an official Table II entry)
+hand_calc type1_mini_three_object_mean_3dp 手算 (5.143+7.557+17.360)/3=10.020 (sum=30.060; not an official Table II entry)
+hand_calc type1_all_cells_below_20_um true
+abstract_156_in_official_overall_digit_range false
+abstract_205_in_official_overall_mini_range false
+predeclared_lose treating_abstract_156_205_as_overall_mae is false: held
+reason 156 and 205 are Type 2 three-object means and do not lie in official Overall ranges 16.274-52.211 / 22.413-48.821
+```
+
+</SimOutput>
+
+玩具的首次官方运行即上方标准输出；官方 `expected/` 没有重调。本节第一份正式稿已用站点的 text 围栏包住该输出。预先声明的失败情形成立，并且没有被掩盖：156 / 205 是 Type 2 均值，并不落在官方 Overall 范围 16.274–52.211 / 22.413–48.821 内。3D Cal 点触、训练、TouchNet 与真机采集：本页未运行。
+
+### 练习
+
+1. 用官方 Table II 重算 Type 2 三物体均值；确认求和 468.782 / 614.465、三位小数均值 156.261 / 204.822，以及本页已引用的摘要整数 156 / 205。
+2. 列出官方 Overall 格子和官方 Overall 范围 16.274–52.211 / 22.413–48.821；说明为何把已引用的摘要 156 / 205 当作 Overall MAE 是错的（预先声明的失败情形，保留）。若引用 Overall 教学平均值 28.490 / 31.625，请标为手算。
+3. 写出官方 Type 1 / Type 2 定义、Type 1 在两种传感器上都低于 20 µm，以及官方 Type 2 范围 65.274–296.381 / 152.846–290.014。
+4. 引用官方指南：至少探测总坐标的 20 %，或在 0.5 mm × 0.5 mm 网格上大约 240 个随机坐标。
+5. 在任何 3D Cal 点触、训练、TouchNet 或真机采集之前（本页未运行），说明本节并不声称：3D Cal 与摘要 156 / 205 µm 已在本页前文，不作为新内容写出。
+
+### 边界与时间分配
+
+仅为官方 Table II 的标准库重印与独立重算。不运行 3D Cal 点触、训练或 TouchNet；不把 156 / 205 或 3D Cal 写成新内容；不把教学用的 “Overall 三物体均值” 写成官方 Table II 条目。3D Cal 点触、训练、TouchNet 与真机采集均为 **本页未运行**。
+
+**30+25+50+40+35=180 min:** 30 官方 Table II 与 Type 1 / Type 2 / Overall，以及官方 20 % / 约 240 / 0.5 mm 指南，并交叉引用本页前文、不把 156 / 205 或 3D Cal 写成新内容 +25 运行玩具 +50 对照官方数字与预先声明的「把摘要当作 Overall MAE」失败情形，包括独立重算的 Type 2 均值 +40 练习 +35 写记录。
+
 <Summary>
 
 **本课要点**
@@ -257,6 +585,7 @@ low_load_ceiling=0.15
 - AnySkin（以论文为准）：替换 12 s，滑觉 0.92，插接 1.7 → 6.7 → 换皮 5.3。
 - 玩具 contact_err=0.1106（位移加权质心）。
 - 不强制购买；真机步骤本页未运行。
+- 本页前文已引用、此处不作为新内容的官方 3D Cal Table II 区分 Overall / Type 1 / Type 2；已引用的摘要 156 µm / 205 µm 是 Type 2 三物体均值，不是 Overall MAE；官方点触指南是至少探测 20 % 的坐标，或在 0.5 mm 网格上约 240 个点。3D Cal 点触与 TouchNet 本页未运行。
 
 **常见错误**
 

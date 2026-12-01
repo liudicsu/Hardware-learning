@@ -1,5 +1,17 @@
 # Month 11 plan: Actuator hardware, tactile contact & cross-embodiment collection
 
+Current / 当前：**M11 4710 min**, Batch-37 PR1. Earlier entries below retain their historical totals.
+
+## Batch-37 PR1 — Official 3D Cal Table II and the probing guideline on tactile-sensing (+180)
+
+Base `b6ccee76326499958759276b419cdf1504b2a341` (batch-36 PR1 #219 squash-merged; site **47160**). PR1 on M11 host: **M11 4530→4710 (+180)**. Site **47160→47340** (47340=47160+180), typography `47 340`, still 71 lessons. Host `tactile-sensing` 420→600. After this PR, M8 is no longer uniquely heaviest: M8 and M11 tie at 4710. M9 and M10 stay 4650; M1 stays 3450.
+
+- **H1 / 11.3 tactile-sensing: 420→600 (+180).** Official 3D Cal Table II (TouchNet, unseen objects, µm), Type 1 / Type 2 / Overall, the fact that the already-quoted abstract 156 / 205 µm figures are the Type 2 three-object means and not Overall MAE, and the official probing guideline of at least 20% of coordinates or approximately 240 randomly selected coordinates along a 0.5 mm × 0.5 mm grid. Parent amendment: the host already quotes those abstract figures and the PDF-wins caveat at L26; the new lesson and Summary sentence cross-reference that wording and do not present 156 / 205, or the existence of 3D Cal, as new. Official PDF re-fetched 2026-12-01 14:34:44 Asia/Shanghai, sha256 `7d67965063e2debda16cbb7583157387872bc63f11d311b4d1515726c3fc0135` (3277180 B, 8 pages). Toy `3dcal_table_ii_probing_toy.py`. Official first run 2026-12-01 14:41:22 Asia/Shanghai; expected sha256 `09f023007dddb52e1090da473037301dcf9b9e95e6429342c2f6368262dd3cf4` (1952 B, 31 lines). Official `expected/` was not retuned. Parent-style rerun byte-identical. Pre-declared lose held: treating abstract 156 / 205 as Overall MAE is false (Overall ranges 16.274-52.211 / 22.413-48.821; 156 / 205 are Type 2 means and do not lie in those ranges), kept. Teaching Overall / Type 1 three-object means labelled 手算, not as official Table II entries. 3D Cal probing / training / TouchNet / real capture 本页未运行. Existing `tactile_marker_toy.py`, `tactile_debias_recal_toy.py`, and their two expected files left byte-identical. The parked DIGIT VGA 640×480 @ 30fps default is not taught in this unit. `resources.ts` was not rewritten.
+
+**Allocation / 安排:** 30+25+50+40+35=180 minutes.
+
+**Site accounting / 全站核算:** **47340=47160+180**; **M11=4710**, **71 lessons**. After this PR M8 is no longer uniquely heaviest; M8 and M11 tie at 4710.
+
 Current / 当前：**M11 4530 min**, Batch-28 PR2. Earlier entries below retain their historical totals.
 
 ## Batch-28 PR2 / 本月 H2 (+180)

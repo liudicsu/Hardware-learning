@@ -14,3 +14,5 @@ bash examples/month-11/check.sh
 ```
 
 Expected output: `examples/month-11/expected/tactile_debias_recal_toy.txt` (captured from real stdout).
+
+`3dcal_table_ii_probing_toy.py` — official Table II cells and Type 2 three-object means (stdlib; not a 3D Cal probing or TouchNet run).
