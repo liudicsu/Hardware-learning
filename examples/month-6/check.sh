@@ -64,4 +64,5 @@ check cobovla_paraphrase_codes_toy.txt python3 "$M6/vla-models/cobovla_paraphras
 
 check hi_robot_hierarchical_feedback_toy.txt python3 "$M6/policy-evaluation/hi_robot_hierarchical_feedback_toy.py"
 
+check act_cvae_official_training_toy.txt python3 "$M6/act-diffusion/act_cvae_official_training_toy.py"
 exit $fail

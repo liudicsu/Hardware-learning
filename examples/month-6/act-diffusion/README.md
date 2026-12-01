@@ -35,3 +35,12 @@ FLARE 式未来潜变量对齐（arXiv 2505.15659 式 2–3）的线性替身：
 ```bash
 python3 flare_future_latent_alignment_toy.py
 ```
+
+## act_cvae_official_training_toy.py
+
+Official Algorithm 1 CVAE losses (Zhao et al., arXiv 2304.13705 v1) on a synthetic low-dimensional stand-in: labelled hand calculation of L = L_reconst + βL_reg at official TABLE III ASCII `beta` `10`, official TABLES I–II cells as paper figures, and a β=0 arm that is a stand-in for official Fig. 8(c) “No CVAE” / VI-B L1 no-CVAE, not a rerun of that experiment. Stdlib only, five seeds, common initial weights. Checked by `examples/month-6/check.sh`. Real ACT / ALOHA / GPU are not run here; paper numbers are per the paper. Not a transformer, not MuJoCo, and not a rewrite of `multimodal.py`.
+官方 Algorithm 1 的 CVAE 损失（Zhao 等人，arXiv 2304.13705 v1）在合成低维替身上：在官方 TABLE III 的 ASCII `beta` `10` 下手算 L = L_reconst + βL_reg，官方 TABLES I–II 单元格作为论文数字，以及一条 β=0 臂，作为官方 Fig. 8(c) “No CVAE” / VI-B L1 无 CVAE 的替身，而不是那次实验的复现。只用标准库，5 个种子，共用初始权重。由 `examples/month-6/check.sh` 核对。真实 ACT / ALOHA / GPU 本页未运行；论文数字以论文为准。不是 Transformer，不是 MuJoCo，也不是对 `multimodal.py` 的改写。
+
+```bash
+python3 act_cvae_official_training_toy.py
+```
