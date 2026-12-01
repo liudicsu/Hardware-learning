@@ -1824,16 +1824,17 @@ const month10Lessons: Lesson[] = [
     slug: "vla-rl-finetune",
     title: { zh: "VLA 上的强化学习：优势条件与残差策略", en: "RL on VLAs: advantage conditioning and residual policies" },
     summary: {
-      zh: "阅读地图：让预训练 VLA 超越示范的四类方法——整模型结果奖励 RL（SimpleVLA-RL）、优势条件（π*0.6 / RECAP）、冻结基座上的残差（ResiP、Policy Decorator）、进度加权模仿（LeRobot SARM + RA-BC）。可选标准库玩具比较普通 BC、只用成功回合与 A > 0 过滤。GPU 训练本页未运行。",
-      en: "A reading map of four ways to push a pretrained VLA beyond its demos: whole-model outcome-reward RL (SimpleVLA-RL), advantage conditioning (π*0.6 / RECAP), residuals on a frozen base (ResiP, Policy Decorator) and progress-weighted imitation (LeRobot SARM + RA-BC). An optional standard-library toy compares plain BC, success-only BC and an A > 0 filter. GPU training is not run here.",
+      zh: "阅读地图：让预训练 VLA 超越示范的四类方法——整模型结果奖励 RL（SimpleVLA-RL）、优势条件（π*0.6 / RECAP）、冻结基座上的残差（ResiP、Policy Decorator）、进度加权模仿（LeRobot SARM + RA-BC）。可选标准库玩具比较普通 BC、只用成功回合与 A > 0 过滤。GPU 训练本页未运行。 官方 SARM 归一化进度与官方 RA-BC 方程 8–9 权重使用默认 κ=0.01 和 ε=1e-6；本课含这些公式的标准库玩具。",
+      en: "A reading map of four ways to push a pretrained VLA beyond its demos: whole-model outcome-reward RL (SimpleVLA-RL), advantage conditioning (π*0.6 / RECAP), residuals on a frozen base (ResiP, Policy Decorator) and progress-weighted imitation (LeRobot SARM + RA-BC). An optional standard-library toy compares plain BC, success-only BC and an A > 0 filter. GPU training is not run here. Official SARM normalized progress and official RA-BC Equation 8–9 weights use default κ=0.01 and ε=1e-6; a standard-library toy of those formulas is included.",
     },
-    minutes: 450,
+    minutes: 630,
     objectives: [
       { zh: "用同数据与等更新比较 BC/CQL/Cal-QL，解释 MC 下压屏蔽、Q 尺度与策略成功率的区别。", en: "Compare BC/CQL/Cal-QL with shared data/updates; distinguish MC-masked push-down, Q scale and policy success." },
       { zh: "能按「训练什么、信号从哪来」区分四类 VLA 改进方法。", en: "Tell the four VLA-improvement families apart by what is trained and where the signal comes from." },
       { zh: "能解释 RECAP 为什么保留失败数据并以优势为条件。", en: "Explain why RECAP keeps failure data and conditions on the advantage." },
       { zh: "能说明结果奖励 RL 和优势过滤为什么都需要数据里已有成功。", en: "Explain why outcome-reward RL and advantage filtering both need some successes in the data." },
       { zh: "能为自己的 SO-101 策略排出现实的改进顺序。", en: "Lay out a realistic improvement order for your own SO-101 policy." },
+      { zh: "能写出官方 SARM 进度公式，以及官方 RA-BC 方程 8–9 的权重和默认 κ=0.01、ε=1e-6。", en: "State the official SARM progress formula and the official RA-BC Equation 8–9 weights with default κ=0.01 and ε=1e-6." },
     ],
     prereqs: ["vla-finetune", "real-world-rl", "flow-matching-policies"],
     resources: ["conrft-paper", "calql-paper", "simplevla-rl-paper", "openvla-oft-paper", "pistar06-blog", "resip-paper", "policy-decorator-paper", "lerobot-sarm"],
@@ -1842,6 +1843,7 @@ const month10Lessons: Lesson[] = [
       { id: "map", text: { zh: "用自己的话为四类方法各写一行：训练什么、信号从哪来", en: "In your own words, write one line per family: what is trained, where the signal comes from" } },
       { id: "run", text: { zh: "（选做）运行 advantage_filter_toy.py，核对 expected/advantage_filter_toy.txt", en: "(Optional) run advantage_filter_toy.py and match expected/advantage_filter_toy.txt" } },
       { id: "plan", text: { zh: "为你的 8.7 毕业项目写一段可选进阶计划（不替代 8.7）", en: "Write an optional advanced plan for your 8.7 capstone (it does not replace 8.7)" } },
+      { id: "sarm-rabc-formulas", text: { zh: "运行 sarm_rabc_official_weight_toy.py，核对官方公式、默认 κ=0.01，以及预先声明的大增量失败", en: "Run sarm_rabc_official_weight_toy.py and audit the official formulas, default κ=0.01, and the pre-declared large-delta lose" } },
     ],
   },
 ];

@@ -1,5 +1,17 @@
 # Month 10 plan / 第 10 个月计划
 
+Current / 当前：**M10 4650 min**, Batch-36 PR1. Earlier entries below retain their historical totals.
+
+## Batch-36 PR1 — Official SARM / RA-BC formulas and κ default 0.01 on vla-rl-finetune (+180)
+
+Base `23f15c79270e254c7417e8c5e3651df491804b24` (batch-35 PR1 #218 squash-merged; site **46980**). PR1 on M10 host: **M10 4470→4650 (+180)**. Site **46980→47160** (47160=46980+180), typography `47 160`, still 71 lessons. Host `vla-rl-finetune` 450→630. M10 4650 is 60 below uniquely heaviest M8=4710; M9 stays 4650; M1 stays 3450.
+
+- **H1 / 10.7 vla-rl-finetune: 450→630 (+180).** Official SARM normalized-progress formula, official RA-BC Equation 8–9 clip formula, and official `--sample_weighting.kappa` default 0.01 with official `epsilon` 1e-6 and the official retune caveat, on the still-free natural host. Parent amendment: the host already teaches the three-regime κ rule at L48; the new lesson and Summary sentence cross-reference that wording and do not present the rule as new. Official bodies re-fetched 2026-12-01 12:41:09 Asia/Shanghai at `huggingface/lerobot` tip `aa2cdaeffedf0919f8a9e3ca26fa21d5fdbb3cea`; `docs/source/sarm.mdx` sha256 `5ab3dde026681564fdc4f37b19e4a9c3bdae8b87232bf4cc5d364ac9ac08ea9e` (23932 B, 593 lines); supporting `rabc.py` sha256 `e789cd59a7e1ae4e896a584981ccf4dfe6456bc9dde404cd594b0bd9ddc847f1` (12050 B, 316 lines), opened only to avoid inventing a μ, σ population. Toy `sarm_rabc_official_weight_toy.py`. Official first run 2026-12-01 12:39:58 Asia/Shanghai; expected sha256 `a6030b6dcb05394741cf97fa13222055d63b6564561ef44cfeb65128002ec3c2` (5555 B, 79 lines). Official `expected/` was not retuned. Parent-style rerun byte-identical. Pre-declared large-delta lose held: mean official weight on positive samples `1.0000`, exact tie with uniform (official kappa-too-low warning), kept. Duration-linear lose held: paired short-long `0.0938+-0.0632`, clear, kept. Mid-band official-as-0 near-tie `0.2149+-0.2152` kept. No official default `chunk_size` invented. Undocumented `rabc.py` floors / rescaling not taught as official defaults. `compute_rabc_weights` / `lerobot-train` / GPU / real SARM models 本页未运行. Existing `advantage_filter_toy.py`, `cal_conrft_offline_toy.py`, and their three expected files left byte-identical.
+
+**Allocation / 安排:** 30+25+50+40+35=180 minutes.
+
+**Site accounting / 全站核算:** **47160=46980+180**; **M10=4650**, **71 lessons**.
+
 Current / 当前：**M10 4470 min**, Batch-27 PR3. Earlier entries below retain their historical totals.
 
 ## Batch-27 PR3 — SeRA set-valued relabeling of autonomous rollouts on intervention-logging (+180)
