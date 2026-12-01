@@ -1,0 +1,67 @@
+already-cited paper; not presented as new
+not an Instron, not ASTM, not Dremel, not a modal hammer, not a rewrite of the existing anisotropy toy; 本页未运行
+official statements: 以论文为准
+work_plan 30+25+50+40+35=180
+official Table 2 cells are paper figures, not toy output
+already taught, not new: Eqs. (1), (4) and (5); official section 100 x 15 x 5 mm; body extrema 107.95 MPa / 62.32 MPa / 3.36 GPa / 2.185 GPa; resource-card 100 % infill, 0.2 mm layers, and ASTM D7264
+official_caption Table 1: Different process parameter values used for printing the specimens.
+official_sets Five sets of each specimen are printed.
+table1 Nozzle diameter 0.4 mm
+table1 Infill density 100 %
+table1 Layer height 0.2 mm
+table1 Shell thickness 0.8 mm
+table1 Extrusion temperature 230° C
+table1 Build plate temperature 60° C
+table1 Filament diameter 1.75 mm
+official_span L= 2.45 inch = 62.23 mm
+official_span_note this official span supersedes the earlier reading that the paper did not state a span; the existing L = 80 mm toy span is unchanged
+official_rate 0.5 inch per minute
+official_sampling 0.015 s
+official_machine Instron 5867
+official_method ASTM D 7264/ D 7264M
+official_printer Dremel 3D45
+official_beam 100 mm x 15 mm x 5 mm
+official typography: Zig-zag (hyphen) in the p. 3 list, Figure 10, and Table 2; zigzag / Zigzag in body and most captions; both official
+official_wording P is the applied load, w is the thickness of the specimen, t is the thickness of the specimen, and L is the length of span
+official Eq.(2) eps = 6dt / L^2
+official Eq.(3) E_f = ΔL^3 / (4wt^3)
+official Eq.(6) E = PL^3 / (d4wt^3) = ΔL^3 / (4wt^3)
+contact_surface official text only: radius 0.125 in, hardness 60-62 HRC, deflection accuracy +- 1 %
+hand_calc official L= 2.45 inch x 25.4 = 62.23 mm
+hand_calc Eq.(1) P=100.0 N L=62.23 mm w=15.0 mm t=5.0 mm: sigma=3*100*62.23/(2*15*5^2)=24.8920 MPa 手算
+hand_calc Eq.(2) d=1.0 mm t=5.0 mm L=62.23 mm: eps=6*1.0*5.0/62.23^2=0.00774679 手算
+hand_calc Eq.(3)/(6) Δ=100.0 N/mm L=62.23 mm w=15.0 mm t=5.0 mm: E=Δ*L^3/(4*w*t^3)=3.2132 GPa 手算
+official_caption Table 2: Summary of results obtained from three point bending test.
+table2 columns Infill Pattern, Print Orientation, Flexural Modulus (GPa), Maximum Flexural Stress (MPa), Maximum Flexural Strain
+table2 Zig-zag  Flatwise  2.756254  87.21  0.0961353
+table2 Zig-zag  Edgewise  2.185246  89.69  0.0934298
+table2 Zig-zag  Upright  2.381209  63.87  0.0439916
+table2 Concentric  Flatwise  3.278420  105.83  0.0678498
+table2 Concentric  Edgewise  2.923561  102.44  0.1005626
+table2 Concentric  Upright  2.614269  67.13  0.0434957
+table2 Triangles  Flatwise  3.362011  94.01  0.0489108
+table2 Triangles  Edgewise  2.962456  92.16  0.0442356
+table2 Triangles  Upright  3.047025  62.32  0.0324295
+table2 Cubic  Flatwise  3.214655  105.91  0.0585033
+table2 Cubic  Edgewise  3.241197  107.95  0.0833454
+table2 Cubic  Upright  3.068235  74.90  0.0373506
+table2 Tetrahedral  Flatwise  2.905575  90.13  0.0833454
+table2 Tetrahedral  Edgewise  2.742876  89.61  0.0771963
+table2 Tetrahedral  Upright  2.615264  80.26  0.0528462
+table2 Lines  Flatwise  2.884770  94.43  0.1254067
+table2 Lines  Edgewise  2.743377  95.83  0.1305699
+table2 Lines  Upright  2.528250  79.92  0.0535841
+comparison official upright vs flatwise-column prediction of upright strength (official Table 2 stresses; no invented noise)
+  Zig-zag  official_upright 63.87 MPa  flatwise_prediction 87.21 MPa  upright-minus-prediction -23.34 MPa
+  Concentric  official_upright 67.13 MPa  flatwise_prediction 105.83 MPa  upright-minus-prediction -38.70 MPa
+  Triangles  official_upright 62.32 MPa  flatwise_prediction 94.01 MPa  upright-minus-prediction -31.69 MPa
+  Cubic  official_upright 74.90 MPa  flatwise_prediction 105.91 MPa  upright-minus-prediction -31.01 MPa
+  Tetrahedral  official_upright 80.26 MPa  flatwise_prediction 90.13 MPa  upright-minus-prediction -9.87 MPa
+  Lines  official_upright 79.92 MPa  flatwise_prediction 94.43 MPa  upright-minus-prediction -14.51 MPa
+paired official_upright-flatwise_prediction max_flexural_stress: -24.8533+-11.0467: clear gap, not a tie (|m| > sd); same sign on all 6 patterns
+arm_means official_upright 71.4000 MPa  flatwise_prediction 96.2533 MPa
+predeclared_lose isotropic_flatwise_only_reading that predicts upright strength from the flatwise column: held
+official_lowest_modulus Zig-zag Edgewise 2.185246 GPa (unique cell)
+predeclared_lose denying official lowest-modulus cell Zig-zag Edgewise 2.185246 GPa is false: held
+body extrema 107.95 MPa / 62.32 MPa / 3.36 GPa / 2.185 GPa are already taught and only cross-referenced; Table 2 full-precision cells are paper figures
+Real Instron / ASTM / Dremel / modal hammer: 本页未运行; official numbers 以论文为准

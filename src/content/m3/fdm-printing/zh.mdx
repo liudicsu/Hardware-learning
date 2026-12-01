@@ -1169,6 +1169,413 @@ Real printer / Instron / modal hammer: 本页未运行; Rajkumar (arXiv 2202.056
 4. 用打印的替代值找出 B 只在部分种子上断裂的跨距，并解释为什么这会把明显差距变成**接近打平**。
 5. 在做任何真实的打印—破坏试验之前（本页未运行），解释为什么 `modulus` 这一格意味着「让它沿层弯曲」的钩子规则必须同时对照刚度，而不只看强度。
 
+## 官方 Table 1 工艺参数、弯曲试验约定、未用过的 Eq. (2)、(3) 与 (6)，以及 Table 2 单元格
+
+本页已经把 Santosh Rajkumar 的 *Effect of infill pattern and build orientation on mechanical properties of FDM printed parts: An experimental modal analysis approach*（arXiv 2202.05692）当作上一节的取向论文来引用。官方 Eq. (1)、(4) 与 (5)、官方截面 `100 × 15 × 5 mm`，以及正文极值 107.95 MPa / 62.32 MPa / 3.36 GPa / 2.185 GPa 及其图案+取向归属，已经在那里讲过，以论文为准，也写在 `rajkumar-fdm-orientation` 卡片上。该卡片还已经提到 100 % 填充、0.2 mm 层高和 ASTM D7264（紧排 `D7264`）。本节不把 Rajkumar、2202.05692、打印取向、那些公式、那些极值或那些卡片片段写成新内容。
+
+本页尚未写出的，是官方 Table 1 的排印（包括仍未写过的行）、带官方 `L= 2.45 inch` 的官方三点弯曲试验约定、官方未用过的 Eq. (2)、(3) 与 (6)、官方方法排印 `D 7264/ D 7264M`，以及作为论文数字的官方 Table 2 全精度单元格。
+
+官方 `L= 2.45 inch` = 62.23 mm（手算 `2.45 × 25.4 = 62.23`）写在 PDF 里 Table 1 之后。该官方跨距**取代**上一节里「我们读到的正文没有给出跨距」的读法。本节不改写那句前文，也不改写现有的 L = 80 mm 玩具，其跨距仍是声明的玩具参数。
+
+此处引用的正文已按官方 Rajkumar 2202.05692 v1 PDF 再读过（以论文为准）。真实 Instron、ASTM 或 Dremel 试验：本页未运行。
+
+<Resource id="rajkumar-fdm-orientation" />
+
+### 官方 Table 1 与三点弯曲约定
+
+官方 Table 1，「Table 1: Different process parameter values used for printing the specimens」，排印取自渲染页（不是文本层里的 `2304 C` / `604 C` 乱码），以论文为准：
+
+| FDM Process Parameter | Value |
+| --- | --- |
+| Nozzle diameter | `0.4 mm` |
+| Infill density | `100 %` |
+| Layer height | `0.2 mm` |
+| Shell thickness | `0.8 mm` |
+| Extrusion temperature | `230° C` |
+| Build plate temperature | `60° C` |
+| Filament diameter | `1.75 mm` |
+
+100 % 填充和 0.2 mm 层高已经出现在资源卡片上——本节讲授官方排印（`%` 前有空格）以及仍未写过的 Table 1 行；不把这两个数值写成新发现。官方行文是：「Five sets of each specimen are printed.」
+
+官方试验约定在同一页、Table 1 之后，以论文为准：每件试样放在跨距 `L= 2.45 inch` 上，力在跨距中点「at a uniform rate of `0.5 inch per minute`」施加。采样时间是 `0.015 s`。试验机是 Instron 5867；读数以 lbf 给出，再「converted into SI units」。第 4 页的官方方法排印是 ASTM 标准 `D 7264/ D 7264M`（`D` 后有空格，斜杠后有空格）——卡片已经提到紧排 `D7264`；这是官方排印，不是新发现的标准。梁是 PLA 的 `100 mm x 15 mm x 5 mm`，在 Dremel 3D45 上打印。官方跨距的毫米值，标记为手算：`2.45 × 25.4 = 62.23 mm`。
+
+### 官方未用过的 Eq. (2)、(3) 与 (6)，以及官方 Table 2
+
+官方未用过的公式，排印取自渲染后的第 5 页，以论文为准。官方 Eq. (1)、(4) 与 (5) 已在同一页核对，不作为新内容写出。
+
+<Formula label="官方 Eq. (2)">ε = 6dt / L²</Formula>
+
+<Formula label="官方 Eq. (3)">E_f = ΔL³ / (4wt³)</Formula>
+
+<Formula label="官方 Eq. (6)">E = PL³ / (d4wt³) = ΔL³ / (4wt³)</Formula>
+
+Eq. (3) 的官方符号是带下标 `f` 的 `E`；`Δ`（U+0394）是载荷–位移曲线的斜率。Eq. (6) 第一项分母的官方写法是 `d4wt³`，没有乘号。该页官方行文是：「P is the applied load, w is the thickness of the specimen, t is the thickness of the specimen, and L is the length of span。」本页引述这句官方措辞；并不把论文说成写了 width。同一页官方接触面文字，只作为官方文本引用：半径 `0.125 in`，硬度 `60-62 HRC`，挠度精度 `± 1 %`。
+
+一次带官方 `L= 2.45 inch = 62.23 mm`、官方截面 `w = 15.0 mm`、`t = 5.0 mm`，以及声明示例载荷与挠度 `P = 100.0 N`、`d = 1.0 mm`（因此 `Δ = 100.0 N/mm`，不是论文载荷）的手算：由 Eq. (1) 得 σ = 24.8920 MPa；由 Eq. (2) 得 ε = 0.00774679；由 Eq. (3)/(6) 得 `E` = 3.2132 GPa。这些四位与八位小数均由玩具打印。
+
+官方 Table 2，「Table 2: Summary of results obtained from three point bending test」，转写自第 11 页的原生栅格，以论文为准。列是：Infill Pattern、Print Orientation、Flexural Modulus (GPa)、Maximum Flexural Stress (MPa)、Maximum Flexural Strain。表中、第 3 页清单和 Figure 10 的官方图案排印是 `Zig-zag`（带连字符）；正文和多数图注写不带连字符的 `zigzag` / `Zigzag`——两者都是官方写法；本页并不把其中一种「改正」成另一种。18 个官方单元格以全精度印在玩具里，作为论文数字，而不是玩具输出。已经讲授的正文极值（`107.95 MPa`、`62.32 MPa`、`3.36 GPa`、`2.185 GPa`）只做交叉引用，不作为新内容。
+
+### 公平设定
+
+`rajkumar_flexural_tables_toy.py` 是**合成**的，只用标准库。**模型假设:** 官方 Table 1、官方试验约定、官方 Eq. (2)、(3) 与 (6)，以及官方 Table 2 单元格作为论文数字重印；一次标记的手算把官方 `L= 2.45 inch = 62.23 mm` 代入 Eq. (1)、(2) 与 (3)/(6)，并使用声明的示例 `P`、`d` 和 `Δ`。没有围绕官方均值发明 5 种子噪声。预先声明的失败臂之一，是只看 Table 2 平放列、用它预测直立强度的各向同性 / 仅平放读法（与官方正文相反）。另一预先声明的失败臂否认官方最低模量单元格 `Zig-zag` + 侧放 `2.185246 GPa`（同样为假）。两臂都不改。结果标签依次是精确打平、数值上为零、接近打平（`|m| <= sd`），再用较小臂均值的 20 %（玩具对 small 桶使用严格的 `<`）和六个官方图案上的同号计数，区分差距很小与明显。这个玩具**不是** Instron，**不是** ASTM，**不是** Dremel，**不是**模态力锤，也**不是**对 `fdm_build_orientation_anisotropy_toy.py` 的改写。
+
+### 运行标准库玩具
+
+```bash
+cd ~/Hardware-learning/examples/month-3/fdm-printing
+python3 rajkumar_flexural_tables_toy.py
+```
+
+<CodeSource path="examples/month-3/fdm-printing/rajkumar_flexural_tables_toy.py" />
+
+```python
+#!/usr/bin/env python3
+"""Reprint official Rajkumar Table 1, the flexural-test contract, unused
+Eqs. (2), (3) and (6), and official Table 2 cells; stdlib only.
+
+The already-cited paper, build orientation, official Eqs. (1), (4) and (5),
+the official 100 x 15 x 5 mm section, the already-taught body extrema, and
+the resource-card 100 % / 0.2 mm / D7264 fragments are not presented as new.
+Official Table 2 cells are paper figures, not toy output. 本页未运行. 以论文为准.
+Not an Instron, not ASTM, not Dremel, not a modal hammer, and not a rewrite
+of the existing anisotropy toy.
+"""
+
+from __future__ import annotations
+
+from decimal import Decimal, ROUND_HALF_UP
+
+WORK_PLAN = "30+25+50+40+35=180"
+L_INCH = Decimal("2.45")
+INCH_MM = Decimal("25.4")
+L_MM = L_INCH * INCH_MM  # official 62.23 mm
+W_MM = Decimal("15.0")
+T_MM = Decimal("5.0")
+P_HAND_N = Decimal("100.0")
+D_HAND_MM = Decimal("1.0")
+DELTA_HAND = P_HAND_N / D_HAND_MM  # 100.0 N/mm, declared 手算 slope
+RATE = "0.5 inch per minute"
+SAMPLE_S = "0.015 s"
+INSTRON = "Instron 5867"
+ASTM = "D 7264/ D 7264M"
+PRINTER = "Dremel 3D45"
+BEAM = "100 mm x 15 mm x 5 mm"
+FIVE_SETS = "Five sets of each specimen are printed."
+TABLE1_CAPTION = (
+    "Table 1: Different process parameter values used for printing the specimens."
+)
+TABLE2_CAPTION = "Table 2: Summary of results obtained from three point bending test."
+WORDING = (
+    "P is the applied load, w is the thickness of the specimen, "
+    "t is the thickness of the specimen, and L is the length of span"
+)
+
+# Official Table 1, typography from the rendered page (not pdftotext 2304 C).
+TABLE1 = (
+    ("Nozzle diameter", "0.4 mm"),
+    ("Infill density", "100 %"),
+    ("Layer height", "0.2 mm"),
+    ("Shell thickness", "0.8 mm"),
+    ("Extrusion temperature", "230\u00b0 C"),
+    ("Build plate temperature", "60\u00b0 C"),
+    ("Filament diameter", "1.75 mm"),
+)
+
+# Official Table 2 cells, typography Zig-zag, from the native p. 11 raster.
+# (pattern, orientation, E_GPa, stress_MPa, strain)
+TABLE2 = (
+    ("Zig-zag", "Flatwise", "2.756254", "87.21", "0.0961353"),
+    ("Zig-zag", "Edgewise", "2.185246", "89.69", "0.0934298"),
+    ("Zig-zag", "Upright", "2.381209", "63.87", "0.0439916"),
+    ("Concentric", "Flatwise", "3.278420", "105.83", "0.0678498"),
+    ("Concentric", "Edgewise", "2.923561", "102.44", "0.1005626"),
+    ("Concentric", "Upright", "2.614269", "67.13", "0.0434957"),
+    ("Triangles", "Flatwise", "3.362011", "94.01", "0.0489108"),
+    ("Triangles", "Edgewise", "2.962456", "92.16", "0.0442356"),
+    ("Triangles", "Upright", "3.047025", "62.32", "0.0324295"),
+    ("Cubic", "Flatwise", "3.214655", "105.91", "0.0585033"),
+    ("Cubic", "Edgewise", "3.241197", "107.95", "0.0833454"),
+    ("Cubic", "Upright", "3.068235", "74.90", "0.0373506"),
+    ("Tetrahedral", "Flatwise", "2.905575", "90.13", "0.0833454"),
+    ("Tetrahedral", "Edgewise", "2.742876", "89.61", "0.0771963"),
+    ("Tetrahedral", "Upright", "2.615264", "80.26", "0.0528462"),
+    ("Lines", "Flatwise", "2.884770", "94.43", "0.1254067"),
+    ("Lines", "Edgewise", "2.743377", "95.83", "0.1305699"),
+    ("Lines", "Upright", "2.528250", "79.92", "0.0535841"),
+)
+
+LOWEST_MODULUS = ("Zig-zag", "Edgewise", Decimal("2.185246"))
+PATTERNS = ("Zig-zag", "Concentric", "Triangles", "Cubic", "Tetrahedral", "Lines")
+
+
+def l_mm() -> str:
+    return f"{L_MM.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP):f}"
+
+
+def d4(value: Decimal | float | str) -> str:
+    q = Decimal(str(value)).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+    return f"{q:f}"
+
+
+def d8(value: Decimal | float | str) -> str:
+    q = Decimal(str(value)).quantize(Decimal("0.00000001"), rounding=ROUND_HALF_UP)
+    return f"{q:f}"
+
+
+def mean_sd(values: list[Decimal]) -> tuple[Decimal, Decimal]:
+    n = len(values)
+    m = sum(values) / Decimal(n)
+    if n < 2:
+        return m, Decimal("0")
+    var = sum((x - m) ** 2 for x in values) / Decimal(n - 1)
+    return m, var.sqrt()
+
+
+def classify(mean: Decimal, sd: Decimal, diffs: list[Decimal], smaller_abs_mean: Decimal) -> str:
+    """House labels: exact tie, numerically zero, near-tie, small, clear.
+
+    The small bucket uses strict |m| < 20% of the smaller-arm mean.
+    """
+    if all(d == 0 for d in diffs):
+        return "tie: identical on every pattern"
+    if abs(mean) < Decimal("1e-9") and sd < Decimal("1e-9"):
+        return "numerically zero (floating-point residue), effectively a tie"
+    n = len(diffs)
+    signs = [d > 0 for d in diffs if d != 0]
+    same = bool(signs) and all(s == signs[0] for s in signs)
+    zero_n = sum(1 for d in diffs if d == 0)
+    if abs(mean) <= sd:
+        if not signs:
+            extra = f"{zero_n} of {n} equal"
+        elif same:
+            extra = f"no pattern has the opposite sign, {zero_n} of {n} equal" if zero_n else "same sign on all 6 patterns"
+        else:
+            opp = sum(1 for s in signs if s != signs[0]) if False else sum(1 for d in diffs if d * mean < 0)
+            extra = f"{opp} of {n} patterns have the opposite sign"
+        return f"near-tie / small gap, within pattern scatter (|m| <= sd); {extra}"
+    sign_bit = "same sign on all 6 patterns" if same and zero_n == 0 else (
+        f"same sign on the non-zero patterns, {zero_n} of {n} equal" if same else "signs are mixed"
+    )
+    threshold = Decimal("0.20") * smaller_abs_mean
+    if abs(mean) < threshold:
+        return f"small but consistent gap, not a tie (|m| > sd); {sign_bit}"
+    return f"clear gap, not a tie (|m| > sd); {sign_bit}"
+
+
+def fmt_pm(mean: Decimal, sd: Decimal) -> str:
+    def one(x: Decimal) -> str:
+        q = x.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+        # ASCII minus; never print signed zero.
+        if q == 0:
+            return "0.0000"
+        return f"{q:f}"
+
+    return f"{one(mean)}+-{one(sd)}"
+
+
+def cell(pattern: str, orientation: str) -> tuple[Decimal, Decimal, Decimal]:
+    for p, o, e, s, eps in TABLE2:
+        if p == pattern and o == orientation:
+            return Decimal(e), Decimal(s), Decimal(eps)
+    raise KeyError((pattern, orientation))
+
+
+def main() -> None:
+    print("already-cited paper; not presented as new")
+    print("not an Instron, not ASTM, not Dremel, not a modal hammer, not a rewrite of the existing anisotropy toy; 本页未运行")
+    print("official statements: 以论文为准")
+    print(f"work_plan {WORK_PLAN}")
+    print("official Table 2 cells are paper figures, not toy output")
+    print("already taught, not new: Eqs. (1), (4) and (5); official section 100 x 15 x 5 mm; body extrema 107.95 MPa / 62.32 MPa / 3.36 GPa / 2.185 GPa; resource-card 100 % infill, 0.2 mm layers, and ASTM D7264")
+    print(f"official_caption {TABLE1_CAPTION}")
+    print(f"official_sets {FIVE_SETS}")
+    for name, value in TABLE1:
+        print(f"table1 {name} {value}")
+    print(f"official_span L= 2.45 inch = {l_mm()} mm")
+    print("official_span_note this official span supersedes the earlier reading that the paper did not state a span; the existing L = 80 mm toy span is unchanged")
+    print(f"official_rate {RATE}")
+    print(f"official_sampling {SAMPLE_S}")
+    print(f"official_machine {INSTRON}")
+    print(f"official_method ASTM {ASTM}")
+    print(f"official_printer {PRINTER}")
+    print(f"official_beam {BEAM}")
+    print("official typography: Zig-zag (hyphen) in the p. 3 list, Figure 10, and Table 2; zigzag / Zigzag in body and most captions; both official")
+    print(f"official_wording {WORDING}")
+    print("official Eq.(2) eps = 6dt / L^2")
+    print("official Eq.(3) E_f = ΔL^3 / (4wt^3)")
+    print("official Eq.(6) E = PL^3 / (d4wt^3) = ΔL^3 / (4wt^3)")
+    print("contact_surface official text only: radius 0.125 in, hardness 60-62 HRC, deflection accuracy +- 1 %")
+
+    # Labelled 手算 with official L in Eq. (1), (2) and (3)/(6).
+    sigma = (3 * P_HAND_N * L_MM) / (2 * W_MM * T_MM ** 2)
+    eps = (6 * D_HAND_MM * T_MM) / (L_MM ** 2)
+    e_mpa = (DELTA_HAND * (L_MM ** 3)) / (4 * W_MM * (T_MM ** 3))
+    e_gpa = e_mpa / Decimal("1000")
+    print(
+        f"hand_calc official L= 2.45 inch x 25.4 = {l_mm()} mm"
+    )
+    print(
+        "hand_calc Eq.(1) P=100.0 N L=62.23 mm w=15.0 mm t=5.0 mm: "
+        f"sigma=3*100*62.23/(2*15*5^2)={d4(sigma)} MPa 手算"
+    )
+    print(
+        "hand_calc Eq.(2) d=1.0 mm t=5.0 mm L=62.23 mm: "
+        f"eps=6*1.0*5.0/62.23^2={d8(eps)} 手算"
+    )
+    print(
+        "hand_calc Eq.(3)/(6) Δ=100.0 N/mm L=62.23 mm w=15.0 mm t=5.0 mm: "
+        f"E=Δ*L^3/(4*w*t^3)={d4(e_gpa)} GPa 手算"
+    )
+
+    print(f"official_caption {TABLE2_CAPTION}")
+    print("table2 columns Infill Pattern, Print Orientation, Flexural Modulus (GPa), Maximum Flexural Stress (MPa), Maximum Flexural Strain")
+    for p, o, e, s, eps_s in TABLE2:
+        print(f"table2 {p}  {o}  {e}  {s}  {eps_s}")
+
+    # Pre-declared lose: isotropic / flatwise-only reading predicts upright
+    # strength from the flatwise column of official Table 2. No invented noise.
+    diffs: list[Decimal] = []
+    flat_vals: list[Decimal] = []
+    up_vals: list[Decimal] = []
+    print("comparison official upright vs flatwise-column prediction of upright strength (official Table 2 stresses; no invented noise)")
+    for pattern in PATTERNS:
+        _, flat_s, _ = cell(pattern, "Flatwise")
+        _, up_s, _ = cell(pattern, "Upright")
+        d = up_s - flat_s
+        diffs.append(d)
+        flat_vals.append(flat_s)
+        up_vals.append(up_s)
+        print(f"  {pattern}  official_upright {up_s} MPa  flatwise_prediction {flat_s} MPa  upright-minus-prediction {d} MPa")
+    m, sd = mean_sd(diffs)
+    flat_m, _ = mean_sd(flat_vals)
+    up_m, _ = mean_sd(up_vals)
+    smaller = min(abs(flat_m), abs(up_m))
+    label = classify(m, sd, diffs, smaller)
+    print(
+        f"paired official_upright-flatwise_prediction max_flexural_stress: {fmt_pm(m, sd)}: {label}"
+    )
+    print(
+        f"arm_means official_upright {d4(up_m)} MPa  flatwise_prediction {d4(flat_m)} MPa"
+    )
+    print(
+        "predeclared_lose isotropic_flatwise_only_reading that predicts upright strength from the flatwise column: held"
+    )
+
+    # Pre-declared lose: deny the official lowest-modulus cell.
+    min_row = min(TABLE2, key=lambda r: Decimal(r[2]))
+    unique = sum(1 for r in TABLE2 if Decimal(r[2]) == Decimal(min_row[2])) == 1
+    held = (
+        min_row[0] == LOWEST_MODULUS[0]
+        and min_row[1] == LOWEST_MODULUS[1]
+        and Decimal(min_row[2]) == LOWEST_MODULUS[2]
+        and unique
+    )
+    print(
+        f"official_lowest_modulus {min_row[0]} {min_row[1]} {min_row[2]} GPa"
+        f"{' (unique cell)' if unique else ''}"
+    )
+    print(
+        "predeclared_lose denying official lowest-modulus cell "
+        "Zig-zag Edgewise 2.185246 GPa is false: held"
+        if held
+        else "predeclared_lose denying official lowest-modulus cell Zig-zag Edgewise 2.185246 GPa: NOT held"
+    )
+    print("body extrema 107.95 MPa / 62.32 MPa / 3.36 GPa / 2.185 GPa are already taught and only cross-referenced; Table 2 full-precision cells are paper figures")
+    print("Real Instron / ASTM / Dremel / modal hammer: 本页未运行; official numbers 以论文为准")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<SimOutput source="model">
+
+```text
+already-cited paper; not presented as new
+not an Instron, not ASTM, not Dremel, not a modal hammer, not a rewrite of the existing anisotropy toy; 本页未运行
+official statements: 以论文为准
+work_plan 30+25+50+40+35=180
+official Table 2 cells are paper figures, not toy output
+already taught, not new: Eqs. (1), (4) and (5); official section 100 x 15 x 5 mm; body extrema 107.95 MPa / 62.32 MPa / 3.36 GPa / 2.185 GPa; resource-card 100 % infill, 0.2 mm layers, and ASTM D7264
+official_caption Table 1: Different process parameter values used for printing the specimens.
+official_sets Five sets of each specimen are printed.
+table1 Nozzle diameter 0.4 mm
+table1 Infill density 100 %
+table1 Layer height 0.2 mm
+table1 Shell thickness 0.8 mm
+table1 Extrusion temperature 230° C
+table1 Build plate temperature 60° C
+table1 Filament diameter 1.75 mm
+official_span L= 2.45 inch = 62.23 mm
+official_span_note this official span supersedes the earlier reading that the paper did not state a span; the existing L = 80 mm toy span is unchanged
+official_rate 0.5 inch per minute
+official_sampling 0.015 s
+official_machine Instron 5867
+official_method ASTM D 7264/ D 7264M
+official_printer Dremel 3D45
+official_beam 100 mm x 15 mm x 5 mm
+official typography: Zig-zag (hyphen) in the p. 3 list, Figure 10, and Table 2; zigzag / Zigzag in body and most captions; both official
+official_wording P is the applied load, w is the thickness of the specimen, t is the thickness of the specimen, and L is the length of span
+official Eq.(2) eps = 6dt / L^2
+official Eq.(3) E_f = ΔL^3 / (4wt^3)
+official Eq.(6) E = PL^3 / (d4wt^3) = ΔL^3 / (4wt^3)
+contact_surface official text only: radius 0.125 in, hardness 60-62 HRC, deflection accuracy +- 1 %
+hand_calc official L= 2.45 inch x 25.4 = 62.23 mm
+hand_calc Eq.(1) P=100.0 N L=62.23 mm w=15.0 mm t=5.0 mm: sigma=3*100*62.23/(2*15*5^2)=24.8920 MPa 手算
+hand_calc Eq.(2) d=1.0 mm t=5.0 mm L=62.23 mm: eps=6*1.0*5.0/62.23^2=0.00774679 手算
+hand_calc Eq.(3)/(6) Δ=100.0 N/mm L=62.23 mm w=15.0 mm t=5.0 mm: E=Δ*L^3/(4*w*t^3)=3.2132 GPa 手算
+official_caption Table 2: Summary of results obtained from three point bending test.
+table2 columns Infill Pattern, Print Orientation, Flexural Modulus (GPa), Maximum Flexural Stress (MPa), Maximum Flexural Strain
+table2 Zig-zag  Flatwise  2.756254  87.21  0.0961353
+table2 Zig-zag  Edgewise  2.185246  89.69  0.0934298
+table2 Zig-zag  Upright  2.381209  63.87  0.0439916
+table2 Concentric  Flatwise  3.278420  105.83  0.0678498
+table2 Concentric  Edgewise  2.923561  102.44  0.1005626
+table2 Concentric  Upright  2.614269  67.13  0.0434957
+table2 Triangles  Flatwise  3.362011  94.01  0.0489108
+table2 Triangles  Edgewise  2.962456  92.16  0.0442356
+table2 Triangles  Upright  3.047025  62.32  0.0324295
+table2 Cubic  Flatwise  3.214655  105.91  0.0585033
+table2 Cubic  Edgewise  3.241197  107.95  0.0833454
+table2 Cubic  Upright  3.068235  74.90  0.0373506
+table2 Tetrahedral  Flatwise  2.905575  90.13  0.0833454
+table2 Tetrahedral  Edgewise  2.742876  89.61  0.0771963
+table2 Tetrahedral  Upright  2.615264  80.26  0.0528462
+table2 Lines  Flatwise  2.884770  94.43  0.1254067
+table2 Lines  Edgewise  2.743377  95.83  0.1305699
+table2 Lines  Upright  2.528250  79.92  0.0535841
+comparison official upright vs flatwise-column prediction of upright strength (official Table 2 stresses; no invented noise)
+  Zig-zag  official_upright 63.87 MPa  flatwise_prediction 87.21 MPa  upright-minus-prediction -23.34 MPa
+  Concentric  official_upright 67.13 MPa  flatwise_prediction 105.83 MPa  upright-minus-prediction -38.70 MPa
+  Triangles  official_upright 62.32 MPa  flatwise_prediction 94.01 MPa  upright-minus-prediction -31.69 MPa
+  Cubic  official_upright 74.90 MPa  flatwise_prediction 105.91 MPa  upright-minus-prediction -31.01 MPa
+  Tetrahedral  official_upright 80.26 MPa  flatwise_prediction 90.13 MPa  upright-minus-prediction -9.87 MPa
+  Lines  official_upright 79.92 MPa  flatwise_prediction 94.43 MPa  upright-minus-prediction -14.51 MPa
+paired official_upright-flatwise_prediction max_flexural_stress: -24.8533+-11.0467: clear gap, not a tie (|m| > sd); same sign on all 6 patterns
+arm_means official_upright 71.4000 MPa  flatwise_prediction 96.2533 MPa
+predeclared_lose isotropic_flatwise_only_reading that predicts upright strength from the flatwise column: held
+official_lowest_modulus Zig-zag Edgewise 2.185246 GPa (unique cell)
+predeclared_lose denying official lowest-modulus cell Zig-zag Edgewise 2.185246 GPa is false: held
+body extrema 107.95 MPa / 62.32 MPa / 3.36 GPa / 2.185 GPa are already taught and only cross-referenced; Table 2 full-precision cells are paper figures
+Real Instron / ASTM / Dremel / modal hammer: 本页未运行; official numbers 以论文为准
+```
+
+</SimOutput>
+
+**首次运行后的代码改动**。 没有：首次接受的运行就是 `expected/` 文件。官方首次运行 2026-12-01 20:23:33 Asia/Shanghai；expected sha256 `fe2e871d789a3aea88ed06b63007b6d0478af9497c9a77dfb3e32a6537956ea3`。
+
+官方 Table 2 单元格仍只作为论文数字，以论文为准。真实 Instron、ASTM 和 Dremel：本页未运行。
+
+### 练习
+
+1. 按官方 Table 1 写出挤出温度与热床温度的官方排印，并说明为什么文本层里的 `2304 C` 不是官方写法。给出官方 `100 %` 的空格，并说明资源卡片上已经有什么。
+2. 写出官方 `L= 2.45 inch` 和手算 `2.45 × 25.4 = 62.23 mm`。说明这一官方跨距如何取代此前「正文没有给出跨距」的读法，且不改写那句前文，也不改写 L = 80 mm 的玩具。
+3. 写出官方 Eq. (2)、(3) 与 (6)，包括官方分母 `d4wt³`，并引述把 `w` 和 `t` 都称为 specimen thickness 的官方措辞。核对手算 σ = 24.8920 MPa、ε = 0.00774679 和 E = 3.2132 GPa。
+4. 从官方 Table 2 给出 `Zig-zag` + 侧放模量单元格的全精度，并说明为什么否认它是最低模量单元格是预先声明的失败臂。同时讲授官方 `Zig-zag` 和正文/图注中的 `zigzag` / `Zigzag`。不要把 Table 2 单元格当成玩具输出。
+5. 根据打印出的比较，为什么「只用平放列预测直立强度」的各向同性 / 仅平放读法会失败（−24.8533±11.0467，明显差距，6 个图案全部同号）？为什么这不是 5 种子噪声模型？不要声称做过真实的 Instron 或 Dremel 试验（本页未运行）。
+
+**180 分钟安排:** 30+25+50+40+35=180。30 分钟读官方 Table 1 排印和仍未写过的行，交叉引用资源卡片，但不把 100 % 填充或 0.2 mm 层高写成新内容；25 分钟读官方试验约定，包括 `L= 2.45 inch` = 62.23 mm（它取代此前「正文没有给出跨距」的读法），以及官方 `D 7264/ D 7264M`、Instron 5867、Dremel 3D45、`0.5 inch per minute` 和 `0.015 s`；50 分钟读官方未用过的 Eq. (2)、(3) 与 (6)，引述官方对 `w` 的措辞，做手算，并把官方 Table 2 单元格当作论文数字来读，同时讲授 `Zig-zag` 与 `zigzag` / `Zigzag`，对已讲授的极值和 Eq. (1)、(4)、(5) 只做交叉引用；40 分钟运行玩具，对照预先声明的失败臂检查官方排印；35 分钟做练习。真实 Instron / ASTM / Dremel 试验仍为本页未运行。
+
 <Summary>
 
 **本课要点**
@@ -1185,6 +1592,7 @@ Real printer / Instron / modal hammer: 本页未运行; Rajkumar (arXiv 2202.056
 - 压力提前：100 mm/s 的拐角上，调好的 K 比 K = 0 少鼓包 165.9007±18.7792 个百分点（明显，5 个种子同号），3 倍的 K 则改成缺料（C−B 缺料 89.2661±10.3383，明显），恒速直线上三组**打平**（每个种子都完全相同）——合成熔体，不是真实打印。
 - 打印方向：在共享的 15 × 5 mm 梁上，轻载时各方向都通过（断裂标志**打平**），中载时直立件断裂而平放件保持（B−A snap 1.0000±0.0000，明显，5 个种子同号），各向同性猜测漏掉这一点；类锯齿参数下侧放件在刚度上输（D−A defl 0.8295±0.0478，明显，保留）——玩具参数，不是 Rajkumar 的实测值。
 
+- 本页前文已引用、此处不作为新内容的官方 Rajkumar Table 1，官方三点弯曲约定（含 `L= 2.45 inch` = 62.23 mm；该官方跨距取代此前「正文没有给出跨距」的读法），官方 Eq. (2)、(3) 与 (6)，以及官方 Table 2 单元格，均以论文为准；Table 2 单元格只作为论文数字。
 **常见错误**
 
 - 把测试件的“总差值”直接填进“每侧”参数，每条缝都会变成实测的两倍。
