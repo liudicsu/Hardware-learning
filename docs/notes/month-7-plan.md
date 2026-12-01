@@ -1,5 +1,17 @@
 # Month 7 plan: Simulation, reinforcement learning & 3D perception
 
+Current / 当前：**M7 4590 min**, Batch-43 PR1. Earlier entries below retain their historical totals.
+
+## Batch-43 PR1 — Official PointVLA Table 1 cells, official Figure 7 Success Rate, official Figure 8 height-adaptability cells, official 0.64, and official Table 2 RoboTwin cells on depth-pointcloud (+180)
+
+Base `2df99fe46c68b53847140e3c713c6aa744069a73` (batch-42 PR1 #225 squash-merged; site **48240**). PR1 on M7 host: **M7 4410→4590 (+180)**. Site **48240→48420** (48420=48240+180), typography `48 420`, still 71 lessons. Host `depth-pointcloud` 810→990. M3 stays 4410; M6 stays 4560; M8 and M11 stay 4710; M9 and M10 stay 4650.
+
+- **H1 / 7.5 depth-pointcloud: 810→990 (+180).** Official Li et al. arXiv 2503.07511 v1 Table 1 cells, official Figure 7 Success Rate `0/3` vs `3/3`, official Figure 8 height-adaptability cells `0/5` vs `5/5` (header `Table Height/ Model`, tight `52mm`, no printed Success Rate row label, no training-height row), official prose `by 0.64` with the labelled 手算 `2.36 − 1.72 = 0.64`, and official Table 2 RoboTwin cells as paper figures, typography from rendered pages including official `Table 1.` / `Table 2.` periods, official tight `3mm` / `52mm` when quoting official height sentences, official `320 × 180` (U+00D7 with spaces), official `47.7 ± 7.4` (U+00B1 with spaces), official as-printed `OpenVLA [24]` vs `[25]`, and official p. 2 `AglieX` vs later official `AgileX`. Official PDF sha256 `a95e4b96250e1cbc45a7c5bea3c94460ec4fc55c80a9cebdb156a2b5d892b521` (8891041 B, 11 pages; content-disposition `2503.07511v1.pdf`). Toy `pointvla_official_tables_toy.py`. Official first run 2026-12-02 07:03:48 Asia/Shanghai; expected sha256 `1b8880cfefd49d8bb8a2e5fbbd7d697c28aec194425621edb8989de8d3be335a` (9301 B, 116 lines); toy sha256 `3f2439bc9097bca51cdd5d9cb00bc8422de060d647b6fae9eb436efac64e8472`. Official `expected/` was not retuned. Parent-style rerun byte-identical. Post-first-run changes: none. Already-taught skip-block / 32 blocks / five injection / house-spaced `3 mm` / `52 mm` and the already-stated “3 seeds with 100 tests each” only cross-referenced; official `0/5` / `5/5` and official `0/3` / `3/3` taught as new; official PointVLA Figure 6, official GraspVLA Tables 2–15, official QuickGrasp TABLE I / Algorithm 1 / Eqs. (1)–(8), and official DexCap TABLES I–IV not folded in; `resources.ts` was not rewritten. DexVLA weights / GPU / UR5e / AgileX / RealSense / RoboTwin 本页未运行. Existing host toys and expected files left byte-identical.
+
+**Allocation / 安排:** 30+30+40+50+30=180 minutes.
+
+**Site accounting / 全站核算:** **48420=48240+180**; **M7=4590**, **71 lessons**, typography `48 420`.
+
 Current / 当前：**M7 4410 min**, Batch-39 PR1. Earlier entries below retain their historical totals.
 
 ## Batch-39 PR1 — Official Peng Table I, △t contracts, Algorithm 1, k = 0.8, and Tables II–III on sim-to-real (+180)

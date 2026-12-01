@@ -74,4 +74,6 @@ check pointvla_frozen_injector_toy.txt "$PY" "$M7/depth-pointcloud/pointvla_froz
 
 check peng_dynamics_randomization_tables_toy.txt "$PY" "$M7/sim-to-real/peng_dynamics_randomization_tables_toy.py"
 
+check pointvla_official_tables_toy.txt "$PY" "$M7/depth-pointcloud/pointvla_official_tables_toy.py"
+
 exit $fail

@@ -1139,7 +1139,7 @@ const month7Lessons: Lesson[] = [
       zh: "用相机内参把深度图反投影成点云，再体素下采样、RANSAC 去桌面、DBSCAN 求质心。合成桌面加 3 个盒子的全流程可在 CPU 上复现；对照 RealSense、Depth Anything V2（Small Apache-2.0；Base/Large/Giant CC-BY-NC-4.0）与仿真相机。新增阈值高斯椭球碰撞：同场景 AABB vs K(s) 有限采样，独立距离真值，明确不训练 3DGS。再用 k 近邻协方差 PCA 估计法向并朝视点定向，在共享噪声下比较全局平面 / k=20 / k=4。",
       en: "Back-project a depth map with intrinsics, voxel-downsample, remove the desk with RANSAC, and take DBSCAN centroids. A synthetic desk with 3 boxes runs on CPU; contrast RealSense, Depth Anything V2 (Small Apache-2.0; Base/Large/Giant CC-BY-NC-4.0) and a sim camera. Added thresholded Gaussian ellipsoid collision: shared AABB vs finite-s K(s), independent distance truth, no 3DGS training. Then estimate normals by k-NN covariance PCA, orient them toward the viewpoint, and compare a global plane / k = 20 / k = 4 on shared noise.",
     },
-    minutes: 810,
+    minutes: 990,
     objectives: [
       { zh: "在同一阈值椭球场景比较 AABB 与有限 s 碰撞测试；解释 K(s)>1 是分离证据，报告漏检/误报/查询代价。", en: "Compare AABB and finite-s tests on shared thresholded ellipsoids; explain K(s)>1 as separation and report false-safe/false-alarm/query cost." },
       { zh: "能写出反投影 X=(u−c_x)/f_x·Z，Y=(v−c_y)/f_y·Z，并说明 Z 来自深度图。", en: "Write the back-projection X=(u−c_x)/f_x·Z, Y=(v−c_y)/f_y·Z, and say Z comes from the depth map." },
@@ -1158,6 +1158,7 @@ const month7Lessons: Lesson[] = [
       { id: "voxel", text: { zh: "把 VOXEL 改成 0.02，记录点数与簇数如何变", en: "Set VOXEL to 0.02 and record how point count and cluster count change" } },
       { id: "ransac", text: { zh: "把 RANSAC_THRESH 改成 0.002 和 0.02，解释平面内点为何暴增或塌缩", en: "Set RANSAC_THRESH to 0.002 and 0.02; explain why inliers explode or collapse" } },
       { id: "dav2", text: { zh: "（选做）用 Depth Anything V2 Small 估一张自己的照片，注明相对深度", en: "(Optional) estimate depth on your own photo with Depth Anything V2 Small; note it is relative" } },
+      { id: "pointvla-official-tables", text: { zh: "运行 pointvla_official_tables_toy.py，核对其对官方 Table 1 单元格、官方 Figure 7 成功率 0/3 与 3/3、官方 Figure 8 高度适应性 0/5 与 5/5、官方 0.64 手算，以及官方 Table 2 RoboTwin 单元格作为论文数字的重印", en: "Run pointvla_official_tables_toy.py, reprint official Table 1 cells, official Figure 7 Success Rate 0/3 vs 3/3, official Figure 8 height-adaptability 0/5 vs 5/5, the official 0.64 手算, and official Table 2 RoboTwin cells as paper figures" } },
     ],
   },
   {

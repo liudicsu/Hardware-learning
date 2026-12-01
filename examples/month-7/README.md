@@ -30,3 +30,8 @@ Batch-4 PR3: `rl-foundations/residual_action_mismatch_toy.py` (stdlib CPU); `che
 ## rl-foundations/ — Generalized advantage estimation: λ between Monte Carlo and one-step TD / 广义优势估计：在蒙特卡洛与一步 TD 之间取 λ
 
 `rl-foundations/gae_lambda_advantage_toy.py`: standard-library synthetic episodes with a two-action policy and closed-form true advantages (λ = 1 vs λ = 0.95 vs λ = 0; long noisy episode, one step, delayed reward with a coarse value) on shared actions, reward noise and value errors; no neural network, no GPU; expected output in `expected/gae_lambda_advantage_toy.txt`, included in `check.sh`. Paper results 以原文为准; SB3 / MuJoCo / GPU 本页未运行. / 标准库合成回合，两动作策略，真实优势有闭式解（λ = 1、λ = 0.95、λ = 0；长含噪回合、一步、粗糙价值下的延迟奖励），共用动作、奖励噪声和价值误差，不是神经网络或 GPU 训练，输出由 `check.sh` 核对。
+
+
+## depth-pointcloud/ — Official PointVLA Table 1, Figure 7, Figure 8, 0.64, and Table 2 cells / 官方 PointVLA Table 1、Figure 7、Figure 8、0.64 与 Table 2 单元格
+
+`depth-pointcloud/pointvla_official_tables_toy.py`: official Li et al. arXiv 2503.07511 v1 Table 1 cells, official Figure 7 Success Rate `0/3` vs `3/3`, official Figure 8 height-adaptability cells `0/5` vs `5/5` with official header `Table Height/ Model`, official `0.64`, and official Table 2 RoboTwin cells as paper figures, plus a labelled 手算 of official `2.36 − 1.72 = 0.64`; no GPU, no weights; expected output in `expected/pointvla_official_tables_toy.txt`, included in `check.sh`. Official paper figures 以论文为准; DexVLA weights / GPU / UR5e / AgileX / RealSense / RoboTwin 本页未运行. / 官方 Li 等人 arXiv 2503.07511 v1 的 Table 1 单元格、官方 Figure 7 成功率、官方 Figure 8 高度适应性单元格、官方 0.64 与官方 Table 2 RoboTwin 单元格作为论文数字，并带标签手算；不是 GPU 训练或真机结果，输出由 `check.sh` 核对。
