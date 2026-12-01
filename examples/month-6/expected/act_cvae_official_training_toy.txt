@@ -1,0 +1,67 @@
+already-cited Zhao et al. 2304.13705 v1; Algorithm 2 and k = 100 not presented as new
+synthetic low-dimensional CVAE stand-in; no transformer, no ALOHA, no MuJoCo, no GPU; 本页未运行
+official statements, official table success rates, and around 80M parameters: 以论文为准
+work_plan 30+30+40+50+30=180
+official m for Algorithm 2 is not stated in the rematched body and is not invented here
+declared_header K=2 N_TRAIN=40 STEPS=400 LR=0.0500 N_EVAL=200 MODE=1.0000 BAR_O=0.0000 MODE_RADIUS=0.5000 SEEDS=[0, 1, 2, 3, 4]
+declared_init alpha=0.5000 lv=0.0000 gamma=2.0000 mu=alpha*mean(a); ahat=MODE*tanh(gamma*z) broadcast on the toy chunk
+official test-time protocol uses z = 0 (mean of the prior); this toy also reports prior-sample mode hits
+predeclared_lose: on the synthetic multimodal stand-in, beta=0 (drop L_reg, keep Algorithm 1 MSE+beta KL) has a lower prior-sample mode_hit than official beta=10
+stand-in_disclosure: this beta=0 arm is a stand-in for official Fig. 8(c) "No CVAE" and official VI-B "ACT without the CVAE objective ... trained with L1 loss" (human-data drop 35.3% -> 2%), not a rerun of that official L1 / no-CVAE-encoder experiment (Algorithm 1 reconstruction is MSE; the full ACT write-up on p. 6 uses L1)
+official_caption TABLE III: Hyperparameters of ACT.
+table3 learning rate 1e-5
+table3 batch size 8
+table3 # encoder layers 4
+table3 # decoder layers 7
+table3 feedforward dimension 3200
+table3 hidden dimension 512
+table3 # heads 8
+table3 chunk size 100  # already-taught k, cross-reference only
+table3 beta 10
+table3 dropout 0.1
+official_parameters around 80M 以论文为准
+official_caption TABLE I: Success rate (%) for 2 simulated and 2 real-world tasks, comparing our method with 4 baselines. For the two simulated tasks, we report [training with scripted data | training with human data], with 3 seeds and 50 policy evaluations each. For the real-world tasks, we report training with human data, with 1 seed and 25 evaluations. Overall, ACT significantly outperforms previous methods.
+official TABLE I simulated cells use spaced bars, typography 97 | 82
+official_table1_ACT_Ours paper figures, not toy output, not wrapped in 5-seed noise
+table1 ACT (Ours) Cube Transfer (sim) 97 | 82 90 | 60 86 | 50
+table1 ACT (Ours) Bimanual Insertion (sim) 93 | 76 90 | 66 32 | 20
+table1 ACT (Ours) Slide Ziploc (real) 92 96 88
+table1 ACT (Ours) Slot Battery (real) 100 100 96
+official_caption TABLE II: Success rate (%) for the remaining 3 real-world tasks. We only compare with the best performing baseline BeT.
+official TABLE II header has four task groups: Open Cup (real), Thread Velcro (real), Prep Tape (real), Put On Shoe (real); the official caption says 3; both official, not corrected
+official_table2_ACT_Ours paper figures, not toy output, not wrapped in 5-seed noise
+table2 ACT (Ours) Open Cup (real) 100 96 84
+table2 ACT (Ours) Thread Velcro (real) 92 40 20
+table2 ACT (Ours) Prep Tape (real) 96 92 72 64
+table2 ACT (Ours) Put On Shoe (real) 100 92 92 92
+hand_calc declared tensors ahat=(0.8000, 0.6000) a=(1.0000, 1.0000) mu=0.5000 var=1.0000 手算
+hand_calc L_reconst = MSE(ahat, a) = ((0.8000-1.0000)^2 + (0.6000-1.0000)^2)/2 = 0.1000 手算
+hand_calc L_reg = 0.5*(mu^2 + var - 1 - log(var)) = 0.5*(0.2500 + 1.0000 - 1 - 0) = 0.1250 手算
+hand_calc official beta=10: L = L_reconst + betaL_reg = 0.1000 + 10*0.1250 = 0.1000 + 1.2500 = 1.3500 手算
+hand_calc beta=0 (drop L_reg, keep Algorithm 1 MSE+beta KL): L = 0.1000 手算
+seed 0 beta10 loss=1.0029 rec=1.0029 reg=0.0000 alpha=-0.0032 lv=-0.0001 gamma=-0.0136 mode_hit=0.0000 gap_hit=1.0000 mean_mode_d=1.3994 z0_decode=0.0000
+seed 0 beta0 loss=0.0001 rec=0.0001 reg=2.3827 alpha=2.0972 lv=-0.9993 gamma=2.0269 mode_hit=0.7400 gap_hit=0.1250 mean_mode_d=0.3511 z0_decode=0.0000
+seed 1 beta10 loss=0.9989 rec=0.9988 reg=0.0000 alpha=0.0021 lv=-0.0001 gamma=0.0149 mode_hit=0.0000 gap_hit=1.0000 mean_mode_d=1.3986 z0_decode=0.0000
+seed 1 beta0 loss=0.0001 rec=0.0001 reg=2.4400 alpha=2.1199 lv=-1.0290 gamma=2.0207 mode_hit=0.6400 gap_hit=0.1800 mean_mode_d=0.4145 z0_decode=0.0000
+seed 2 beta10 loss=1.0012 rec=1.0010 reg=0.0000 alpha=0.0038 lv=-0.0005 gamma=0.0050 mode_hit=0.0000 gap_hit=1.0000 mean_mode_d=1.4083 z0_decode=0.0000
+seed 2 beta0 loss=0.0007 rec=0.0007 reg=2.3999 alpha=2.1031 lv=-1.0157 gamma=2.0166 mode_hit=0.7350 gap_hit=0.1350 mean_mode_d=0.3358 z0_decode=0.0000
+seed 3 beta10 loss=1.0152 rec=1.0151 reg=0.0000 alpha=-0.0072 lv=-0.0004 gamma=-0.0259 mode_hit=0.0000 gap_hit=1.0000 mean_mode_d=1.3845 z0_decode=0.0000
+seed 3 beta0 loss=0.0000 rec=0.0000 reg=2.4087 alpha=2.1076 lv=-1.0120 gamma=2.0255 mode_hit=0.6900 gap_hit=0.1300 mean_mode_d=0.3558 z0_decode=0.0000
+seed 4 beta10 loss=1.0038 rec=1.0038 reg=0.0000 alpha=0.0028 lv=-0.0002 gamma=-0.0028 mode_hit=0.0000 gap_hit=1.0000 mean_mode_d=1.4111 z0_decode=0.0000
+seed 4 beta0 loss=0.0008 rec=0.0008 reg=2.3496 alpha=2.0836 lv=-0.9862 gamma=2.0262 mode_hit=0.6400 gap_hit=0.1550 mean_mode_d=0.4067 z0_decode=0.0000
+arm official beta=10 prior-sample mode_hit: 0.0000+-0.0000
+arm beta=0 prior-sample mode_hit: 0.6890+-0.0488
+paired beta10-beta0 mode_hit: -0.6890+-0.0488: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+paired beta10-beta0 L_reg: -2.3962+-0.0333: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+paired beta10-beta0 L_reconst: 1.0040+-0.0064: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+alternative toy beta=1 (not official TABLE III beta 10), same seeds and init, not adopted
+alternative seed 0 beta1 loss=0.7517 rec=0.2635 reg=0.4883 alpha=0.8028 lv=-0.9351 gamma=1.9314 mode_hit=0.7250
+alternative seed 1 beta1 loss=0.8281 rec=0.3409 reg=0.4872 alpha=0.7943 lv=-0.9559 gamma=1.9018 mode_hit=0.6100
+alternative seed 2 beta1 loss=0.8844 rec=0.4136 reg=0.4707 alpha=0.7845 lv=-0.9488 gamma=1.9315 mode_hit=0.7300
+alternative seed 3 beta1 loss=0.5881 rec=0.1100 reg=0.4781 alpha=0.7670 lv=-0.9543 gamma=1.9307 mode_hit=0.6800
+alternative seed 4 beta1 loss=0.9034 rec=0.4442 reg=0.4593 alpha=0.7766 lv=-0.9540 gamma=1.9464 mode_hit=0.6300
+paired beta1-beta0 mode_hit: -0.0140+-0.0096: small but consistent gap, not a tie (|m| > sd); same sign on all 5 seeds
+predeclared_lose mode_hit beta=0 vs official beta=10: did not hold; official beta=10 prior-sample mode_hit is not higher than beta=0 in this stand-in; kept, not retuned; paired beta10-beta0 mode_hit -0.6890+-0.0488: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+code_change_after_first_run None
+real ACT / ALOHA / GPU training: 本页未运行
+official TABLES I-II success rates and around 80M parameters: 以论文为准

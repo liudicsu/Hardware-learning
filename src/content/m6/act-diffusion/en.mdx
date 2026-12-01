@@ -1497,6 +1497,558 @@ The page **does not declare a winner**: in this linear stand-in, future alignmen
 4. Change only the target embedding in your head: if G looked at the future goal dimension alone, what would you expect B−A to do? Write the prediction down before trying it, and do not edit the shipped toy.
 5. Before any GPU run (本页未运行), say how you would choose the alignment layer and λ for a real DiT policy, and what the `reactive` regime warns you about.
 
+## Official Algorithm 1 training, official CVAE losses, official TABLE III `beta` 10, and official TABLES I–II cells
+
+This page already cites Zhao et al., *Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware* (arXiv 2304.13705), on the `act-paper` card, and already teaches the official inference contract: `k = 100` at 50 Hz (2 s), §IV-A chunking, and Algorithm 2 / temporal ensembling with the live house typography `w_i = exp(−m · i)` (U+2212, U+00B7, spaces around `=` and `·`). Those are not presented as new. The official numeric value of the Algorithm 2 weight `m` is not stated in the rematched body (TABLE III has no `m` row); this section does not invent one. The intro's one-sentence CVAE mention is a name, not the official training contract.
+
+What the page has not yet written is official Algorithm 1 (ACT Training), the official CVAE losses, official TABLE III row ASCII `beta` / `10`, and official TABLES I–II success-rate cells as paper figures.
+
+Bodies cited here were re-read in the official Zhao et al. 2304.13705 v1 PDF (typography from rendered pages, 以论文为准). Real ACT, ALOHA, or GPU training: 本页未运行.
+
+<Resource id="act-paper" />
+
+### Official Algorithm 1 and the CVAE losses
+
+Official Algorithm 1 is titled `Algorithm 1 ACT Training`. Line 1: Given: Demo dataset 𝒟, chunk size k, weight β. Line 2 lets a_t, o_t be the action and observation at timestep t, and o̅_t be o_t without image observations. The CVAE encoder is q_φ(z | a_t:t+k, o̅_t); the decoder / policy is π_θ(â_t:t+k | o_t, z). Training samples a demonstration chunk, samples z from the encoder, predicts the chunk from the decoder, and updates θ, φ with ADAM and the official weighted loss. ADAM is upright roman. Official typography from the rendered page uses spaces around `=` and around `+`, and tight βℒ_reg (no space between β and ℒ_reg). Official 𝒩(0, 𝐼) uses italic I. Official o̅_t carries an overline. The official regulariser uses the parallel bar ∥.
+
+<Formula label="Official Algorithm 1 reconstruction">ℒ_reconst = MSE(â_t:t+k, a_t:t+k)</Formula>
+
+<Formula label="Official Algorithm 1 regulariser">ℒ_reg = D_KL(q_φ(z | a_t:t+k, o̅_t) ∥ 𝒩(0, 𝐼))</Formula>
+
+<Formula label="Official Algorithm 1 update">ℒ = ℒ_reconst + βℒ_reg</Formula>
+
+Algorithm 1 writes the reconstruction as MSE. The full ACT write-up on p. 6 also says the implementation uses L1 for reconstruction instead of L2; both statements are official. This section does not collapse them into one.
+
+Official TABLE III, "TABLE III: Hyperparameters of ACT.", typography from the rendered page, 以论文为准. The official row label is ASCII `beta` (not β); the official value is `10`. Official `learning rate` is `1e-5` with an ASCII hyphen. Official `chunk size` is `100`, which is the already-taught k — cross-reference only, not a new number. Official `dropout` is `0.1`. Other official TABLE III cells, quoted as official hyperparameters, not as a substitute for the unused training-loss contract: `batch size` `8`, `# encoder layers` `4`, `# decoder layers` `7`, `feedforward dimension` `3200`, `hidden dimension` `512`, `# heads` `8`.
+
+The already-taught house form `w_i = exp(−m · i)` is left unchanged; this section does not "correct" it to the official rendered Algorithm 2 typography.
+
+### Official TABLES I–II cells
+
+Official TABLE I, typography from the rendered page, 以论文为准: "TABLE I: Success rate (%) for 2 simulated and 2 real-world tasks, comparing our method with 4 baselines. For the two simulated tasks, we report [training with scripted data | training with human data], with 3 seeds and 50 policy evaluations each. For the real-world tasks, we report training with human data, with 1 seed and 25 evaluations. Overall, ACT significantly outperforms previous methods." Simulated cells use a spaced vertical bar, typography `97 | 82`. Official bold ACT (Ours) cells:
+
+| Task | Official ACT (Ours) cells |
+| --- | --- |
+| Cube Transfer (sim) | `97 | 82`, `90 | 60`, `86 | 50` |
+| Bimanual Insertion (sim) | `93 | 76`, `90 | 66`, `32 | 20` |
+| Slide Ziploc (real) | `92`, `96`, `88` |
+| Slot Battery (real) | `100`, `100`, `96` |
+
+Official TABLE II caption, same page: "TABLE II: Success rate (%) for the remaining 3 real-world tasks. We only compare with the best performing baseline BeT." The official header row nevertheless has four task groups: Open Cup (real), Thread Velcro (real), Prep Tape (real), Put On Shoe (real). This section teaches the official caption and the official four headers as they are; it does not "correct" the official "3". Official bold ACT (Ours) cells: `100`, `96`, `84`, `92`, `40`, `20`, `96`, `92`, `72`, `64`, `100`, `92`, `92`, `92`.
+
+The official body also states that the model has around 80M parameters, 以论文为准.
+
+Official VI-B compares "ACT without the CVAE objective, which simply predicts a sequence of actions given current observation, and trained with L1 loss." Official Fig. 8(c) is labelled "No CVAE". On human data, the official body reports a drop from 35.3 % to 2 %. Those official figures are 以论文为准; they are not toy output.
+
+### Fair setup
+
+`act_cvae_official_training_toy.py` is **synthetic** and stdlib only. **Model assumptions:** a low-dimensional CVAE stand-in with declared toy chunk length K = 2 (not official k = 100), a scalar latent, and a declared tanh decoder â = 1.0000 * tanh(γ z) broadcast on the toy chunk; the encoder mean is μ = α * mean(a). Official Algorithm 1 losses are implemented as ℒ_reconst = MSE and ℒ_reg = KL(q(z) ∥ 𝒩(0, 𝐼)), with the update ℒ = ℒ_reconst + βℒ_reg. A labelled 手算 uses declared tensors, not training numbers: ℒ_reconst = 0.1000, ℒ_reg = 0.1250, official β = 10 gives ℒ = 1.3500; at β = 0, ℒ = 0.1000. Official TABLES I–II cells are reprinted as paper figures, not wrapped in 5-seed noise.
+
+One pre-declared lose arm is official-architecture training at β = 0 (drop ℒ_reg, keep Algorithm 1's MSE+βKL) on a synthetic two-mode stand-in, expected to have a lower prior-sample mode_hit than official β = 10. That arm is a **stand-in** for official Fig. 8(c) "No CVAE" and official VI-B "ACT without the CVAE objective … trained with L1 loss" (human-data drop 35.3 %→2 %), **not** a rerun of that official L1 / no-CVAE-encoder experiment (Algorithm 1 reconstruction is MSE; the full ACT write-up on p. 6 uses L1). The pre-declared lose did **not** hold and is kept, not retuned: official β = 10 collapsed to the mean in this stand-in (mode_hit 0.0000+-0.0000) while β = 0 had mode_hit 0.6890+-0.0488; the paired difference beta10−beta0 is -0.6890+-0.0488, a clear gap, same sign on all 5 seeds. Official z = 0 decode is the gap in this odd-symmetric stand-in for both arms. A disclosed alternative at toy β = 1 (not official TABLE III `beta` `10`), same seeds and init, was printed and not adopted. Result labels, in order, are exact tie, numerically zero, near-tie (`|m| <= sd`), then small vs clear using 20 % of the smaller-arm mean (the toy uses strict `<` for the small bucket) plus a sign count across the five seeds. Official table success rates and the around 80M-parameter figure are 以论文为准. This toy is **not** a transformer, **not** ALOHA, **not** MuJoCo, and **not** GPU training. Real ACT / ALOHA / GPU training: 本页未运行.
+
+### Run the stdlib toy
+
+```bash
+cd ~/Hardware-learning/examples/month-6/act-diffusion
+python3 act_cvae_official_training_toy.py
+```
+
+<CodeSource path="examples/month-6/act-diffusion/act_cvae_official_training_toy.py" />
+
+```python
+#!/usr/bin/env python3
+"""Official Algorithm 1 CVAE losses on a synthetic low-dimensional stand-in.
+
+stdlib only. No transformer, no ALOHA, no MuJoCo, no GPU. Official TABLES I-II
+cells are paper figures, not toy output. Already-taught Algorithm 2 and
+k = 100 are not presented as new. Official m is not stated in the paper body
+and is not invented here. 本页未运行. 以论文为准.
+"""
+
+from __future__ import annotations
+
+import math
+import random
+from decimal import Decimal, ROUND_HALF_UP
+
+WORK_PLAN = "30+30+40+50+30=180"
+
+# Official TABLE III (ASCII labels from the rendered page).
+OFFICIAL_BETA = 10  # row label is ASCII beta, value 10
+OFFICIAL_LR = "1e-5"  # ASCII hyphen
+OFFICIAL_CHUNK = 100  # already-taught k; cross-reference only
+OFFICIAL_DROPOUT = "0.1"
+OFFICIAL_BATCH = 8
+OFFICIAL_ENC_LAYERS = 4
+OFFICIAL_DEC_LAYERS = 7
+OFFICIAL_FF = 3200
+OFFICIAL_HIDDEN = 512
+OFFICIAL_HEADS = 8
+OFFICIAL_PARAMS = "around 80M"
+
+# Toy stand-in dimensions (not official k, not a transformer width).
+K = 2
+MODE = 1.0
+BAR_O = 0.0
+N_TRAIN = 40
+SEEDS = (0, 1, 2, 3, 4)
+STEPS = 400
+LR = 0.05
+N_EVAL = 200
+MODE_RADIUS = 0.5
+# Declared encoder/decoder init: mu = alpha * mean(a), log-variance lv,
+# ahat = MODE * tanh(gamma * z), broadcast across the toy chunk.
+INIT_ALPHA = 0.5
+INIT_LV = 0.0
+INIT_GAMMA = 2.0
+LV_MIN, LV_MAX = -4.0, 2.0
+ALPHA_LIM, GAMMA_LIM = 8.0, 16.0
+
+# Official hand-calculation tensors, declared, not from training.
+HAND_AHAT = (Decimal("0.8000"), Decimal("0.6000"))
+HAND_A = (Decimal("1.0000"), Decimal("1.0000"))
+HAND_MU = Decimal("0.5000")
+HAND_VAR = Decimal("1.0000")
+
+TABLE1_ACT = (
+    ("Cube Transfer (sim)", ("97 | 82", "90 | 60", "86 | 50")),
+    ("Bimanual Insertion (sim)", ("93 | 76", "90 | 66", "32 | 20")),
+    ("Slide Ziploc (real)", ("92", "96", "88")),
+    ("Slot Battery (real)", ("100", "100", "96")),
+)
+TABLE2_ACT = (
+    ("Open Cup (real)", ("100", "96", "84")),
+    ("Thread Velcro (real)", ("92", "40", "20")),
+    ("Prep Tape (real)", ("96", "92", "72", "64")),
+    ("Put On Shoe (real)", ("100", "92", "92", "92")),
+)
+
+
+def d4(value: Decimal | float | str) -> str:
+    q = Decimal(str(value)).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+    if q == 0:
+        return "0.0000"
+    return f"{q:f}"
+
+
+def tanh(x: float) -> float:
+    if x > 20.0:
+        return 1.0
+    if x < -20.0:
+        return -1.0
+    e = math.exp(2.0 * x)
+    return (e - 1.0) / (e + 1.0)
+
+
+def mse_dec(ahat: tuple[Decimal, ...], a: tuple[Decimal, ...]) -> Decimal:
+    return sum((x - y) ** 2 for x, y in zip(ahat, a)) / Decimal(len(a))
+
+
+def kl_scalar_dec(mu: Decimal, var: Decimal) -> Decimal:
+    return (mu * mu + var - Decimal("1") - var.ln()) / Decimal("2")
+
+
+def mean_sd(values: list[Decimal]) -> tuple[Decimal, Decimal]:
+    n = len(values)
+    m = sum(values) / Decimal(n)
+    if n < 2:
+        return m, Decimal("0")
+    var = sum((x - m) ** 2 for x in values) / Decimal(n - 1)
+    return m, var.sqrt()
+
+
+def classify(mean: Decimal, sd: Decimal, diffs: list[Decimal], smaller_abs_mean: Decimal) -> str:
+    """House labels in order: exact tie, numerically zero, near-tie, small, clear.
+
+    The small bucket uses strict |m| < 20% of the smaller-arm mean.
+    """
+    n = len(diffs)
+    if all(d == 0 for d in diffs):
+        return "tie: identical on every seed"
+    if abs(mean) < Decimal("1e-9") and sd < Decimal("1e-9"):
+        return "numerically zero (floating-point residue), effectively a tie"
+    signs = [d > 0 for d in diffs if d != 0]
+    same = bool(signs) and all(s == signs[0] for s in signs)
+    zero_n = sum(1 for d in diffs if d == 0)
+    if abs(mean) <= sd:
+        if not signs:
+            extra = f"{zero_n} of {n} equal"
+        elif same:
+            extra = (
+                f"no seed has the opposite sign, {zero_n} of {n} equal"
+                if zero_n
+                else "same sign on all 5 seeds"
+            )
+        else:
+            opp = sum(1 for d in diffs if d * mean < 0)
+            extra = f"{opp} of {n} seeds have the opposite sign"
+        return f"near-tie / small gap, within seed scatter (|m| <= sd); {extra}"
+    if same and zero_n == 0:
+        sign_bit = "same sign on all 5 seeds"
+    elif same:
+        sign_bit = f"same sign on the non-zero seeds, {zero_n} of {n} equal"
+    else:
+        sign_bit = "signs are mixed"
+    threshold = Decimal("0.20") * smaller_abs_mean
+    if abs(mean) < threshold:
+        return f"small but consistent gap, not a tie (|m| > sd); {sign_bit}"
+    return f"clear gap, not a tie (|m| > sd); {sign_bit}"
+
+
+def fmt_pm(mean: Decimal, sd: Decimal) -> str:
+    return f"{d4(mean)}+-{d4(sd)}"
+
+
+def dataset() -> list[tuple[float, float]]:
+    rows: list[tuple[float, float]] = []
+    for i in range(N_TRAIN):
+        sign = 1.0 if i % 2 == 0 else -1.0
+        rows.append((sign * MODE, sign * MODE))
+    return rows
+
+
+def clamp_params(alpha: float, lv: float, gamma: float) -> tuple[float, float, float]:
+    alpha = min(ALPHA_LIM, max(-ALPHA_LIM, alpha))
+    lv = min(LV_MAX, max(LV_MIN, lv))
+    gamma = min(GAMMA_LIM, max(-GAMMA_LIM, gamma))
+    return alpha, lv, gamma
+
+
+def train_arm(beta: float, seed: int, init: tuple[float, float, float]) -> tuple[float, float, float, float, float, float]:
+    """Full-batch gradient descent on the official L = L_reconst + betaL_reg."""
+    rng = random.Random(100 + seed)
+    batch = dataset()
+    alpha, lv, gamma = init
+    n = float(len(batch))
+    k = float(K)
+    rec_acc = reg_acc = 0.0
+    for _ in range(STEPS):
+        g_alpha = g_lv = g_gamma = 0.0
+        rec_acc = reg_acc = 0.0
+        for a in batch:
+            eps = rng.gauss(0.0, 1.0)
+            a_mean = 0.5 * (a[0] + a[1])
+            mu = alpha * a_mean
+            var = math.exp(lv)
+            std = math.sqrt(var)
+            z = mu + std * eps
+            th = tanh(gamma * z)
+            ahat0 = MODE * th
+            rec = ((ahat0 - a[0]) ** 2 + (ahat0 - a[1]) ** 2) / k
+            reg = 0.5 * (mu * mu + var - 1.0 - lv)
+            rec_acc += rec
+            reg_acc += reg
+            # d rec / d ahat0 = (2/k) * ((ahat0-a0) + (ahat0-a1))
+            d_ahat0 = (2.0 / k) * ((ahat0 - a[0]) + (ahat0 - a[1]))
+            d_th = d_ahat0 * MODE
+            sech2 = 1.0 - th * th
+            d_pre = d_th * sech2  # d rec / d (gamma*z)
+            d_gamma = d_pre * z
+            d_z = d_pre * gamma
+            d_mu = d_z + beta * mu
+            d_lv = d_z * 0.5 * std * eps + beta * 0.5 * (var - 1.0)
+            g_alpha += d_mu * a_mean
+            g_lv += d_lv
+            g_gamma += d_gamma
+        alpha -= LR * (g_alpha / n)
+        lv -= LR * (g_lv / n)
+        gamma -= LR * (g_gamma / n)
+        alpha, lv, gamma = clamp_params(alpha, lv, gamma)
+    rec_acc /= n
+    reg_acc /= n
+    loss = rec_acc + beta * reg_acc
+    return loss, rec_acc, reg_acc, alpha, lv, gamma
+
+
+def eval_prior(gamma: float, seed: int) -> tuple[float, float, float, float]:
+    rng = random.Random(4000 + seed)
+    hits = 0
+    gap = 0
+    dist_sum = 0.0
+    for _ in range(N_EVAL):
+        z = rng.gauss(0.0, 1.0)
+        a0 = MODE * tanh(gamma * z)
+        dpos = math.sqrt(2.0 * (a0 - MODE) ** 2)
+        dneg = math.sqrt(2.0 * (a0 + MODE) ** 2)
+        d0 = math.sqrt(2.0 * a0 * a0)
+        dmode = min(dpos, dneg)
+        dist_sum += dmode
+        if dmode <= MODE_RADIUS:
+            hits += 1
+        if d0 <= MODE_RADIUS and dmode > MODE_RADIUS:
+            gap += 1
+    z0 = MODE * tanh(gamma * 0.0)
+    n = float(N_EVAL)
+    return hits / n, gap / n, dist_sum / n, z0
+
+
+def paired(label: str, a_vals: list[Decimal], b_vals: list[Decimal], a_name: str, b_name: str) -> tuple[Decimal, Decimal, str]:
+    diffs = [a - b for a, b in zip(a_vals, b_vals)]
+    m, sd = mean_sd(diffs)
+    a_mean, _ = mean_sd(a_vals)
+    b_mean, _ = mean_sd(b_vals)
+    smaller = min(abs(a_mean), abs(b_mean))
+    lab = classify(m, sd, diffs, smaller)
+    print(f"paired {a_name}-{b_name} {label}: {fmt_pm(m, sd)}: {lab}")
+    return m, sd, lab
+
+
+def hand_calc() -> None:
+    rec = mse_dec(HAND_AHAT, HAND_A)
+    reg = kl_scalar_dec(HAND_MU, HAND_VAR)
+    beta = Decimal(OFFICIAL_BETA)
+    loss10 = rec + beta * reg
+    loss0 = rec + Decimal("0") * reg
+    print(
+        "hand_calc declared tensors ahat=(0.8000, 0.6000) a=(1.0000, 1.0000) "
+        "mu=0.5000 var=1.0000 手算"
+    )
+    print(
+        "hand_calc L_reconst = MSE(ahat, a) = ((0.8000-1.0000)^2 + "
+        f"(0.6000-1.0000)^2)/2 = {d4(rec)} 手算"
+    )
+    print(
+        "hand_calc L_reg = 0.5*(mu^2 + var - 1 - log(var)) = "
+        f"0.5*(0.2500 + 1.0000 - 1 - 0) = {d4(reg)} 手算"
+    )
+    print(
+        "hand_calc official beta=10: L = L_reconst + betaL_reg = "
+        f"{d4(rec)} + 10*{d4(reg)} = {d4(rec)} + {d4(beta * reg)} = {d4(loss10)} 手算"
+    )
+    print(
+        f"hand_calc beta=0 (drop L_reg, keep Algorithm 1 MSE+beta KL): "
+        f"L = {d4(loss0)} 手算"
+    )
+
+
+def main() -> None:
+    print("already-cited Zhao et al. 2304.13705 v1; Algorithm 2 and k = 100 not presented as new")
+    print("synthetic low-dimensional CVAE stand-in; no transformer, no ALOHA, no MuJoCo, no GPU; 本页未运行")
+    print("official statements, official table success rates, and around 80M parameters: 以论文为准")
+    print(f"work_plan {WORK_PLAN}")
+    print("official m for Algorithm 2 is not stated in the rematched body and is not invented here")
+    print(
+        f"declared_header K={K} N_TRAIN={N_TRAIN} STEPS={STEPS} LR={d4(LR)} "
+        f"N_EVAL={N_EVAL} MODE={d4(MODE)} BAR_O={d4(BAR_O)} "
+        f"MODE_RADIUS={d4(MODE_RADIUS)} SEEDS={list(SEEDS)}"
+    )
+    print(
+        f"declared_init alpha={d4(INIT_ALPHA)} lv={d4(INIT_LV)} gamma={d4(INIT_GAMMA)} "
+        "mu=alpha*mean(a); ahat=MODE*tanh(gamma*z) broadcast on the toy chunk"
+    )
+    print("official test-time protocol uses z = 0 (mean of the prior); this toy also reports prior-sample mode hits")
+    print(
+        "predeclared_lose: on the synthetic multimodal stand-in, beta=0 "
+        "(drop L_reg, keep Algorithm 1 MSE+beta KL) has a lower prior-sample "
+        "mode_hit than official beta=10"
+    )
+    print(
+        'stand-in_disclosure: this beta=0 arm is a stand-in for official Fig. 8(c) "No CVAE" '
+        "and official VI-B \"ACT without the CVAE objective ... trained with L1 loss\" "
+        "(human-data drop 35.3% -> 2%), not a rerun of that official L1 / no-CVAE-encoder "
+        "experiment (Algorithm 1 reconstruction is MSE; the full ACT write-up on p. 6 uses L1)"
+    )
+
+    print("official_caption TABLE III: Hyperparameters of ACT.")
+    print(f"table3 learning rate {OFFICIAL_LR}")
+    print(f"table3 batch size {OFFICIAL_BATCH}")
+    print(f"table3 # encoder layers {OFFICIAL_ENC_LAYERS}")
+    print(f"table3 # decoder layers {OFFICIAL_DEC_LAYERS}")
+    print(f"table3 feedforward dimension {OFFICIAL_FF}")
+    print(f"table3 hidden dimension {OFFICIAL_HIDDEN}")
+    print(f"table3 # heads {OFFICIAL_HEADS}")
+    print(f"table3 chunk size {OFFICIAL_CHUNK}  # already-taught k, cross-reference only")
+    print("table3 beta 10")
+    print(f"table3 dropout {OFFICIAL_DROPOUT}")
+    print(f"official_parameters {OFFICIAL_PARAMS} 以论文为准")
+
+    print(
+        "official_caption TABLE I: Success rate (%) for 2 simulated and 2 real-world tasks, "
+        "comparing our method with 4 baselines. For the two simulated tasks, we report "
+        "[training with scripted data | training with human data], with 3 seeds and 50 "
+        "policy evaluations each. For the real-world tasks, we report training with human "
+        "data, with 1 seed and 25 evaluations. Overall, ACT significantly outperforms previous methods."
+    )
+    print("official TABLE I simulated cells use spaced bars, typography 97 | 82")
+    print("official_table1_ACT_Ours paper figures, not toy output, not wrapped in 5-seed noise")
+    for name, cells in TABLE1_ACT:
+        print(f"table1 ACT (Ours) {name} " + " ".join(cells))
+
+    print(
+        "official_caption TABLE II: Success rate (%) for the remaining 3 real-world tasks. "
+        "We only compare with the best performing baseline BeT."
+    )
+    print(
+        "official TABLE II header has four task groups: Open Cup (real), Thread Velcro (real), "
+        "Prep Tape (real), Put On Shoe (real); the official caption says 3; both official, not corrected"
+    )
+    print("official_table2_ACT_Ours paper figures, not toy output, not wrapped in 5-seed noise")
+    for name, cells in TABLE2_ACT:
+        print(f"table2 ACT (Ours) {name} " + " ".join(cells))
+
+    hand_calc()
+
+    init = (INIT_ALPHA, INIT_LV, INIT_GAMMA)
+    hits10: list[Decimal] = []
+    hits0: list[Decimal] = []
+    reg10: list[Decimal] = []
+    reg0: list[Decimal] = []
+    rec10: list[Decimal] = []
+    rec0: list[Decimal] = []
+    for seed in SEEDS:
+        r10 = train_arm(float(OFFICIAL_BETA), seed, init)
+        r0 = train_arm(0.0, seed, init)
+        e10 = eval_prior(r10[5], seed)
+        e0 = eval_prior(r0[5], seed)
+        hits10.append(Decimal(str(e10[0])))
+        hits0.append(Decimal(str(e0[0])))
+        rec10.append(Decimal(str(r10[1])))
+        rec0.append(Decimal(str(r0[1])))
+        reg10.append(Decimal(str(r10[2])))
+        reg0.append(Decimal(str(r0[2])))
+        print(
+            f"seed {seed} beta10 loss={d4(r10[0])} rec={d4(r10[1])} reg={d4(r10[2])} "
+            f"alpha={d4(r10[3])} lv={d4(r10[4])} gamma={d4(r10[5])} "
+            f"mode_hit={d4(e10[0])} gap_hit={d4(e10[1])} mean_mode_d={d4(e10[2])} z0_decode={d4(e10[3])}"
+        )
+        print(
+            f"seed {seed} beta0 loss={d4(r0[0])} rec={d4(r0[1])} reg={d4(r0[2])} "
+            f"alpha={d4(r0[3])} lv={d4(r0[4])} gamma={d4(r0[5])} "
+            f"mode_hit={d4(e0[0])} gap_hit={d4(e0[1])} mean_mode_d={d4(e0[2])} z0_decode={d4(e0[3])}"
+        )
+
+    m10, sd10 = mean_sd(hits10)
+    m0, sd0 = mean_sd(hits0)
+    print(f"arm official beta=10 prior-sample mode_hit: {fmt_pm(m10, sd10)}")
+    print(f"arm beta=0 prior-sample mode_hit: {fmt_pm(m0, sd0)}")
+    pm, psd, plab = paired("mode_hit", hits10, hits0, "beta10", "beta0")
+    paired("L_reg", reg10, reg0, "beta10", "beta0")
+    paired("L_reconst", rec10, rec0, "beta10", "beta0")
+
+    print("alternative toy beta=1 (not official TABLE III beta 10), same seeds and init, not adopted")
+    alt_hits: list[Decimal] = []
+    for seed in SEEDS:
+        r1 = train_arm(1.0, seed, init)
+        e1 = eval_prior(r1[5], seed)
+        alt_hits.append(Decimal(str(e1[0])))
+        print(
+            f"alternative seed {seed} beta1 loss={d4(r1[0])} rec={d4(r1[1])} reg={d4(r1[2])} "
+            f"alpha={d4(r1[3])} lv={d4(r1[4])} gamma={d4(r1[5])} mode_hit={d4(e1[0])}"
+        )
+    paired("mode_hit", alt_hits, hits0, "beta1", "beta0")
+
+    held = pm > 0 and "tie" not in plab.split(":")[0] and "near-tie" not in plab
+    # Declaration: beta=0 has lower mode_hit, i.e. beta10-beta0 > 0 and not a tie/near-tie.
+    if all(d == 0 for d in [a - b for a, b in zip(hits10, hits0)]):
+        held_s = "did not hold (identical on every seed)"
+    elif held:
+        held_s = "held"
+    else:
+        held_s = (
+            "did not hold; official beta=10 prior-sample mode_hit is not higher "
+            "than beta=0 in this stand-in; kept, not retuned"
+        )
+    print(
+        f"predeclared_lose mode_hit beta=0 vs official beta=10: {held_s}; "
+        f"paired beta10-beta0 mode_hit {fmt_pm(pm, psd)}: {plab}"
+    )
+    print("code_change_after_first_run None")
+    print("real ACT / ALOHA / GPU training: 本页未运行")
+    print("official TABLES I-II success rates and around 80M parameters: 以论文为准")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<SimOutput source="model">
+
+```text
+$ cd ~/Hardware-learning/examples/month-6/act-diffusion
+$ python3 act_cvae_official_training_toy.py
+already-cited Zhao et al. 2304.13705 v1; Algorithm 2 and k = 100 not presented as new
+synthetic low-dimensional CVAE stand-in; no transformer, no ALOHA, no MuJoCo, no GPU; 本页未运行
+official statements, official table success rates, and around 80M parameters: 以论文为准
+work_plan 30+30+40+50+30=180
+official m for Algorithm 2 is not stated in the rematched body and is not invented here
+declared_header K=2 N_TRAIN=40 STEPS=400 LR=0.0500 N_EVAL=200 MODE=1.0000 BAR_O=0.0000 MODE_RADIUS=0.5000 SEEDS=[0, 1, 2, 3, 4]
+declared_init alpha=0.5000 lv=0.0000 gamma=2.0000 mu=alpha*mean(a); ahat=MODE*tanh(gamma*z) broadcast on the toy chunk
+official test-time protocol uses z = 0 (mean of the prior); this toy also reports prior-sample mode hits
+predeclared_lose: on the synthetic multimodal stand-in, beta=0 (drop L_reg, keep Algorithm 1 MSE+beta KL) has a lower prior-sample mode_hit than official beta=10
+stand-in_disclosure: this beta=0 arm is a stand-in for official Fig. 8(c) "No CVAE" and official VI-B "ACT without the CVAE objective ... trained with L1 loss" (human-data drop 35.3% -> 2%), not a rerun of that official L1 / no-CVAE-encoder experiment (Algorithm 1 reconstruction is MSE; the full ACT write-up on p. 6 uses L1)
+official_caption TABLE III: Hyperparameters of ACT.
+table3 learning rate 1e-5
+table3 batch size 8
+table3 # encoder layers 4
+table3 # decoder layers 7
+table3 feedforward dimension 3200
+table3 hidden dimension 512
+table3 # heads 8
+table3 chunk size 100  # already-taught k, cross-reference only
+table3 beta 10
+table3 dropout 0.1
+official_parameters around 80M 以论文为准
+official_caption TABLE I: Success rate (%) for 2 simulated and 2 real-world tasks, comparing our method with 4 baselines. For the two simulated tasks, we report [training with scripted data | training with human data], with 3 seeds and 50 policy evaluations each. For the real-world tasks, we report training with human data, with 1 seed and 25 evaluations. Overall, ACT significantly outperforms previous methods.
+official TABLE I simulated cells use spaced bars, typography 97 | 82
+official_table1_ACT_Ours paper figures, not toy output, not wrapped in 5-seed noise
+table1 ACT (Ours) Cube Transfer (sim) 97 | 82 90 | 60 86 | 50
+table1 ACT (Ours) Bimanual Insertion (sim) 93 | 76 90 | 66 32 | 20
+table1 ACT (Ours) Slide Ziploc (real) 92 96 88
+table1 ACT (Ours) Slot Battery (real) 100 100 96
+official_caption TABLE II: Success rate (%) for the remaining 3 real-world tasks. We only compare with the best performing baseline BeT.
+official TABLE II header has four task groups: Open Cup (real), Thread Velcro (real), Prep Tape (real), Put On Shoe (real); the official caption says 3; both official, not corrected
+official_table2_ACT_Ours paper figures, not toy output, not wrapped in 5-seed noise
+table2 ACT (Ours) Open Cup (real) 100 96 84
+table2 ACT (Ours) Thread Velcro (real) 92 40 20
+table2 ACT (Ours) Prep Tape (real) 96 92 72 64
+table2 ACT (Ours) Put On Shoe (real) 100 92 92 92
+hand_calc declared tensors ahat=(0.8000, 0.6000) a=(1.0000, 1.0000) mu=0.5000 var=1.0000 手算
+hand_calc L_reconst = MSE(ahat, a) = ((0.8000-1.0000)^2 + (0.6000-1.0000)^2)/2 = 0.1000 手算
+hand_calc L_reg = 0.5*(mu^2 + var - 1 - log(var)) = 0.5*(0.2500 + 1.0000 - 1 - 0) = 0.1250 手算
+hand_calc official beta=10: L = L_reconst + betaL_reg = 0.1000 + 10*0.1250 = 0.1000 + 1.2500 = 1.3500 手算
+hand_calc beta=0 (drop L_reg, keep Algorithm 1 MSE+beta KL): L = 0.1000 手算
+seed 0 beta10 loss=1.0029 rec=1.0029 reg=0.0000 alpha=-0.0032 lv=-0.0001 gamma=-0.0136 mode_hit=0.0000 gap_hit=1.0000 mean_mode_d=1.3994 z0_decode=0.0000
+seed 0 beta0 loss=0.0001 rec=0.0001 reg=2.3827 alpha=2.0972 lv=-0.9993 gamma=2.0269 mode_hit=0.7400 gap_hit=0.1250 mean_mode_d=0.3511 z0_decode=0.0000
+seed 1 beta10 loss=0.9989 rec=0.9988 reg=0.0000 alpha=0.0021 lv=-0.0001 gamma=0.0149 mode_hit=0.0000 gap_hit=1.0000 mean_mode_d=1.3986 z0_decode=0.0000
+seed 1 beta0 loss=0.0001 rec=0.0001 reg=2.4400 alpha=2.1199 lv=-1.0290 gamma=2.0207 mode_hit=0.6400 gap_hit=0.1800 mean_mode_d=0.4145 z0_decode=0.0000
+seed 2 beta10 loss=1.0012 rec=1.0010 reg=0.0000 alpha=0.0038 lv=-0.0005 gamma=0.0050 mode_hit=0.0000 gap_hit=1.0000 mean_mode_d=1.4083 z0_decode=0.0000
+seed 2 beta0 loss=0.0007 rec=0.0007 reg=2.3999 alpha=2.1031 lv=-1.0157 gamma=2.0166 mode_hit=0.7350 gap_hit=0.1350 mean_mode_d=0.3358 z0_decode=0.0000
+seed 3 beta10 loss=1.0152 rec=1.0151 reg=0.0000 alpha=-0.0072 lv=-0.0004 gamma=-0.0259 mode_hit=0.0000 gap_hit=1.0000 mean_mode_d=1.3845 z0_decode=0.0000
+seed 3 beta0 loss=0.0000 rec=0.0000 reg=2.4087 alpha=2.1076 lv=-1.0120 gamma=2.0255 mode_hit=0.6900 gap_hit=0.1300 mean_mode_d=0.3558 z0_decode=0.0000
+seed 4 beta10 loss=1.0038 rec=1.0038 reg=0.0000 alpha=0.0028 lv=-0.0002 gamma=-0.0028 mode_hit=0.0000 gap_hit=1.0000 mean_mode_d=1.4111 z0_decode=0.0000
+seed 4 beta0 loss=0.0008 rec=0.0008 reg=2.3496 alpha=2.0836 lv=-0.9862 gamma=2.0262 mode_hit=0.6400 gap_hit=0.1550 mean_mode_d=0.4067 z0_decode=0.0000
+arm official beta=10 prior-sample mode_hit: 0.0000+-0.0000
+arm beta=0 prior-sample mode_hit: 0.6890+-0.0488
+paired beta10-beta0 mode_hit: -0.6890+-0.0488: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+paired beta10-beta0 L_reg: -2.3962+-0.0333: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+paired beta10-beta0 L_reconst: 1.0040+-0.0064: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+alternative toy beta=1 (not official TABLE III beta 10), same seeds and init, not adopted
+alternative seed 0 beta1 loss=0.7517 rec=0.2635 reg=0.4883 alpha=0.8028 lv=-0.9351 gamma=1.9314 mode_hit=0.7250
+alternative seed 1 beta1 loss=0.8281 rec=0.3409 reg=0.4872 alpha=0.7943 lv=-0.9559 gamma=1.9018 mode_hit=0.6100
+alternative seed 2 beta1 loss=0.8844 rec=0.4136 reg=0.4707 alpha=0.7845 lv=-0.9488 gamma=1.9315 mode_hit=0.7300
+alternative seed 3 beta1 loss=0.5881 rec=0.1100 reg=0.4781 alpha=0.7670 lv=-0.9543 gamma=1.9307 mode_hit=0.6800
+alternative seed 4 beta1 loss=0.9034 rec=0.4442 reg=0.4593 alpha=0.7766 lv=-0.9540 gamma=1.9464 mode_hit=0.6300
+paired beta1-beta0 mode_hit: -0.0140+-0.0096: small but consistent gap, not a tie (|m| > sd); same sign on all 5 seeds
+predeclared_lose mode_hit beta=0 vs official beta=10: did not hold; official beta=10 prior-sample mode_hit is not higher than beta=0 in this stand-in; kept, not retuned; paired beta10-beta0 mode_hit -0.6890+-0.0488: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+code_change_after_first_run None
+real ACT / ALOHA / GPU training: 本页未运行
+official TABLES I-II success rates and around 80M parameters: 以论文为准
+```
+
+</SimOutput>
+
+The official first run was 2026-12-01 22:37:50 Asia/Shanghai; expected sha256 `3e7b37872e7673248e05fe514c0ba6be3ea599d91547e38f5dca590b01033dc4` (67 lines). A parent-style rerun was byte-identical. **Code change after the first run.** None.
+
+**180-minute work plan:** 30 min read official Algorithm 1, the CVAE-loss typography, TABLE III `beta` `10`, and TABLES I–II captions/cells from rendered pages; 30 min redo the official L = L_reconst + βL_reg hand calculation at β = 10 and at the disclosed β = 0 lose arm; 40 min run the toy and read the regimes; 50 min change disclosed toy dimensions / β (not the official paper cells) with seeds fixed; 30 min write how the official training contract sits next to already-taught Algorithm 2, and when a CVAE regulariser matters.
+
+### Exercises
+
+1. From the declared tensors, redo the 手算 of L_reconst, L_reg, and L = L_reconst + βL_reg at official β = 10 and at β = 0, and check the toy's `hand_calc` lines.
+2. On official TABLE III, point to the ASCII `beta` / `10` row and the official `learning rate` `1e-5`. Why is official `chunk size` `100` a cross-reference to already-taught k, not a new number?
+3. Official TABLE II's caption says "remaining 3 real-world tasks", but the official header has four groups. Quote both as official; do not "correct" the "3". List the official ACT (Ours) cells for Put On Shoe.
+4. The pre-declared β = 0 lose on prior-sample mode_hit did not hold. What did official β = 10 do in this stand-in, and why is that arm still not a rerun of official Fig. 8(c) / VI-B L1 no-CVAE? Official human-data 35.3 %→2 % remains 以论文为准.
+5. Before any real ACT / ALOHA / GPU run (本页未运行), say how official Algorithm 1 sits next to already-taught Algorithm 2, and when you would distrust a tiny stand-in's β after seeing posterior collapse here.
+
 <Summary>
 
 Averaging multimodal demonstrations can choose an unsafe in-between action; sampling preserves alternatives, while ACT chunks/temporal ensembling trade smoother execution against open-loop exposure. Diffusion models iteratively denoise action chunks at an inference cost, and the toy's exact denoiser/replayed demonstrations are not a general learned robot policy. Use one dataset and shared evaluation starts, inspect failures and chunk length, and treat LeRobot GPU training commands as not run here. The added equal-information shared-strap experiment compares independent, leader-follower and joint coupling with full-horizon budgets and separates its kinematic metrics from TwinVLA's learned architecture.
@@ -1504,4 +2056,5 @@ Averaging multimodal demonstrations can choose an unsafe in-between action; samp
 - CogACT cognition→action: shared demos show an unimodal-short **near-tie / small gap** and a multimodal-long DiT-style edge — expressivity stand-in, not Li et al. GPU rates.
 - HybridVLA ensemble: averaging an AR and a diffusion action when the AR confidence exceeds 0.96 beats both heads on precision steps (C−A 21.8500±1.3647 points, clear, 5/5), **ties** diffusion on semantic steps and loses to the AR head there and on a mixed suite (C−A −2.9000±1.5268) — `hybridvla_action_ensemble_toy.py`, synthetic error models, not HybridVLA's 7B GPU results.
 - FLARE future-latent alignment, a linear stand-in (`flare_future_latent_alignment_toy.py`): the declared alignment win on a delayed-consequence task did **not** hold (B−A action_mse -0.1002±0.1756, near-tie); on a reactive task alignment near-ties the action-only arm and a large λ clearly loses (C−B action_mse 0.0166±0.0154, same sign on all 5 seeds, kept) — not FLARE's GPU results.
+- Official ACT training, already cited here: Algorithm 1 uses ℒ = ℒ_reconst + βℒ_reg at official TABLE III ASCII `beta` `10`, and official TABLES I–II ACT (Ours) cells are paper figures, 以论文为准; the β=0 toy arm is a stand-in for official Fig. 8(c) “No CVAE” and official VI-B L1 no-CVAE, not a rerun of that experiment.
 </Summary>

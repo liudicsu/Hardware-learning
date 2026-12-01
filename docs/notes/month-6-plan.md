@@ -1,5 +1,17 @@
 # Month 6 plan: Robot learning, specialisation & getting hired
 
+Current / 当前：**M6 4560 min**, Batch-41 PR1. Earlier entries below retain their historical totals.
+
+## Batch-41 PR1 — Official ACT Algorithm 1, CVAE losses, TABLE III `beta` 10, and TABLES I–II cells on act-diffusion (+180)
+
+Base `3c5496bb6395d9e808ee7d5ee201e28eb8223dd6` (batch-40 PR1 #223 squash-merged; site **47880**). PR1 on M6 host: **M6 4380→4560 (+180)**. Site **47880→48060** (48060=47880+180), typography `48 060`, still 71 lessons. Host `act-diffusion` 1050→1230. M3 stays 4230; M7 stays 4410; M8 and M11 stay 4710; M9 and M10 stay 4650.
+
+- **H1 / 6.2 act-diffusion: 1050→1230 (+180).** Official Algorithm 1 ACT Training, official CVAE losses L = L_reconst + βL_reg (spaces around `=` and `+`, tight βL_reg) at official TABLE III ASCII `beta` `10`, and official TABLES I–II ACT (Ours) cells as paper figures, typography from rendered Zhao et al. 2304.13705 v1 pages (PDF sha256 `2e2fe25860f5f9cee9e655a2714e9f2264a7a5078bcd267c16d3f39af461345a`). Toy `act_cvae_official_training_toy.py`: synthetic low-dimensional CVAE stand-in, stdlib only, labelled 手算 L = 1.3500 at official β=10; official tables not wrapped in 5-seed noise. Pre-declared lose arm β=0 (drop L_reg, keep Algorithm 1 MSE+βKL) on a synthetic multimodal stand-in is a stand-in for official Fig. 8(c) "No CVAE" and official VI-B L1 no-CVAE (human-data drop 35.3%→2%), not a rerun of that experiment. The pre-declared lose did **not** hold (paired beta10−beta0 mode_hit `-0.6890+-0.0488`, clear, 5/5; official β=10 collapsed to the mean, mode_hit `0.0000+-0.0000`; β=0 mode_hit `0.6890+-0.0488`); kept, not retuned. Alternative toy β=1 printed, same seeds, not adopted. Official m not invented; already-taught Algorithm 2 house typography `w_i = exp(−m · i)` left unchanged. No official toy or expected/ change after the first run 2026-12-01 22:37:50 Asia/Shanghai; toy sha256 `e4ff3c1c46969bc23566ce0ca839e3b0c14323415fba89f0aab24b5bd482397f`; expected sha256 `3e7b37872e7673248e05fe514c0ba6be3ea599d91547e38f5dca590b01033dc4` (67 lines). Official table rates and around 80M parameters 以论文为准. Real ACT / ALOHA / GPU 本页未运行.
+
+**Allocation / 安排:** 30+30+40+50+30=180 minutes.
+
+**Site accounting / 全站核算:** **48060=47880+180**; **M6=4560**, **71 lessons**, typography `48 060`.
+
 Current / 当前：**M6 4380 min**, Batch-26 PR3. Earlier entries below retain their historical totals.
 
 ## Batch-26 PR3 — CoBoVLA paraphrase-robust codes on vla-models (+180)
