@@ -70,4 +70,6 @@ check graspvla_syngrasp_pretrain_toy.txt "$PY" "$M7/perception-to-grasp/graspvla
 
 check pointvla_frozen_injector_toy.txt "$PY" "$M7/depth-pointcloud/pointvla_frozen_injector_toy.py"
 
+	check sac_objective_tables_toy.txt "$PY" "$M7/rl-manipulation-sim/sac_objective_tables_toy.py"
+
 exit $fail

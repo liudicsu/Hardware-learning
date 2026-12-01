@@ -14,3 +14,5 @@ tabular MDP with a distractor cycle (stdlib, five seeds, common random numbers):
 unshaped sparse R vs F = γΦ(s')-Φ(s) vs a non-potential bonus; expected output
 in `../expected/potential_based_shaping_toy.txt`, compared by `../check.sh`.
 ManiSkill / SB3 / a real arm 本页未运行.
+
+`sac_objective_tables_toy.py` — official Eq. (1)–(4) typography, Table 1 hyperparameters, and Table 2 reward scales (stdlib); expected output in `../expected/sac_objective_tables_toy.txt`, compared by `../check.sh`. SB3 / ManiSkill / MuJoCo 本页未运行.

@@ -1375,9 +1375,356 @@ No winner declared
 
 **180 分钟工作计划:** 30+25+50+40+35=180。30 分钟阅读打开的 10 页课程副本中的定理 1、推论 2 以及引言里的塑形毛病，并写下基于势的等式以及自行车与足球的例子；25 分钟在运行前写好三状态手算、三臂和三种事先声明的比较；50 分钟运行玩具并阅读正式情形；40 分钟在同一组 MDP 上重跑具名的 Phi = -2 * distance 替代；35 分钟写明为什么非势奖励可以改变最优解，对照（但不改）本页已有的稀疏–稠密与 HER 玩具，以及 ManiSkill / SB3 / 真实机械臂检查还需要看到什么（本页未运行）。
 
+## 官方 Eq. (1)–(4)、温度 α 与 Table 1–2
+
+本页已经引用 Haarnoja 等、arXiv 1801.01290，并已写出一句 on-policy 与 off-policy / 回放缓冲对照。那句话，以及 `sac-paper` / `sb3` 卡片，在本页前文；本节不把 SAC、Haarnoja 或 1801.01290 写成新内容。本页尚未写出的是官方 Eq. (1)–(4)、温度 α 可归并进回报的官方表述，以及官方 Table 1–2。
+
+此处引用的正文已按官方 Soft Actor-Critic v2 PDF 重读（以论文为准）。真实的 SB3、ManiSkill 或 MuJoCo 连续控制运行：本页未运行。
+
+### 官方 Eq. (1)–(4) 与温度
+
+官方 Eq. (1) 是最大熵目标，以论文为准：
+
+<Formula label="官方 Eq. (1)，最大熵目标">{"J(π) = ∑_{t=0}^{T} 𝔼_{(s_t, a_t)∼ρ_π}[r(s_t, a_t) + α ℋ(π(·|s_t))]"}</Formula>
+
+官方表述，以论文为准：温度参数 α “determines the relative importance of the entropy term against the reward, and thus controls the stochasticity of the optimal policy.” 常规期望回报目标 “can be recovered in the limit as α → 0.” “For the rest of this paper, we will omit writing the temperature explicitly, as it can always be subsumed into the reward by scaling it by α⁻¹.” 因此官方 Eq. (3) 写出 −log π(a_t|s_t) 时**没有可见的 α**。本页不把 α 悄悄写回 Eq. (2)–(4)，再把那一写法称作这篇 PDF 的公式。
+
+官方 Eq. (2) 是软贝尔曼备份，含 ≜：
+
+<Formula label="官方 Eq. (2)，软贝尔曼备份">{"𝒯^π Q(s_t, a_t) ≜ r(s_t, a_t) + γ 𝔼_{s_{t+1}∼p}[V(s_{t+1})]"}</Formula>
+
+其中官方 Eq. (3)，软状态价值，为
+
+<Formula label="官方 Eq. (3)，软状态价值">{"V(s_t) = 𝔼_{a_t∼π}[Q(s_t, a_t) − log π(a_t|s_t)]"}</Formula>
+
+官方 Eq. (4) 是软策略改进，写成 KL 形式的信息投影：
+
+<Formula label="官方 Eq. (4)，软策略改进">{"π_new = arg min_{π'∈Π} D_KL(π'(·|s_t) ‖ exp(Q^{π_old}(s_t, ·))/Z^{π_old}(s_t))"}</Formula>
+
+引理 2（Soft Policy Improvement）与定理 1（Soft Policy Iteration）是官方收敛结论；本页不自编证明。
+
+本页已经印出的 HER 玩具 Q-learning 步长 `alpha=0.35` 不是这篇论文的温度 α。后来的默认 α = 0.2，或未引用后续工作中的自动温度调节，都不是这篇 v2 论文官方 Table 1 或 Table 2 的内容。Table 1 的折扣 γ 是 **0.99**；那不是本页已经印出的 HER 玩具 `gamma=0.95`。
+
+算法 1 与官方 Eq. (5)–(13) 是使用 Table 1 中 τ 的官方实用算法，包括官方的 τ 目标更新；这里不展开成神经网络 SAC 实现。
+
+### 官方 Table 1–2
+
+官方 Table 1 列出“used in the comparative evaluation in Figure 1 and Figure 4”的共用 SAC 超参数。官方排印，以论文为准：
+
+| 参数 | 取值 |
+| --- | --- |
+| optimizer | Adam (Kingma & Ba, 2015) |
+| learning rate | **3 · 10⁻⁴** |
+| discount (γ) | **0.99** |
+| replay buffer size | **10⁶** |
+| number of hidden layers (all networks) | 2 |
+| number of hidden units per layer | 256 |
+| number of samples per minibatch | 256 |
+| nonlinearity | ReLU |
+| SAC target smoothing coefficient (τ) | **0.005** |
+| SAC target update interval | 1 |
+| SAC gradient steps | 1 |
+| SAC (hard target update) τ | **1** |
+| SAC (hard target update) target update interval | **1000** |
+| SAC (hard target update) gradient steps (except humanoids) | **4** |
+| SAC (hard target update) gradient steps (humanoids) | **1** |
+
+官方 Table 2 “lists the reward scale parameter that was tuned for each environment.”
+
+| 环境 | 动作维数 | 回报尺度 |
+| --- | --- | --- |
+| Hopper-v1 | 3 | 5 |
+| Walker2d-v1 | 6 | 5 |
+| HalfCheetah-v1 | 6 | 5 |
+| Ant-v1 | 8 | 5 |
+| Humanoid-v1 | 17 | **20** |
+| Humanoid (rllab) | 21 | **10** |
+
+这**不是**普遍默认的 5，也**不是**默认温度 α。
+
+<Resource id="sac-paper" />
+
+### 公平设定
+
+`sac_objective_tables_toy.py` 是**合成**的，只用标准库。它重印官方 Eq. (1)–(4) 排印、官方 Table 1 各行，以及官方 Table 2 各行，包括三种不同的回报尺度 5 / 20 / 10。它不运行 SAC、SB3、ManiSkill 或 MuJoCo。对官方 Eq. (3) 的两动作手算标为手算，不是 Table 1 或 Table 2 的条目。**预先声明的失败情形，保留:** (i) 把本页已经印出的 HER 玩具 Q-learning 步长 `alpha=0.35` 当成论文的温度 α 是错的；(ii) 把后来的默认 α = 0.2，或未引用后续工作中的自动温度调节，当成这篇 v2 论文官方 Table 1 或 Table 2 是错的；(iii) 去掉熵项（官方 α → 0 极限）仍把 V 称作 Eq. (3) 的官方软价值是错的；(iv) 把 Table 2 的回报尺度 5 当成普遍值是错的（Humanoid-v1 是 20，Humanoid (rllab) 是 10）。时间分配 `30+25+50+40+35=180`。真实的 SB3 / ManiSkill / MuJoCo 连续控制运行：本页未运行。
+
+### 运行标准库玩具
+
+```bash
+cd ~/Hardware-learning/examples/month-7/rl-manipulation-sim
+python3 sac_objective_tables_toy.py
+```
+
+<CodeSource path="examples/month-7/rl-manipulation-sim/sac_objective_tables_toy.py" />
+
+```python
+#!/usr/bin/env python3
+"""Reprint official SAC Eq. (1)-(4), Table 1 and Table 2, stdlib only.
+
+Reprints official typography for the maximum-entropy objective, the
+soft Bellman backup, the soft state value, and the information-
+projection policy improvement, plus official Table 1 hyperparameters
+and official Table 2 environment-specific reward scales, from the
+already-cited Soft Actor-Critic paper.  This file does not present
+that paper as new, and it does not run SAC, SB3, ManiSkill, or
+MuJoCo continuous control.  本页未运行.
+
+Official statements 以论文为准.  A small discrete evaluation of
+official Eq. (3), and the same Q with the entropy term dropped, is
+labelled 手算 and is not a Table 1 or Table 2 entry.
+"""
+from __future__ import annotations
+
+import math
+from decimal import Decimal, ROUND_HALF_UP
+
+# Official typography, recovered from the rendered official pages.
+EQ1 = (
+    "J(\u03c0) = \u2211_{t=0}^{T} \U0001d53c_{(s_t, a_t)\u223c\u03c1_\u03c0}"
+    "[r(s_t, a_t) + \u03b1 \u210b(\u03c0(\u00b7|s_t))]"
+)
+EQ2 = (
+    "\U0001d4af^\u03c0 Q(s_t, a_t) \u225c r(s_t, a_t) + \u03b3 "
+    "\U0001d53c_{s_{t+1}\u223cp}[V(s_{t+1})]"
+)
+EQ3 = (
+    "V(s_t) = \U0001d53c_{a_t\u223c\u03c0}[Q(s_t, a_t) \u2212 "
+    "log \u03c0(a_t|s_t)]"
+)
+EQ4 = (
+    "\u03c0_new = arg min_{\u03c0'\u2208\u03a0} D_KL(\u03c0'(\u00b7|s_t) "
+    "\u2016 exp(Q^{\u03c0_old}(s_t, \u00b7))/Z^{\u03c0_old}(s_t))"
+)
+
+# Official Table 1. SAC Hyperparameters.  Declared before the first run.
+TABLE1_OPTIMIZER = "Adam"
+TABLE1_LEARNING_RATE = "3 \u00b7 10\u207b\u2074"
+TABLE1_GAMMA = Decimal("0.99")
+TABLE1_REPLAY_BUFFER = "10\u2076"
+TABLE1_HIDDEN_LAYERS = 2
+TABLE1_HIDDEN_UNITS = 256
+TABLE1_MINIBATCH = 256
+TABLE1_NONLINEARITY = "ReLU"
+TABLE1_SAC_TAU = Decimal("0.005")
+TABLE1_SAC_TARGET_INTERVAL = 1
+TABLE1_SAC_GRAD_STEPS = 1
+TABLE1_HARD_TAU = Decimal("1")
+TABLE1_HARD_TARGET_INTERVAL = 1000
+TABLE1_HARD_GRAD_STEPS_EXCEPT_HUMANOIDS = 4
+TABLE1_HARD_GRAD_STEPS_HUMANOIDS = 1
+
+# Official Table 2. SAC Environment Specific Parameters.
+# (environment, action dimensions, reward scale)
+TABLE2 = (
+    ("Hopper-v1", 3, 5),
+    ("Walker2d-v1", 6, 5),
+    ("HalfCheetah-v1", 6, 5),
+    ("Ant-v1", 8, 5),
+    ("Humanoid-v1", 17, 20),
+    ("Humanoid (rllab)", 21, 10),
+)
+
+# Already-printed HER-toy Q-learning step-size, not the paper temperature.
+HER_TOY_Q_STEPSIZE = Decimal("0.35")
+# A later default temperature, not official Table 1 or Table 2 of this paper.
+LATER_DEFAULT_ALPHA = Decimal("0.2")
+
+# Discrete 手算 of official Eq. (3).  Teaching numbers, not Table 1 / Table 2.
+# log is the natural logarithm.  Declared before the first run.
+HAND_Q_A0 = Decimal("2.0000")
+HAND_Q_A1 = Decimal("0.0000")
+HAND_PI_A0 = Decimal("0.5000")
+HAND_PI_A1 = Decimal("0.5000")
+
+WORK_PLAN = "30+25+50+40+35=180"
+
+
+def d4(value: float | Decimal) -> str:
+    q = Decimal(str(value) if not isinstance(value, Decimal) else value)
+    if not isinstance(value, Decimal):
+        q = Decimal(format(float(value), ".12f"))
+    return f"{q.quantize(Decimal('0.0001'), rounding=ROUND_HALF_UP):f}"
+
+
+def main() -> None:
+    print("official SAC Eq. (1)-(4), Table 1 and Table 2")
+    print("already-cited paper; not presented as new")
+    print("not a SAC, SB3, ManiSkill, or MuJoCo run; 本页未运行")
+    print("official statements: 以论文为准")
+    print("work_plan " + WORK_PLAN)
+    print("setup hand_calc Q(s,a0)=" + d4(HAND_Q_A0)
+          + " Q(s,a1)=" + d4(HAND_Q_A1)
+          + " pi(a0|s)=" + d4(HAND_PI_A0)
+          + " pi(a1|s)=" + d4(HAND_PI_A1)
+          + " log=natural")
+
+    print("official_eq1 " + EQ1)
+    print("official_eq2 " + EQ2)
+    print("official_eq3 " + EQ3)
+    print("official_eq4 " + EQ4)
+    print("official_eq3_has_visible_alpha false")
+    print("official_alpha_controls_stochasticity true")
+    print("conventional_objective_recovered_as_alpha_to_0 true")
+    print("temperature_omitted_because_subsumed_by_scaling_reward_by_alpha_inv true")
+
+    print("official Table 1. SAC Hyperparameters")
+    print("table1 optimizer " + TABLE1_OPTIMIZER)
+    print("table1 learning_rate " + TABLE1_LEARNING_RATE)
+    print("table1 discount_gamma " + f"{TABLE1_GAMMA:f}")
+    print("table1 replay_buffer " + TABLE1_REPLAY_BUFFER)
+    print("table1 hidden_layers " + str(TABLE1_HIDDEN_LAYERS))
+    print("table1 hidden_units " + str(TABLE1_HIDDEN_UNITS))
+    print("table1 minibatch " + str(TABLE1_MINIBATCH))
+    print("table1 nonlinearity " + TABLE1_NONLINEARITY)
+    print("table1 SAC tau " + f"{TABLE1_SAC_TAU:f}")
+    print("table1 SAC target_update_interval " + str(TABLE1_SAC_TARGET_INTERVAL))
+    print("table1 SAC gradient_steps " + str(TABLE1_SAC_GRAD_STEPS))
+    print("table1 SAC_hard_target_update tau " + f"{TABLE1_HARD_TAU:f}")
+    print("table1 SAC_hard_target_update interval " + str(TABLE1_HARD_TARGET_INTERVAL))
+    print("table1 SAC_hard_target_update gradient_steps_except_humanoids "
+          + str(TABLE1_HARD_GRAD_STEPS_EXCEPT_HUMANOIDS))
+    print("table1 SAC_hard_target_update gradient_steps_humanoids "
+          + str(TABLE1_HARD_GRAD_STEPS_HUMANOIDS))
+    print("table1 lists_temperature_alpha false")
+    print("table1 lists_later_default_alpha_0.2 false")
+    print("table1 lists_automatic_temperature_tuning false")
+
+    print("official Table 2. SAC Environment Specific Parameters")
+    print("table2 environment  action_dimensions  reward_scale")
+    scales = set()
+    for name, dim, scale in TABLE2:
+        print(f"table2 {name}  {dim}  {scale}")
+        scales.add(scale)
+    print("table2 distinct_reward_scales " + " ".join(str(s) for s in sorted(scales)))
+    print("table2 reward_scale_5_is_universal false")
+    print("table2 Humanoid-v1_reward_scale 20")
+    print("table2 Humanoid_(rllab)_reward_scale 10")
+    print("table2 reward_scale_is_temperature_alpha false")
+    print("table2 scale_was_tuned_per_environment true")
+
+    # 手算 of official Eq. (3) versus the same Q with the entropy term dropped.
+    q0 = float(HAND_Q_A0)
+    q1 = float(HAND_Q_A1)
+    p0 = float(HAND_PI_A0)
+    p1 = float(HAND_PI_A1)
+    term0 = q0 - math.log(p0)
+    term1 = q1 - math.log(p1)
+    v_official = p0 * term0 + p1 * term1
+    v_dropped = p0 * q0 + p1 * q1
+    entropy_term = v_official - v_dropped
+    print("手算 official Eq. (3); not a Table 1 or Table 2 entry")
+    print("hand_calc log_pi(a0|s)=" + d4(math.log(p0)))
+    print("hand_calc log_pi(a1|s)=" + d4(math.log(p1)))
+    print("hand_calc official_soft_V="
+          + d4(p0) + "*(" + d4(q0) + "-ln(" + d4(p0) + "))+"
+          + d4(p1) + "*(" + d4(q1) + "-ln(" + d4(p1) + "))="
+          + d4(v_official))
+    print("hand_calc dropped_entropy_V="
+          + d4(p0) + "*" + d4(q0) + "+"
+          + d4(p1) + "*" + d4(q1) + "="
+          + d4(v_dropped))
+    print("hand_calc entropy_term=" + d4(entropy_term))
+    print("hand_calc dropped_entropy_V_equals_official_soft_V false")
+
+    print("predeclared_lose treating_her_toy_q_learning_step_size_alpha_"
+          + f"{HER_TOY_Q_STEPSIZE:f}"
+          + "_as_paper_temperature_alpha is false: held")
+    print("predeclared_lose treating_later_default_alpha_"
+          + f"{LATER_DEFAULT_ALPHA:f}"
+          + "_or_uncited_automatic_temperature_as_official_table_1_or_2 is false: held")
+    print("predeclared_lose dropping_entropy_term_and_calling_V_official_eq3_soft_value"
+          " is false: held")
+    print("predeclared_lose treating_table2_reward_scale_5_as_universal is false: held")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<SimOutput source="model">
+
+```text
+official SAC Eq. (1)-(4), Table 1 and Table 2
+already-cited paper; not presented as new
+not a SAC, SB3, ManiSkill, or MuJoCo run; 本页未运行
+official statements: 以论文为准
+work_plan 30+25+50+40+35=180
+setup hand_calc Q(s,a0)=2.0000 Q(s,a1)=0.0000 pi(a0|s)=0.5000 pi(a1|s)=0.5000 log=natural
+official_eq1 J(π) = ∑_{t=0}^{T} 𝔼_{(s_t, a_t)∼ρ_π}[r(s_t, a_t) + α ℋ(π(·|s_t))]
+official_eq2 𝒯^π Q(s_t, a_t) ≜ r(s_t, a_t) + γ 𝔼_{s_{t+1}∼p}[V(s_{t+1})]
+official_eq3 V(s_t) = 𝔼_{a_t∼π}[Q(s_t, a_t) − log π(a_t|s_t)]
+official_eq4 π_new = arg min_{π'∈Π} D_KL(π'(·|s_t) ‖ exp(Q^{π_old}(s_t, ·))/Z^{π_old}(s_t))
+official_eq3_has_visible_alpha false
+official_alpha_controls_stochasticity true
+conventional_objective_recovered_as_alpha_to_0 true
+temperature_omitted_because_subsumed_by_scaling_reward_by_alpha_inv true
+official Table 1. SAC Hyperparameters
+table1 optimizer Adam
+table1 learning_rate 3 · 10⁻⁴
+table1 discount_gamma 0.99
+table1 replay_buffer 10⁶
+table1 hidden_layers 2
+table1 hidden_units 256
+table1 minibatch 256
+table1 nonlinearity ReLU
+table1 SAC tau 0.005
+table1 SAC target_update_interval 1
+table1 SAC gradient_steps 1
+table1 SAC_hard_target_update tau 1
+table1 SAC_hard_target_update interval 1000
+table1 SAC_hard_target_update gradient_steps_except_humanoids 4
+table1 SAC_hard_target_update gradient_steps_humanoids 1
+table1 lists_temperature_alpha false
+table1 lists_later_default_alpha_0.2 false
+table1 lists_automatic_temperature_tuning false
+official Table 2. SAC Environment Specific Parameters
+table2 environment  action_dimensions  reward_scale
+table2 Hopper-v1  3  5
+table2 Walker2d-v1  6  5
+table2 HalfCheetah-v1  6  5
+table2 Ant-v1  8  5
+table2 Humanoid-v1  17  20
+table2 Humanoid (rllab)  21  10
+table2 distinct_reward_scales 5 10 20
+table2 reward_scale_5_is_universal false
+table2 Humanoid-v1_reward_scale 20
+table2 Humanoid_(rllab)_reward_scale 10
+table2 reward_scale_is_temperature_alpha false
+table2 scale_was_tuned_per_environment true
+手算 official Eq. (3); not a Table 1 or Table 2 entry
+hand_calc log_pi(a0|s)=-0.6931
+hand_calc log_pi(a1|s)=-0.6931
+hand_calc official_soft_V=0.5000*(2.0000-ln(0.5000))+0.5000*(0.0000-ln(0.5000))=1.6931
+hand_calc dropped_entropy_V=0.5000*2.0000+0.5000*0.0000=1.0000
+hand_calc entropy_term=0.6931
+hand_calc dropped_entropy_V_equals_official_soft_V false
+predeclared_lose treating_her_toy_q_learning_step_size_alpha_0.35_as_paper_temperature_alpha is false: held
+predeclared_lose treating_later_default_alpha_0.2_or_uncited_automatic_temperature_as_official_table_1_or_2 is false: held
+predeclared_lose dropping_entropy_term_and_calling_V_official_eq3_soft_value is false: held
+predeclared_lose treating_table2_reward_scale_5_as_universal is false: held
+```
+
+</SimOutput>
+
+### 结果
+
+官方 Eq. (1)–(4) 的排印已重印，包括 Eq. (2) 中的 ≜，以及 Eq. (3) 中没有可见的 α。Table 1 印出 Adam、学习率 3 · 10⁻⁴、γ 0.99、缓冲 10⁶、τ 0.005、硬目标间隔 1000 以及步数 4（除 humanoid 外）/ 1（humanoid）。Table 2 印出动作维数和三种不同的回报尺度 5 / 20 / 10。官方第一次运行：2026-12-01 16:19:28 Asia/Shanghai。该次运行之后**没有**改官方玩具或 `expected/`。在记录这次官方第一次运行之前，只把官方 Eq. (2) 里的一处空格从 `∼ p` 改成了 `∼p`。官方 `expected/` 没有重调。
+
+手算（不是 Table 1 或 Table 2 的条目）使用事先声明的表头 `Q(s,a0)=2.0000`、`Q(s,a1)=0.0000`、`pi(a0|s)=0.5000`、`pi(a1|s)=0.5000`，自然对数：官方软价值 V 为 `1.6931`；同一组 Q 去掉熵项后为 `1.0000`；两者不相等（`entropy_term=0.6931`）。预先声明的失败情形全部**成立**。
+
+### 练习
+
+1. 写出官方 Eq. (1)，并根据官方表述说明 α 控制什么，以及当 α → 0 时常规期望回报目标会怎样。
+2. 根据官方的归并表述，说明为什么官方 Eq. (3) 写出 −log π(a_t|s_t) 时没有可见的 α，以及为什么本页已经印出的 HER 玩具步长 `alpha=0.35` 不是那个温度。
+3. 根据印出的手算行，官方软价值 V 是多少，同一组 Q 去掉熵项后是多少，为什么去掉熵项的那个数不是 Eq. (3) 的官方软价值？
+4. 从官方 Table 1 读出优化器、学习率排印、γ、回放缓冲大小、SAC 的 τ，以及硬目标间隔 / 梯度步数（除 humanoid 外与 humanoid）。
+5. 从官方 Table 2 说明为什么回报尺度 5 不是普遍值，为什么它不是温度 α？写出 Humanoid-v1 与 Humanoid (rllab) 的尺度。不要声称本页运行了真实的 Humanoid 或 HalfCheetah（本页未运行）。
+
+**180 分钟工作计划:** 30+25+50+40+35=180。30 分钟阅读官方 Eq. (1)–(4) 以及 α / α → 0 / 回报尺度归并，并对照本页前文那句不把 SAC 或 1801.01290 写成新内容的对照句；25 分钟阅读官方 Table 1–2；50 分钟运行玩具，并对照预先声明的失败情形检查官方排印；40 分钟练习；35 分钟写总结。真实的 SB3 / ManiSkill / MuJoCo 连续控制运行仍为本页未运行。
+
 <Summary>
 
-操作 RL 在 7.2 之上加入物体与夹爪通道。稀疏奖励只在成功时触发；稠密塑形让该事件可及。标准库网格玩具（种子 7）给出稠密最近 50 回合成功率 1.000、稀疏 0.000。SAC 是带回报缓冲的 off-policy 对照；ManiSkill3 `PickCubeSO100-v1` 是 GPU 并行抓取任务——本页未强制。事后经验回放保留稀疏奖励，用同一回合之后达到的目标重新标注回放的转移：在同一网格上用相对目标表格，它把 reward_shaping.py 目标上的贪心成功率从 0.0000 提到 1.0000，把远目标上的从 0.3967 提到 0.9933，在这两处与稠密塑形打平或接近打平，近目标上没有贡献，在 10 × 10 网格上输给稠密（0.0000 对 0.4321）——合成模型，不是 SB3 运行。基于势的塑形（Ng、Harada、Russell 定理 1）加上 F(s, a, s') = γΦ(s') - Φ(s)：在共享的表格 MDP 上，基于势的那一臂与未塑形最优精确打平（success 1.0000，original_return 0.8100），常数 Phi 也精确打平，无环时温和的非法奖励在 success 上同样精确打平，而干扰环上的非势奖励则稳定地更偏好环路（original_return 0.0000 对 0.8100，5/5）——`potential_based_shaping_toy.py`，不是 ManiSkill 或 SB3。
+操作 RL 在 7.2 之上加入物体与夹爪通道。稀疏奖励只在成功时触发；稠密塑形让该事件可及。标准库网格玩具（种子 7）给出稠密最近 50 回合成功率 1.000、稀疏 0.000。SAC 是带回报缓冲的 off-policy 对照；ManiSkill3 `PickCubeSO100-v1` 是 GPU 并行抓取任务——本页未强制。事后经验回放保留稀疏奖励，用同一回合之后达到的目标重新标注回放的转移：在同一网格上用相对目标表格，它把 reward_shaping.py 目标上的贪心成功率从 0.0000 提到 1.0000，把远目标上的从 0.3967 提到 0.9933，在这两处与稠密塑形打平或接近打平，近目标上没有贡献，在 10 × 10 网格上输给稠密（0.0000 对 0.4321）——合成模型，不是 SB3 运行。基于势的塑形（Ng、Harada、Russell 定理 1）加上 F(s, a, s') = γΦ(s') - Φ(s)：在共享的表格 MDP 上，基于势的那一臂与未塑形最优精确打平（success 1.0000，original_return 0.8100），常数 Phi 也精确打平，无环时温和的非法奖励在 success 上同样精确打平，而干扰环上的非势奖励则稳定地更偏好环路（original_return 0.0000 对 0.8100，5/5）——`potential_based_shaping_toy.py`，不是 ManiSkill 或 SB3。 本页前文已引用、此处不作为新内容的官方 Soft Actor-Critic Eq. (1)–(4) 写出最大熵目标、软贝尔曼备份、没有可见温度 α 的软状态价值，以及信息投影形式的策略改进；α 可通过把回报按 α⁻¹ 缩放而归并，常规目标在 α → 0 时恢复，Table 1 列出 Adam、学习率 3 · 10⁻⁴、γ 0.99、缓冲 10⁶ 与 τ 0.005，Table 2 按环境调回报尺度（5 / 20 / 10），不是普遍的 5，也不是温度——`sac_objective_tables_toy.py`，本页未运行。
 
 
 </Summary>

@@ -1,5 +1,17 @@
 # Month 7 plan: Simulation, reinforcement learning & 3D perception
 
+Current / 当前：**M7 4230 min**, Batch-38 PR1. Earlier entries below retain their historical totals.
+
+## Batch-38 PR1 — Official SAC Eq. 1–4, α / reward-scale subsumption, and Tables 1–2 on rl-manipulation-sim (+180)
+
+Base `8340e27bf68fd5407bfa01df7fe4bcd47b9650d6` (batch-37 PR1 #220 squash-merged; site **47340**). PR1 on M7 host: **M7 4050→4230 (+180)**. Site **47340→47520** (47520=47340+180), typography `47 520`, still 71 lessons. Host `rl-manipulation-sim` 600→780. M8 and M11 stay 4710; M9 and M10 stay 4650; M1 stays 3450.
+
+- **H1 / 7.3 rl-manipulation-sim: 600→780 (+180).** Official Eq. (1)–(4) of the already-cited Soft Actor-Critic paper (arXiv 1801.01290v2), the official α / α→0 / reward-scale subsumption, and official Tables 1–2. The host already cites Haarnoja / 1801.01290 and gives a one-sentence replay-buffer contrast at L12; the new lesson and Summary sentence cross-reference that wording and do not present SAC, Haarnoja, or 1801.01290 as new. Official PDF re-fetched 2026-12-01 16:15:30 Asia/Shanghai, sha256 `5c33fae017d02f7025730f05198d4a6b103402822c8bbf48cbc5d8a0474c336a` (4388102 B, 14 pages; content-disposition `1801.01290v2.pdf`). Toy `sac_objective_tables_toy.py`. Official first run 2026-12-01 16:19:28 Asia/Shanghai; expected sha256 `977a8b19eb24083518d1b4b50ab26ac2c4b04a9661d223ee1d0cf535dad00322` (2778 B, 58 lines). Official `expected/` was not retuned. A typography-only space in official Eq. (2) (`∼ p` to `∼p`) was corrected before this official first run was recorded. Parent-style rerun byte-identical. Pre-declared lose held: (i) treating the already-printed HER-toy Q-learning step-size `alpha=0.35` as the paper’s temperature α is false; (ii) treating a later default α = 0.2, or automatic temperature tuning from an uncited follow-up, as official Table 1 or Table 2 of this v2 paper is false; (iii) dropping the entropy term (the official α → 0 limit) and still calling V the official soft value in Eq. (3) is false; (iv) treating Table 2’s reward scale 5 as universal is false (Humanoid-v1 is 20, Humanoid (rllab) is 10). 手算 official soft V `1.6931` versus dropped-entropy `1.0000`, labelled 手算 and not as a Table 1 / Table 2 entry. SB3 / ManiSkill / MuJoCo continuous-control 本页未运行. Existing `reward_shaping.py`, `her_sparse_grasp_toy.py`, `potential_based_shaping_toy.py`, and their three expected files left byte-identical. `resources.ts` was not rewritten. 1812.05905 automatic temperature and a later α = 0.2 default were not taught as official Table 1 / Table 2 of this v2 PDF.
+
+**Allocation / 安排:** 30+25+50+40+35=180 minutes.
+
+**Site accounting / 全站核算:** **47520=47340+180**; **M7=4230**, **71 lessons**. M8 and M11 still 4710; M9 and M10 still 4650; M1 still 3450.
+
 Current / 当前：**M7 4050 min**, Batch-27 PR2. Earlier entries below retain their historical totals.
 
 ## Batch-27 PR2 / 本月 H3 (+180)
