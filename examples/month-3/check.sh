@@ -87,4 +87,5 @@ check ziegler_nichols_ultimate_gain_toy.txt python3 "$M3/pid-control/ziegler_nic
 check jamming_gripper_holding_force_toy.txt python3 "$M3/gripper-fingers/jamming_gripper_holding_force_toy.py"
 check first_third_angle_projection_toy.txt python3 "$M3/cad-parametric/first_third_angle_projection_toy.py"
 check rajkumar_flexural_tables_toy.txt python3 "$M3/fdm-printing/rajkumar_flexural_tables_toy.py"
+check leap_official_tables_toy.txt python3 "$M3/gripper-fingers/leap_official_tables_toy.py"
 exit $fail
