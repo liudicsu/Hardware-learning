@@ -28,3 +28,10 @@ python3 pressure_advance_corner_toy.py
 ```
 
 Rendered and checked in software only; not printed by the site editor. / 只在软件中渲染和检查过，本站编者没有打印过。
+
+**`rajkumar_flexural_tables_toy.py`**: reprints official Table 1 typography, the official three-point-bending contract including `L= 2.45 inch` = 62.23 mm, official unused Eqs. (2), (3) and (6), and official Table 2 cells as paper figures (stdlib only). Not an Instron, not ASTM, not Dremel, not a rewrite of the existing anisotropy toy; official numbers 以论文为准; 本页未运行.
+重印官方 Table 1 排印、含 `L= 2.45 inch` = 62.23 mm 的官方三点弯曲约定、官方未用过的 Eq. (2)、(3) 与 (6)，以及作为论文数字的官方 Table 2 单元格（只用标准库）。不是 Instron、ASTM 或 Dremel，也不是对已有各向异性玩具的改写；官方数字以论文为准；本页未运行。
+
+```bash
+python3 rajkumar_flexural_tables_toy.py
+```

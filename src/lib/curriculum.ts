@@ -397,7 +397,7 @@ const month3Lessons: Lesson[] = [
       zh: "选打印机和耗材，按顺序校准，测出你机器的真实间隙，再为 FDM 设计零件：方向、悬垂、层间结合和能反复扣合的卡扣。再给压力提前标上数字：在同一条拐角路径和同一种熔体上比较 K = 0、校准塔调好的 K 与它的三倍，并看提前在哪里不起作用。",
       en: "Choose a printer and filament, calibrate in the right order, measure your machine's real clearances, then design for FDM: orientation, overhangs, layer adhesion and snap-fits that click. Then put numbers on pressure advance: on one shared corner path and melt, compare K = 0, a tower-tuned K and three times that K, and see where advance does nothing.",
     },
-    minutes: 540,
+    minutes: 720,
     objectives: [
       { zh: "能把测试件的总差值换算成每侧间隙（0.3 mm / 2 = 0.15 mm），再填入 CAD 参数。", en: "Convert a gauge's total difference into per-side clearance (0.3 mm / 2 = 0.15 mm) before setting CAD parameters." },
       { zh: "能算出自由转动孔的孔径：轴径加两倍每侧间隙（5 mm + 2 × 0.2 mm = 5.4 mm）。", en: "Compute a free-turning hole as shaft diameter plus twice the per-side clearance (5 mm + 2 × 0.2 mm = 5.4 mm)." },
@@ -415,6 +415,7 @@ const month3Lessons: Lesson[] = [
       { id: "gauge", text: { zh: "打印公差测试件，写下你机器的滑配和压配间隙", en: "Print the tolerance gauge and write down your machine's sliding-fit and press-fit clearances" } },
       { id: "snap-calc", text: { zh: "用本课的卡扣公式检查一根悬臂卡扣，再打印一根测试臂扣 20 次", en: "Check a cantilever snap arm with this lesson's formula, then print a test arm and snap it 20 times" } },
       { id: "enclosure", text: { zh: "设计并打印一个不用胶水就能扣紧的两件式 ESP32 外壳，反复迭代直到扣合清脆", en: "Design and print a two-part ESP32 enclosure that closes without glue; iterate until it clicks properly" } },
+      { id: "rajkumar-flexural-tables", text: { zh: "运行 rajkumar_flexural_tables_toy.py，手算官方 L= 2.45 inch = 62.23 mm 代入 Eq. (1)、(2) 与 (3)/(6)，核对照官方 Table 1 排印、官方试验约定、官方未用公式和官方 Table 2 单元格，并说明只看平放列预测直立强度、以及否认最低模量单元格，为何是预先声明且保留的失败臂", en: "Run rajkumar_flexural_tables_toy.py, hand-calculate official L= 2.45 inch = 62.23 mm in Eqs. (1), (2) and (3)/(6), check official Table 1 typography, the official test contract, the official unused equations and official Table 2 cells, and explain why a flatwise-only prediction of upright strength and a denial of the lowest-modulus cell are pre-declared lose arms that were kept" } },
     ],
   },
   {

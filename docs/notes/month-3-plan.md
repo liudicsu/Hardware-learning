@@ -1,5 +1,17 @@
 # Month 3 plan / 第 3 个月计划
 
+Current / 当前：**M3 4230 min**, Batch-40 PR1. Earlier entries below retain their historical totals.
+
+## Batch-40 PR1 — Official Rajkumar Table 1, flexural-test contract, unused Eqs. (2), (3) and (6), and Table 2 cells on fdm-printing (+180)
+
+Base `5d83223a9408bd487b9ad5f0066470349c27c3d9` (batch-39 PR1 #222 squash-merged; site **47700**). PR1 on M3 host: **M3 4050→4230 (+180)**. Site **47700→47880** (47880=47700+180), typography `47 880`, still 71 lessons. Host `fdm-printing` 540→720. M7 stays 4410; M8 and M11 stay 4710; M9 and M10 stay 4650.
+
+- **H1 / 3.2 fdm-printing: 540→720 (+180).** Official Table 1 process parameters (rendered typography: nozzle `0.4 mm`, infill `100 %`, layer height `0.2 mm`, shell `0.8 mm`, extrusion `230° C`, build plate `60° C`, filament `1.75 mm`; five sets; official caption), the official three-point-bending test contract (`L= 2.45 inch`, `0.5 inch per minute`, `0.015 s`, Instron 5867, official ASTM `D 7264/ D 7264M`, Dremel 3D45, beam `100 mm x 15 mm x 5 mm`), official unused Eqs. (2), (3) and (6), and official Table 2 full-precision cells as paper figures, on the already-citing host `fdm-printing`. The new lesson and Summary sentence cross-reference the existing Rajkumar / 2202.05692 citations, official Eqs. (1), (4) and (5), the official `100 × 15 × 5 mm` section, the already-taught body extrema 107.95 MPa / 62.32 MPa / 3.36 GPa / 2.185 GPa, and the resource-card 100 % infill, 0.2 mm layers, and tight ASTM D7264; those are not presented as new. Official `L= 2.45 inch` = 62.23 mm is taught and explicitly supersedes the earlier prefix reading that the paper “does not state” a span, without rewriting en/zh.mdx:837 or the existing L = 80 mm toy. Both official `Zig-zag` and body/caption `zigzag` / `Zigzag` are taught. Official Rajkumar v1 PDF sha256 `04967a1e2851e799fc52a58f8dd1608981a58e6b2e2c229a6129c126ff92e9f7` (5031653 B, 14 pages). Toy `rajkumar_flexural_tables_toy.py`. Official first run 2026-12-01 20:23:33 Asia/Shanghai; expected sha256 `fe2e871d789a3aea88ed06b63007b6d0478af9497c9a77dfb3e32a6537956ea3` (4774 B, 67 lines). Official `expected/` was not retuned. Rerun byte-identical. Pre-declared lose arm isotropic / flatwise-only reading of Table 2 that predicts upright strength from the flatwise column: held (paired official_upright−flatwise_prediction max_flexural_stress `-24.8533+-11.0467`, clear, same sign on all 6 patterns). Pre-declared lose denying official lowest-modulus cell Zig-zag+edgewise 2.185246 GPa: held. 手算 `2.45 × 25.4 = 62.23 mm`, Eq. (1) σ = 24.8920 MPa, Eq. (2) ε = 0.00774679, Eq. (3)/(6) E = 3.2132 GPa. Instron / ASTM / Dremel 本页未运行. Existing host toys and expected files left byte-identical. `resources.ts` was not rewritten.
+
+**Allocation / 安排:** 30+25+50+40+35=180 minutes.
+
+**Site accounting / 全站核算:** **47880=47700+180**; **M3=4230**, **71 lessons**. M7 still 4410; M8 and M11 still 4710; M9 and M10 still 4650.
+
 Current / 当前：**M3 4050 min**, Batch-27 PR1. Earlier entries below retain their historical totals.
 
 Current / 当前：**M3 3870 min**, Batch-26 PR1. Earlier entries below retain their historical totals.
