@@ -1,0 +1,78 @@
+official Peng Table I-III, timing contracts, and Algorithm 1
+already-cited paper; not presented as new
+not a Fetch, MuJoCo, PhaseSpace, RDPG, or LSTM run; 本页未运行
+official statements: 以论文为准
+work_plan 30+25+50+40+35=180
+stand_in 1-D closed-form mass-damper; not a Fetch arm and not MuJoCo
+setup DT0=0.0400s SIM_DT=0.0020s steps_per_control=20 N_CONTROL=100 goal_thresh=0.0700m puck_mass_real=0.2000kg puck_radius=0.0650m
+setup LINK_MASS0=1.0000kg JOINT_DAMP0=1.0000N s/m FRIC_TO_DAMP=0.0800 SIGMA0=0.1000m X0=[0.1600,0.2400]m
+setup NOM_FRICTION=1.0000 NOM_PUCK_DAMP=0.0500N s/m NOM_TABLE_H=0.7500m
+setup OBS_NOISE_FRAC=0.0500 official_explore=0.0100rad official_k_her=0.8000 official_n_rand_params=95
+setup GAIN_GRID=1.0000,2.0000,3.0000,4.0000,6.0000,8.0000,10.0000,12.0000,16.0000,20.0000,24.0000,32.0000 SEEDS=0,1,2,3,4 N_TRAIN=40 N_TEST=40
+setup table_height is sampled under the official uniform rule and is unused in the 1-D motion
+setup puck friction enters as declared linear damping, not as Coulomb contact
+setup official 0.01rad exploration is a paper contract; the stand-in does not apply joint noise
+official_objective 𝔼_{μ ∼ ρ_μ}[ 𝔼_{τ ∼ p(τ|π,μ)}[ ∑_{t=0}^{T-1} r(s_t, a_t) ] ]
+official_reward r(s, g) = 0 if g is satisfied in s, else r(s, g) = -1
+official_gamma_interval [0, 1]; no invented numeric gamma
+official Table I. Dynamics parameters and their respective ranges
+table1 Link Mass [0.25, 4]× default mass of each link; log
+table1 Joint Damping [0.2, 20]× default damping of each joint; log
+table1 Puck Mass [0.1, 0.4]kg; log
+table1 Puck Friction [0.1, 5]; log
+table1 Puck Damping [0.01, 0.2]N s/m; log
+table1 Table Height [0.73, 0.77]m; uniform
+table1 Controller Gains [0.5, 2]× default gains; log
+table1 Action Timestep lambda [125, 1000] s⁻¹; uniform
+official_sampling mass, damping, friction, and controller gains logarithmically; other parameters uniformly
+sample_table1 seed=0 link_scale=1.6023 joint_scale=0.4886 puck_mass=0.2322kg puck_friction=0.1388 puck_damp=0.0371N s/m table_h=0.7649m k_scale=0.5507 lam=865.8398 s⁻¹
+手算 official timing identity; not a Table II or Table III entry
+hand_calc 20 x 0.0020s = 0.0400s = △t_0
+hand_calc 100 x 0.0400s = 4.0000s
+hand_calc mean Exp(lambda) at lambda=125.0000 s^{-1} is 0.0080s; at lambda=1000.0000 s^{-1} is 0.0010s
+sample_△t seed=0 △t ~ △t_0 + Exp(lambda); lambda=125.0000 -> △t=0.0447s; lambda=1000.0000 -> △t=0.0406s
+official_action_timestep △t ~ △t_0 + Exp(lambda) with △t_0 = 0.04s
+official_lambda_fixed_in_episode true; official_△t_varies_every_step true
+official_observation_noise 5% of the running standard deviation of each feature
+official_exploration 0.01rad; official_goal_threshold 0.07m; official_puck approximately 0.2kg, radius 0.065m
+official_95_randomized_parameters; mass and damping fixed for the episode; action timestep and observation noise vary each step
+official Algorithm 1. Dynamics Randomization with HER and RDPG
+alg1 samples g ~ rho_g and mu ~ rho_mu, rolls out under mu, stores the episode, and with probability k replays a new goal with HER before the RDPG update
+alg1 writes only with probability k; official section V states k = 0.8000
+alg1 policy does not receive mu; the omniscient critic does
+alg1 paper widths 128 embedding / 128 LSTM / two 128-unit layers; the stand-in is not RDPG or an LSTM
+official ADAM stepsize 5 × 10⁻⁴; batches of 128 episodes
+official HER heading Hindsight Experience Replay; body once writes Hindsight Experience Relay (HER)
+手算 Andrychowicz relabel share; not a Peng k and not a Table II or Table III entry
+hand_calc Andrychowicz k=4 relabel share 4/(4+1)=0.8000; official Peng k=0.8000 is a probability, not that count
+official Table II. policies on sim and real; paper figures only, not toy outputs
+table2 policy  sim  real  real_trials
+table2 LSTM  0.91 +- 0.03  0.89 +- 0.06  28
+table2 FF no Rand  0.51 +- 0.05  0.0 +- 0.0  10
+table2 FF  0.83 +- 0.04  0.67 +- 0.14  12
+table2 FF + Hist  0.87 +- 0.03  0.70 +- 0.10  20
+official Table III. LSTM on the real robot, subsets held fixed; paper figures only, not toy outputs
+table3 subset  real  real_trials
+table3 all  0.89 +- 0.06  28
+table3 fixed action timestep  0.29 +- 0.11  17
+table3 no observation noise  0.25 +- 0.12  12
+table3 fixed link mass  0.64 +- 0.10  22
+table3 fixed puck friction  0.48 +- 0.10  27
+table3 chips_bag 0.91 +- 0.04 against 0.89 +- 0.06 without the attachment
+official real-robot evaluation uses 200 timesteps; little calibration was performed
+stand_in eval: success at |x|<=0.07m after 100 control steps; mean+-sd over 5 seeds
+stand_in test distribution: official Table I randomisation, random △t, 5% observation noise
+stand_in A_full_dr success 0.9050+-0.0597 gain 6.4000+-0.8944 per_seed 0.9250,0.9250,0.8000,0.9500,0.9250
+stand_in B_no_rand success 0.5550+-0.0779 gain 1.0000+-0.0000 per_seed 0.5250,0.5000,0.6250,0.6500,0.4750
+stand_in C_fixed_dt success 0.8650+-0.0576 gain 10.0000+-5.6569 per_seed 0.9250,0.8500,0.8250,0.8000,0.9250
+stand_in D_no_obs_noise success 0.8850+-0.0602 gain 10.0000+-4.0000 per_seed 0.9250,0.8500,0.8000,0.9500,0.9000
+paired A_full_dr-B_no_rand success: 0.3500+-0.1132: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+paired A_full_dr-C_fixed_dt success: 0.0400+-0.0720: near-tie / small gap, within seed noise (|m| <= sd); 1 of 5 seeds has the opposite sign, 2 of 5 equal
+paired A_full_dr-D_no_obs_noise success: 0.0200+-0.0326: near-tie / small gap, within seed noise (|m| <= sd); no seed has the opposite sign, 3 of 5 equal
+stand_in rates are not official Table II or Table III figures
+predeclared_lose B_no_rand against A_full_dr (Table II direction): held; 0.3500+-0.1132: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+predeclared C_fixed_dt and D_no_obs_noise follow Table III direction (A at least as good); a clear lose is not required of this memoryless stand-in
+predeclared C_fixed_dt against A_full_dr: A_ahead; 0.0400+-0.0720: near-tie / small gap, within seed noise (|m| <= sd); 1 of 5 seeds has the opposite sign, 2 of 5 equal; kept
+predeclared D_no_obs_noise against A_full_dr: A_ahead; 0.0200+-0.0326: near-tie / small gap, within seed noise (|m| <= sd); no seed has the opposite sign, 3 of 5 equal; kept
+predeclared_lose treating_official_Peng_k_0.8000_as_Andrychowicz_k_4_or_inventing_some_other_k is false: held
+existing contact_dr_toy and tobin_visual_domain_randomization_toy are cross-referenced, not re-run
