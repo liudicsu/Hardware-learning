@@ -3957,8 +3957,8 @@ const lessonRef = (n, slug, lang) => {
     month: Number(m[1]), minutes: [...m[2].matchAll(/    minutes: (\d+),/g)].map(n => Number(n[1]))
   }));
   ok(totals.reduce((s, m) => s + m.minutes.length, 0) === 71, "deepen3 curriculum: still 71 lessons");
-  ok(totals.reduce((s, m) => s + m.minutes.reduce((a, b) => a + b, 0), 0) ===47340, "b17p3 curriculum: 41580 minutes (tip after batch-23 PR3)");
-  for (const [month, expected] of [[1, 3450], [2, 4470], [3, 4050], [4, 4110], [5, 4110], [6, 4380], [7, 4050], [8, 4710], [9, 4650], [10, 4650], [11, 4710]]) {
+  ok(totals.reduce((s, m) => s + m.minutes.reduce((a, b) => a + b, 0), 0) ===47520, "b17p3 curriculum: 41580 minutes (tip after batch-23 PR3)");
+  for (const [month, expected] of [[1, 3450], [2, 4470], [3, 4050], [4, 4110], [5, 4110], [6, 4380], [7, 4230], [8, 4710], [9, 4650], [10, 4650], [11, 4710]]) {
     ok(totals.find(m => m.month === month)?.minutes.reduce((a, b) => a + b, 0) === expected, `current curriculum M${month}: ${expected} minutes`);
   }
   ok(/"alip-feet-paper": \{[\s\S]*?extra: true/.test(read("src/lib/resources.ts")), "deepen3 primary WBC source: extra resource");
@@ -4944,7 +4944,7 @@ for (const m of readdirSync(content)) {
   for (const id of ["dreamgen-paper", "lapa-paper", "smolvla-paper", "lerobot-async"]) {
     ok(new RegExp(`"${id}": \\{[\\s\\S]*?extra: true`).test(res), `wm2 resource ${id}: present + extra`);
   }
-  ok(/47 340/.test(read("README.md")), "b17p3 README: 41 580 minutes (tip after batch-23 PR3)");
+  ok(/47 520/.test(read("README.md")), "b17p3 README: 41 580 minutes (tip after batch-23 PR3)");
   console.log("worldmodel-smolvla PR2: neural trajectories + async chunk locks checked");
 }
 
@@ -6114,7 +6114,7 @@ print("protocol pass")
   }
   const plan=read("docs/notes/month-2-plan.md");
   ok(plan.startsWith("# Month 2")&&["Current / 当前：**M2 4110 min**, Batch-24 PR2","2670→3030","25800→26160","480→660","540→720","Batch-10 PR1"].every(x=>plan.includes(x)),"b10p1 month-2 plan header and PR1-only accounting");
-  ok(/47 340/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (tip after batch-16 PR1)");
+  ok(/47 520/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (tip after batch-16 PR1)");
   console.log("enob-magcal PR1: ADC ENOB / front-end noise, mag hard/soft-iron and M2 3030 / site 26160 locked");
 }
 
@@ -6168,7 +6168,7 @@ print("protocol pass")
   const p1=read("docs/notes/month-1-plan.md"), p11=read("docs/notes/month-11-plan.md");
   ok(p1.startsWith("# Month 1")&&["## Batch-10 PR2","1020→1170","26160→26520","270→420","Batch-10 PR2"].every(x=>p1.includes(x)),"b10p2 month-1 plan header");
   ok(p11.includes("## Batch-10 PR2")&&["3210→3420","26160→26520","480→690","Batch-10 PR2"].every(x=>p11.includes(x)),"b10p2 month-11 plan header");
-  ok(/47 340/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (tip after batch-16 PR1)");
+  ok(/47 520/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (tip after batch-16 PR1)");
   console.log("esd-groundloop PR2: ESD/TVS clamp, shared-return ground loop and M1 1170 / M11 3420 / site 26520 locked");
 }
 
@@ -6223,7 +6223,7 @@ print("protocol pass")
   const p9=read("docs/notes/month-9-plan.md"), p10=read("docs/notes/month-10-plan.md");
   ok(p9.startsWith("# Month 9")&&["## Batch-10 PR3","3480→3690","26520→26940","420→630","Batch-10 PR3"].every(x=>p9.includes(x)),"b10p3 month-9 plan header");
   ok(p10.includes("## Batch-10 PR3")&&["2280→2490","26520→26940","240→450","Batch-10 PR3"].every(x=>p10.includes(x)),"b10p3 month-10 plan header");
-  ok(/47 340/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17)");
+  ok(/47 520/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17)");
   console.log("spatialvla-memoryvla PR3: SpatialVLA Ego3D/grids, MemoryVLA bank and M10 2490 / M9 3690 / site 26940 locked");
 }
 
@@ -6278,7 +6278,7 @@ print("protocol pass")
   const p1=read("docs/notes/month-1-plan.md"), p3=read("docs/notes/month-3-plan.md");
   ok(p1.startsWith("# Month 1")&&["## Batch-11 PR1","1170→1350","26940→27270","420→600","Batch-11 PR1"].every(x=>p1.includes(x)),"b11p1 month-1 plan header");
   ok(p3.startsWith("# Month 3")&&["1620→1770","26940→27270","150→300","Batch-11 PR1"].every(x=>p3.includes(x)),"b11p1 month-3 plan historical PR1 markers");
-  ok(/47 340/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17)");
+  ok(/47 520/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17)");
   console.log("bridge-gdt PR1: Wheatstone/INA, GD&T stack and M1 1350 / M3 1770 / site 27270 locked");
 }
 
@@ -6329,7 +6329,7 @@ print("protocol pass")
   const p3=read("docs/notes/month-3-plan.md"), p5=read("docs/notes/month-5-plan.md");
   ok(p3.startsWith("# Month 3")&&["## Batch-11 PR2","1770→1950","27270→27630","330→**510**","Batch-11 PR2"].every(x=>p3.includes(x)),"b11p2 month-3 plan header");
   ok(p5.startsWith("# Month 5")&&["## Batch-11 PR2","1950→2130","27270→27630","420→**600**","Batch-11 PR2"].every(x=>p5.includes(x)),"b11p2 month-5 plan header");
-  ok(/47 340/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17)");
+  ok(/47 520/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17)");
   console.log("gear-dlqr PR2: gear η(load), discrete LQR/ZOH and M3 1950 / M5 2130 / site 27630 locked");
 }
 
@@ -6383,11 +6383,11 @@ print("protocol pass")
     ok((en.match(/```/g)||[]).length===(zh.match(/```/g)||[]).length&&(en.match(/^### /gm)||[]).length===(zh.match(/^### /gm)||[]).length,`b11p3 ${slug}: en/zh structurally symmetric`);
   }
   ok((()=>{try{execFileSync("python3",[join(root,"tools/test_b11_cogact_continual_toys.py")],{cwd:root,encoding:"utf8",env,stdio:"pipe"});return true;}catch{return false;}})(),"b11p3 independent tests");
-  ok(cur.match(/minutes:\s*(\d+)/g)&&(()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b17p3 curriculum: 41580 minutes (tip after batch-23 PR3)");
+  ok(cur.match(/minutes:\s*(\d+)/g)&&(()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b17p3 curriculum: 41580 minutes (tip after batch-23 PR3)");
   const p6=read("docs/notes/month-6-plan.md"), p8=read("docs/notes/month-8-plan.md");
   ok(p6.startsWith("# Month 6")&&["## Batch-11 PR3","2190→2400","27630→28050","450→**660**","Batch-11 PR3"].every(x=>p6.includes(x)),"b11p3 month-6 plan header");
   ok(p8.startsWith("# Month 8")&&["3180→3390","27630→28050","420→**630**","Batch-11 PR3"].every(x=>p8.includes(x)),"b11p3 month-8 plan header");
-  ok(/47 340/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17)");
+  ok(/47 520/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17)");
   console.log("cogact-continual PR3: CogACT DiT, continual ER and M6 2400 / M8 3390 / site 28050 locked");
 }
 
@@ -6449,7 +6449,7 @@ print("protocol pass")
   ok(p4.startsWith("# Month 4")&&["## Batch-12 PR1","2130→2310","28050→28380","270→450","Batch-12 PR1"].every(x=>p4.includes(x)),"b12p1 month-4 plan header");
   const src=read("docs/notes/batch-12-pr1-sources.md");
   ok(["wiki-thevenin","wiki-norton","sdf-physics-spec","gz-physics-engines","wiki-euler-method","wiki-semi-implicit-euler","JavaScript shell","Common random numbers"].every(x=>src.includes(x)),"b12p1 sources note");
-  ok(/47 340/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17)");
+  ok(/47 520/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17)");
   console.log("thevenin-gazebo-dt PR1: Thévenin/Norton, step-size contact stability and M1 1500 / M4 2310 / site 28380 locked");
 }
 
@@ -6511,7 +6511,7 @@ print("protocol pass")
   ok(p7.startsWith("# Month 7")&&["## Batch-12 PR2","2070→2250","28380→28740","450→630","Batch-12 PR2"].every(x=>p7.includes(x)),"b12p2 month-7 plan header");
   const src=read("docs/notes/batch-12-pr2-sources.md");
   ok(["mr-manipulability","wiki-manipulability","pcl-normal-estimation","o3d-pcd-normals","pdftotext","Common random numbers","Yoshikawa"].every(x=>src.includes(x)),"b12p2 sources note");
-  ok(/47 340/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17)");
+  ok(/47 520/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17)");
   console.log("manip-normals PR2: Yoshikawa manipulability, PCA normals and M5 2310 / M7 2250 / site 28740 locked");
 }
 
@@ -6582,7 +6582,7 @@ print("protocol pass")
   ok(p11.startsWith("# Month 11")&&["Current / 当前：**M11 4350 min**, Batch-24 PR3","3420→3630","28740→29160","540→750","Batch-12 PR3"].every(x=>p11.includes(x)),"b12p3 month-11 plan header");
   const src=read("docs/notes/batch-12-pr3-sources.md");
   ok(["worldvla-paper","xvla-paper","2506.21539","2510.10274","Cen","Zheng","pdftotext","Common random numbers","opencode","Review follow-up","opposite sign"].every(x=>src.includes(x)),"b12p3 sources note");
-  ok(/47 340/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17)");
+  ok(/47 520/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17)");
   console.log("worldvla-xvla PR3: WorldVLA action mask, X-VLA soft prompts and M9 3900 / M11 3630 / site 29160 locked");
 }
 
@@ -6626,7 +6626,7 @@ print("protocol pass")
   ok(["b6175dc","29160","wiki-max-power-transfer","mw-parser-output","gentle_rest","1.446±0.261","0.0018±0.0017","464.36±572.63","no sign flips","added","opencode"].every(x=>note.includes(x)),"b12pol notes");
   const cd=read("tools/check_diagrams.mjs");
   ok(!/const \[[^\]]*\badded\b[^\]]*\] of/.test(cd),"b12pol check_diagrams: no unused added bindings");
-  ok(/47 340/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (after batch-12 polish)");
+  ok(/47 520/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (after batch-12 polish)");
   console.log("batch-12 polish: |m|>sd labels with sign counts, gentle-rest consistent gaps, max power transfer, no signed zero locked");
 }
 
@@ -6693,7 +6693,7 @@ print("protocol pass")
   ok(p3.startsWith("# Month 3")&&["## Batch-13 PR1","1950→2130","29160→29490","180→**360**","Batch-13 PR1"].every(x=>p3.includes(x)),"b13p1 month-3 plan header");
   const src=read("docs/notes/batch-13-pr1-sources.md");
   ok(["bc1e7ce","29490","wiki-soldering","wiki-reflow","sparkfun-through-hole-soldering","wiki-leadlag","mw-parser-output","Common random numbers","opencode","Cold Joint"].every(x=>src.includes(x)),"b13p1 sources note");
-  ok(/47 340/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17)");
+  ok(/47 520/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17)");
   console.log("solder-thermal-leadlag PR1: soldering thermal window, lead–lag and M1 1650 / M3 2130 / site 29490 locked");
 }
 
@@ -6767,7 +6767,7 @@ print("protocol pass")
   ok(p7.startsWith("# Month 7")&&["## Batch-13 PR2","2250→2430","29490→29850","300→480","Batch-13 PR2"].every(x=>p7.includes(x)),"b13p2 month-7 plan header");
   const src=read("docs/notes/batch-13-pr2-sources.md");
   ok(["a95f352","29850","wiki-eightpt","wiki-essential","wiki-epipolar","quickgrasp-html","dexnet2-pdf","minwork-pdf","mw-parser-output","pdftotext","Common random numbers","opencode","degenerate"].every(x=>src.includes(x)),"b13p2 sources note");
-  ok(/47 340/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17)");
+  ok(/47 520/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17)");
   console.log("epipolar-force-closure PR2: eight-point essential matrix, antipodal force closure and M5 2490 / M7 2430 / site 29850 locked");
 }
 
@@ -6847,7 +6847,7 @@ print("protocol pass")
   ok(p10.startsWith("# Month 10")&&["（历史）Batch-13 PR3 header: M10 2910 min.","## Batch-13 PR3","2490→2910","29850→30270","180→390","450→660"].every(x=>p10.includes(x)),"b13p3 month-10 plan header");
   const src=read("docs/notes/batch-13-pr3-sources.md");
   ok(["e0c9ccf","30270","mapvla-html","mapvla-pdf","dforcing-html","dforcing-pdf","forge-tree-pdf","LaTeXML","pdftotext","Common random numbers","opencode","mismatch"].every(x=>src.includes(x)),"b13p3 sources note");
-  ok(/47 340/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17)");
+  ok(/47 520/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17)");
   console.log("mapvla-dforcing PR3: MAP-VLA stage memory prompts, Diffusion Forcing per-token noise and M10 2910 / site 30270 locked");
 }
 
@@ -6891,7 +6891,7 @@ print("protocol pass")
   }
   const p2=read("docs/notes/batch-13-pr2-sources.md"), p3=read("docs/notes/batch-13-pr3-sources.md");
   ok(p2.includes("ferrari-canny-pdf")&&p3.includes("Runhao Li et al.")&&p3.includes("0.6755–0.6890"),"b13pol pr2/pr3 sources updated");
-  ok(/47 340/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (after batch-13 polish)");
+  ok(/47 520/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (after batch-13 polish)");
   console.log("batch-13 polish: Ferrari–Canny, C ρ(G)/§4.1, Runhao Li et al.; minutes 30270; no lock relaxed");
 }
 
@@ -6982,7 +6982,7 @@ print("protocol pass")
   ok(["db28b03","30600","wiki-four-terminal","tek-lv-lr-handbook","marlin-lin-advance","klipper-pressure-advance","mw-parser-output","Common random numbers","opencode","Lock changes","No lock relaxed","Kelvin loses","offset-compensated ohms","current reversal","do not generalise"].every(x=>src.includes(x)),"b14p1 sources note");
   ok(res.includes('"tek-lv-lr-handbook": {')&&/tek-lv-lr-handbook[\s\S]*?extra: true/.test(res)&&res.includes("offset-compensated ohms"),"b14p1 tek-lv-lr-handbook resource");
   ok(/slug: "bench-multimeter"[\s\S]*?"tek-lv-lr-handbook"/.test(cur),"b14p1 curriculum wires tek-lv-lr-handbook");
-  ok(/47 340/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17)");
+  ok(/47 520/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17)");
   console.log("kelvin-pressure-advance PR1: Kelvin four-wire, pressure advance corner toy and M1 1800 / M3 2310 / site 30600 locked");
 }
 
@@ -7071,7 +7071,7 @@ print("protocol pass")
   ok(p5.startsWith("# Month 5")&&["## Batch-14 PR2","2490→2670","30600→30960","420→600"].every(x=>p5.includes(x)),"b14p2 month-5 plan header");
   const src=read("docs/notes/batch-14-pr2-sources.md");
   ok(["4b996f7","30960","tf2-time-tutorial","tf2-time-travel-tutorial","tf2-message-filter-tutorial","tf2-buffercore-source","wiki-smith","Anubis","ros2_documentation","mw-parser-output","Common random numbers","opencode","Lock changes","No lock relaxed","partial mismatch","B loses on latency","Smith loses"].every(x=>src.includes(x)),"b14p2 sources note");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (en + zh, tip after batch-15 PR3)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (en + zh, tip after batch-15 PR3)");
   console.log("tf-time-smith PR2: tf2 lookup time, Smith predictor and M4 2490 / M5 2670 / site 30960 locked");
 }
 
@@ -7169,7 +7169,7 @@ print("protocol pass")
   ok(p6.startsWith("# Month 6")&&["## Batch-14 PR3","2400→2820","30960→31380","660→**870**","780→**990**"].every(x=>p6.includes(x)),"b14p3 month-6 plan header");
   const src=read("docs/notes/batch-14-pr3-sources.md");
   ok(["386f359","31380","hybridvla-html","hybridvla-pdf","cotvla-html","cotvla-pdf","Jiaming Liu","Qingqing Zhao","LaTeXML","pdftotext","Common random numbers","opencode","Lock changes","No lock relaxed","Mismatch with §2","Wine at rack","Design iterations","STALE_ALT = 3","both sets are printed"].every(x=>src.includes(x)),"b14p3 sources note");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (en + zh)");
   console.log("hybridvla-cotvla PR3: HybridVLA ensemble, CoT-VLA subgoals and M6 2820 / site 31380 locked");
 }
 
@@ -7203,7 +7203,7 @@ print("protocol pass")
   ok(["89ca3ea","31380","pure-mismatch","13.5172","43.0091","k̂ = 0","MAP-VLA","Runhao Li","Wenkai Guo","Ziwei Wang","J-STD-020","403","not cited","No lock relaxed"].every(x=>note.includes(x)),"b14pol sources note");
   const res=read("src/lib/resources.ts");
   ok(res.includes("Runhao Li, Wenkai Guo, Zhenyu Wu, Changyuan Wang, Haoyuan Deng, Zhenyu Weng, Yap-Peng Tan, Ziwei Wang"),"b14pol MAP-VLA full author list in resources");
-  ok(/47 340/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (after batch-14 polish)");
+  ok(/47 520/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (after batch-14 polish)");
   console.log("batch-14 polish: Smith pure-mismatch subset seeds 2-4; minutes 31380; no lock relaxed");
 }
 
@@ -7295,7 +7295,7 @@ print("protocol pass")
   ok(p3.startsWith("# Month 3")&&["## Batch-15 PR1","2310→2490","31380→31710","360→**540**"].every(x=>p3.includes(x)),"b15p1 month-3 plan header");
   const src=read("docs/notes/batch-15-pr1-sources.md");
   ok(["df3c1d8","31710","wiki-nyquist-shannon","wiki-aliasing","wiki-band-stop","mw-parser-output","Common random numbers","opencode","Lock changes","No lock relaxed","Post-hoc choices","slow_tone","zr = 0.1","Mismatch with §9"].every(x=>src.includes(x)),"b15p1 sources note");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (en + zh)");
   console.log("aliasing-notch PR1: Nyquist aliasing, notch on a resonant joint and M1 1950 / M3 2490 / site 31710 locked");
 }
 
@@ -7314,7 +7314,7 @@ print("protocol pass")
        zh:["**合成**","**模型假设**","这不是 Nav2 运行","**安全判据，在边界处检查。**","**积分步长。**","没有步长稳定性限制","**看过结果后做的选择。**","论文正文写的是最大值","**RPP 停在全局规划不知道的第一个障碍物前面**","**RPP 留的空间更大**","**RPP 在 0.8000±0.1394 的试验里碰撞**","**DWA 在碰撞上赢**","**接近打平**","**RPP 更慢**","**RPP 赢**","**B 和 C 在 30 次试验里 30 次碰撞**","接近打平、差距很小，在种子噪声之内","数值上为零（浮点残差），等同打平","打平：每个种子都完全相同","不宣布普遍赢家","只有同号计数不能让差距变成稳定","5 个种子中 3 个符号相反"]},
       {en:["Regulated Pure Pursuit","Dynamic Window Approach","0.8000 of trials against 0.1333","arrives on half","not a Nav2 run"],zh:["Regulated Pure Pursuit","动态窗口法","0.8000 的试验对 0.1333","只到达一半","不是 Nav2 运行"]},
       ["fox-dwa-1997","macenski-rpp-2023","nav2-rpp-readme"],"180-minute work plan","180 分钟安排"],
-    [7,"rl-manipulation-sim","her_sparse_grasp_toy",600,["## Hindsight Experience Replay: learn from the goal you did reach","## 事后经验回放：从实际到达的目标里学习"],
+    [7,"rl-manipulation-sim","her_sparse_grasp_toy",780,["## Hindsight Experience Replay: learn from the goal you did reach","## 事后经验回放：从实际到达的目标里学习"],
       ["r(s′, g) = 1 if cell(s′) = g and grip(s′) = 1, else 0","g′ = cell(s_j)","k / (k + 1)","Q(s, g, a) ← Q(s, g, a) + α · (r + γ · max Q(s′, g, ·) − Q(s, g, a))","0.80","(−1, 0)","n ≤ 13","−[f_g(s) = 0]","A_sparse","B_her","C_dense","near_goal","fixed_goal","far_goals","big_grid","0.0021±0.0031","0.0014±0.0040","1.0000±0.0000","0.3967±0.5432","0.5846±0.4715","0.5967±0.5523","−0.0067±0.0091","−0.0096±0.0146","−0.4321±0.2232","−0.1083±0.0606","0.9333","0.7556","0.0250","0.4643","0.9571","1e-9","以论文为准","本页未运行","20 %","wall"],
       ["no integration step (discrete grid)","paired B-A final: 1.0000+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 5 seeds","paired B-C final: 0.0000+-0.0000: tie: identical on every seed","paired B-A auc: 0.5846+-0.4715: clear gap, not a tie (|m| > sd); same sign on all 5 seeds","paired B-A final: 0.5967+-0.5523: clear gap, not a tie (|m| > sd); 1 of 5 seeds has the opposite sign, 1 of 5 equal","paired B-C final: -0.4321+-0.2232: clear gap, not a tie (|m| > sd); same sign on all 5 seeds","paired B-A auc: 0.0021+-0.0031: near-tie / small gap, within seed noise (|m| <= sd); no seed has the opposite sign, 3 of 5 equal","Q indexed by (goal, cell, grip), fixed_goal:","big_grid at 8x8 (goals x + y >= 9):","No winner declared"],
       {en:["**synthetic**","**Model assumptions:**","It is not SB3, ManiSkill or DDPG","**No integration step here.**","no step-size stability criterion applies","**Choices made after seeing results.**","**The goal-relative table.**","**A dropped `wall` regime.**","**Sparse stays at 0.0000**","**HER wins against sparse**","**ties dense**","**near-tie**","**HER loses.**","1 of 5 seeds has the opposite sign and 1 of 5 is equal","near-tie / small gap, within seed noise","numerically zero (floating-point residue), effectively a tie","tie: identical on every seed","does not declare a universal winner","a sign count alone never makes a gap consistent"],
@@ -7383,7 +7383,7 @@ print("protocol pass")
   ok(p7.startsWith("# Month 7")&&["## Batch-15 PR2","2430→2610","31710→32070","240→420"].every(x=>p7.includes(x)),"b15p2 month-7 plan header");
   const src=read("docs/notes/batch-15-pr2-sources.md");
   ok(["d0da082","32070","fox-dwa-1997","macenski-rpp-2023","nav2-rpp-readme","her-andrychowicz-2017","404","Common random numbers","opencode","Lock changes","No lock relaxed","Post-hoc choices","PAD = 0.05","Goal-relative Q table","Mismatch with §9"].every(x=>src.includes(x)),"b15p2 sources note");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (en + zh)");
   console.log("dwa-her PR2: RPP vs DWA, HER on sparse grasp goals and M4 2670 / M7 2610 / site 32070 locked");
 }
 
@@ -7459,7 +7459,7 @@ print("protocol pass")
   ok(p10.startsWith("# Month 10")&&["Current / 当前：**M10 3330 min**, Batch-15 PR3","## Batch-15 PR3","2910→3330","32070→32490","180→390","450→660"].every(x=>p10.includes(x)),"b15p3 month-10 plan header");
   const src=read("docs/notes/batch-15-pr3-sources.md");
   ok(["2e88830","32490","2510.21744","2507.16815","forge-tree-pdf","thinkact-paper","Common random numbers","opencode","Lock changes","No lock relaxed","Post-hoc choices","Mismatch with §9"].every(x=>src.includes(x)),"b15p3 sources note");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (en + zh)");
   console.log("forge-thinkact PR3: FORGE-Tree segment search, ThinkAct plan latent and M10 3330 / site 32490 locked");
 }
 
@@ -7477,7 +7477,7 @@ print("protocol pass")
   ok(read("src/lib/resources.ts").includes("Runhao Li, Wenkai Guo, Zhenyu Wu, Changyuan Wang, Haoyuan Deng, Zhenyu Weng, Yap-Peng Tan, Ziwei Wang"),"b15pol MAP-VLA full author list (8) in resources");
   const note=read("docs/notes/batch-15-polish-sources.md");
   ok(["8ad7892","32490","raw.githubusercontent.com/ros-navigation/navigation2/main/nav2_regulated_pure_pursuit_controller/src/regulated_pure_pursuit_controller.cpp","raw.githubusercontent.com/ros-navigation/navigation2/jazzy/","HTTP **200**","**line 390**","**line 473**","std::min(cost_vel, curvature_vel)","404","2511.09516","**8 authors**","J-STD-020","No lock relaxed"].every(x=>note.includes(x)),"b15pol sources note");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b15pol README site minutes unchanged (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b15pol README site minutes unchanged (en + zh)");
   console.log("batch-15 polish: Nav2 RPP std::min, MAP-VLA 8 authors, two samples per period; minutes 32490; no lock relaxed");
 }
 
@@ -7554,7 +7554,7 @@ print("protocol pass")
   ok(p3.startsWith("# Month 3")&&["## Batch-16 PR1","2490→2670","32490→32820","540→**720**"].every(x=>p3.includes(x)),"b16p1 month-3 plan header");
   const src=read("docs/notes/batch-16-pr1-sources.md");
   ok(["c60dee9","32820","wiki-diode-bridge","wiki-rectifier","wiki-ripple","wiki-pid-controller","mw-parser-output","Common random numbers","opencode","Lock changes","No lock relaxed","Post-hoc choices","Mismatch with §9","large_C_light","14.2940"].every(x=>src.includes(x)),"b16p1 sources note");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (en + zh)");
   console.log("bridge-2dof PR1: bridge rectifier ripple, 2DOF setpoint weighting and M1 2100 / M3 2670 / site 32820 locked");
 }
 
@@ -7633,7 +7633,7 @@ print("protocol pass")
   ok(p7.startsWith("# Month 7")&&["Current / 当前：**M7 3690 min**, Batch-23 PR2","## Batch-16 PR2","2610→2790","32820→33180","450→**630**"].every(x=>p7.includes(x)),"b16p2 month-7 plan header");
   const src=read("docs/notes/batch-16-pr2-sources.md");
   ok(["208706f","33180","wiki-poe","td3-paper","1802.09477","mw-parser-output","Common random numbers","opencode","Lock changes","No lock relaxed","Post-hoc choices","Mismatch with §9","bandit_no_bootstrap","−0.2140±0.0683","以论文为准"].every(x=>src.includes(x)),"b16p2 sources note");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (en + zh)");
   console.log("poe-td3 PR2: PoE vs DH, TD3 clipped double Q and M5 2850 / M7 2790 / site 33180 locked");
 }
 
@@ -7710,7 +7710,7 @@ print("protocol pass")
   ok(p6.startsWith("# Month 6")&&["## Batch-16 PR3","2820→3240","33180→33600","990→**1200**","450→**660**"].every(x=>p6.includes(x)),"b16p3 month-6 plan header");
   const src=read("docs/notes/batch-16-pr3-sources.md");
   ok(["b162a86","33600","molmoact-paper","hamster-paper","2508.07917","2502.05485","citation_title","Common random numbers","opencode","Lock changes","No lock relaxed","Post-hoc choices","Mismatch with §9","no_appearance","steer_depth","以论文为准"].every(x=>src.includes(x)),"b16p3 sources note");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (en + zh)");
   console.log("molmoact-hamster PR3: MolmoAct trace, HAMSTER 2-D path and M6 3240 / site 33600 locked");
 }
 
@@ -7748,7 +7748,7 @@ print("protocol pass")
   ok(read("src/lib/resources.ts").includes("Runhao Li, Wenkai Guo, Zhenyu Wu, Changyuan Wang, Haoyuan Deng, Zhenyu Weng, Yap-Peng Tan, Ziwei Wang"),"b16pol MAP-VLA author list in resources matches the prose");
   const note=read("docs/notes/batch-16-polish-sources.md");
   ok(["25fb8f23382c7f59f5cf1e93a940dbae06d0f89f","33600","bridge-rectifier-paths","D1 + D3","D2 + D4","https://arxiv.org/abs/2511.09516","HTTP **200**","Tan, Yap-Peng","opencode","Lock changes","No lock relaxed"].every(x=>note.includes(x)),"b16pol sources note");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b16pol README site minutes unchanged (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b16pol README site minutes unchanged (en + zh)");
   console.log("batch-16 polish: bridge rectifier D1+D3 / D2+D4 diagram, MAP-VLA 8 authors in prose; minutes 33600; no lock relaxed");
 }
 
@@ -7827,7 +7827,7 @@ print("protocol pass")
   ok(p4.startsWith("# Month 4")&&["Current / 当前：**M4 3570 min**, Batch-23 PR2","## Batch-17 PR1","2670→2850","33600→33930","390→570"].every(x=>p4.includes(x)),"b17p1 month-4 plan header");
   const src=read("docs/notes/batch-17-pr1-sources.md");
   ok(["2df7604","33930","wiki-interference-fit","ros2-qos","https://en.wikipedia.org/wiki/Interference_fit","About-Quality-of-Service-Settings","HTTP **200**","Common random numbers","opencode","Lock changes","No lock relaxed","Post-hoc choices","Mismatch with §9","lossy_reliable","no_load","press_no_oven","以原文为准"].every(x=>src.includes(x)),"b17p1 sources note");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (en + zh)");
   console.log("pressfit-qos PR1: interference fit, QoS deadline/lifespan and M3 2820 / M4 2850 / site 33930 locked");
 }
 
@@ -7908,7 +7908,7 @@ print("protocol pass")
   ok(p5.startsWith("# Month 5")&&["Current / 当前：**M5 3750 min**, Batch-24 PR1","## Batch-17 PR2","2850→3210","33930→34290","300→**480**","600→**780**"].every(x=>p5.includes(x)),"b17p2 month-5 plan header");
   const src=read("docs/notes/batch-17-pr2-sources.md");
   ok(["d6e1f35","34290","wiki-jerk","wiki-invdyn","https://en.wikipedia.org/wiki/Jerk_(physics)","https://en.wikipedia.org/wiki/Inverse_dynamics","HTTP **200**","Common random numbers","opencode","Lock changes","No lock relaxed","Post-hoc choices","Mismatch with §9","slow_quasi_static","rigid_short","payload_mismatch","H_STAR","以原文为准"].every(x=>src.includes(x)),"b17p2 sources note");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (en + zh)");
   console.log("scurve-ct PR2: jerk-limited S-curve, computed torque and M5 3210 / site 34290 locked");
 }
 
@@ -8000,7 +8000,7 @@ print("protocol pass")
   ok(p8.startsWith("# Month 8")&&["Current / 当前：**M8 4170 min**, Batch-24 PR2","## Batch-17 PR3","3390→3600","34290→34710","630→**840**"].every(x=>p8.includes(x)),"b17p3 month-8 plan header");
   const src=read("docs/notes/batch-17-pr3-sources.md");
   ok(["5825c94","34710","magma-paper","chatvla-paper","https://arxiv.org/abs/2502.13130","https://arxiv.org/abs/2502.14420","HTTP **200**","Common random numbers","opencode","Lock changes","No lock relaxed","Post-hoc choices","Mismatch with §9","cluttered","static_jitter","aligned","printed by the toy","以论文为准"].every(x=>src.includes(x)),"b17p3 sources note");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b18p1 README site minutes (tip after batch-17) (en + zh)");
   console.log("magma-chatvla PR3: Magma marks/traces, ChatVLA phased alignment and M6 3450 / M8 3600 / site 34710 locked");
 }
 
@@ -8032,7 +8032,7 @@ print("protocol pass")
   ok(cur.match(/slug: "cad-parametric"[\s\S]*?minutes: (\d+)/)?.[1]==="630","b17pol cad-parametric minutes unchanged at 630");
   const note=read("docs/notes/batch-17-polish-sources.md");
   ok(["83c982729b962c4c3a741d95078ac68e04a305ea","34710","FC=0 sensitivity","27.1535","10.6667","14.7311","37.5000","20.3651","8.0000","−0.1168±0.0515","−5.1016±1.3586","RoyMech","https://www.roymech.co.uk/Useful_Tables/Mechanics/Cylinders.html","Poisson terms cancel","opencode","Lock changes","No lock relaxed"].every(x=>note.includes(x)),"b17pol sources note");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b17pol README site minutes unchanged (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b17pol README site minutes unchanged (en + zh)");
   console.log("batch-17 polish: CT FC=0 sensitivity and centre-pose stiffness printed; general Lamé + ν cancellation; minutes 34710; no lock relaxed");
 }
 
@@ -8139,8 +8139,8 @@ print("protocol pass")
     const bag=read("examples/month-1/expected/superposition_linear_circuit_toy.txt")+read("examples/month-3/expected/form_closure_frictionless_toy.txt");
     ok(bag.includes(`${m[1]}+-${m[2]}`),`b18p1 sources note: ${m[0]} matches expected/`);
   }
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b18p1 README site minutes (en + zh)");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b18p1 curriculum: 41580 minutes (tip after batch-23 PR3)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b18p1 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b18p1 curriculum: 41580 minutes (tip after batch-23 PR3)");
   console.log("superposition-form-closure PR1: superposition vs joint vs diode, frictionless form-closure and M1 2250 / M3 3000 / site 35040 locked");
 }
 
@@ -8217,8 +8217,8 @@ print("protocol pass")
   ok(!/hornung13auro\.pdf/.test(src.split("not cited")[0]+src.split("not cited")[2]||""),"b18p2 sources note: Hornung PDF listed only as not cited");
   const bag=read("examples/month-4/expected/octomap_tsdf_volume_toy.txt")+read("examples/month-7/expected/mujoco_integrator_energy_toy.txt");
   for(const m of src.matchAll(/(-?\d+\.\d+)±(-?\d+\.\d+)/g))ok(bag.includes(`${m[1]}+-${m[2]}`),`b18p2 sources note: ${m[0]} matches expected/`);
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b18p2 README site minutes (en + zh)");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b18p2 curriculum: 35400 minutes (tip after batch-23 PR1: 38700)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b18p2 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b18p2 curriculum: 35400 minutes (tip after batch-23 PR1: 38700)");
   console.log("octomap-mujoco-int PR2: octree/TSDF vs 2D grid, integrator energy and M4 3030 / M7 2970 / site 35400 locked");
 }
 
@@ -8287,8 +8287,8 @@ print("protocol pass")
   ok(["e055b90690d7655f9810d49fff920c193f1e7338","35400","35820","2505.23705","2509.09372","Danny Driess","Yihao Wang","11 authors","16 authors","HTTP **200**","Common random numbers","opencode","Lock changes","No lock relaxed","Post-hoc choices","Mismatch with §9","33.9000±6.9991","0.8500±4.2815","-10.1500±6.3161","2.1921±0.6843","-12.7500±12.1861","0.0904±0.0818","5.6000±7.9009","-2393.0000±0.0000","-2036.0000±0.0000","-41.9000±12.6461","-20.2000±14.4075","11.3000±9.9411","after the first run","printed by the toys","以论文为准","本页未运行","ChatVLA","OneDP","SmolVLA","OpenVLA-OFT"].every(x=>src.includes(x)),"b18p3 sources note");
   const bag=read("examples/month-10/expected/knowledge_insulation_flow_toy.txt")+read("examples/month-10/expected/vla_adapter_bridge_attention_toy.txt");
   for(const m of src.matchAll(/(-?\d+\.\d+)±(-?\d+\.\d+)/g))ok(bag.includes(`${m[1]}+-${m[2]}`),`b18p3 sources note: ${m[0]} matches expected/`);
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b18p3 README site minutes (en + zh)");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b18p3 curriculum: 41580 minutes (tip after batch-23 PR3)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b18p3 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b18p3 curriculum: 41580 minutes (tip after batch-23 PR3)");
   console.log("ki-vla-adapter PR3: Knowledge Insulation + VLA-Adapter Bridge Attention and M10 3750 / site 35820 locked");
 {
   const cur=read("src/lib/curriculum.ts");
@@ -8333,11 +8333,11 @@ print("protocol pass")
   ok(cur.match(/slug: "flow-matching-policies"[\s\S]*?minutes: (\d+)/)?.[1]==="870","b18pol flow-matching-policies minutes unchanged at 870");
   ok(cur.match(/slug: "edge-deploy-checklist"[\s\S]*?minutes: (\d+)/)?.[1]==="720","b18pol edge-deploy-checklist minutes unchanged at 540");
   ok(cur.match(/slug: "gripper-fingers"[\s\S]*?minutes: (\d+)/)?.[1]==="750","b18pol gripper-fingers minutes unchanged at 570");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b18pol curriculum: 35820 minutes (tip after batch-23 PR1: 38700)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b18pol curriculum: 35820 minutes (tip after batch-23 PR1: 38700)");
   ok(["b40f95f80583b290ad4952385f4e4f32562bc2c9","35820","h_star_damped=0.6334743577","0.0079818857","0.984358","1.469468","(ω0 h)² + 4 ζ ω0 h < 4","backward Euler","Knowledge Insulating Vision-Language-Action Models: Train Fast, Run Fast, Generalize Better","four changes","250 / 0.05","Reuleaux","Markenscoff","not opened this round","negative inside","sdf = r − t_c","opencode","Lock changes","No lock relaxed"].every(x=>note.includes(x)),"b18pol sources note");
   const bag=read("examples/month-7/expected/mujoco_integrator_energy_toy.txt")+read("examples/month-4/expected/octomap_tsdf_volume_toy.txt");
   for(const m of note.matchAll(/(-?\d+\.\d+)±(-?\d+\.\d+)/g))ok(bag.includes(`${m[1]}+-${m[2]}`),`b18pol sources note: ${m[0]} matches expected/`);
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b18pol README site minutes unchanged (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b18pol README site minutes unchanged (en + zh)");
   const locks=read("tools/check_diagrams.mjs");
   ok(locks.includes("b17p3 curriculum: 41580 minutes (tip after batch-23 PR3)")&&locks.includes("b17p3 README: 41 580 minutes (tip after batch-23 PR3)")&&locks.includes("b18p1 curriculum: 41580 minutes (tip after batch-23 PR3)"),"b18pol tip-lock comments name the live total 35820");
   console.log("batch-18 polish: damped Jury criterion printed; explicit/backward Euler and D=0; KI official title; four VLA post-hoc changes; form-closure n&s; TSDF sign; minutes 35820; no lock relaxed");
@@ -8432,8 +8432,8 @@ print("protocol pass")
     const bag=read("examples/month-1/expected/true_rms_vs_average_responding_toy.txt")+read("examples/month-1/expected/zener_shunt_ldo_headroom_toy.txt");
     ok(bag.includes(`${m[1]}+-${m[2]}`),`b19p1 sources note: ${m[0]} matches expected/`);
   }
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b19p1 README site minutes (en + zh)");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b19p1 curriculum: 36480 minutes (tip after batch-23 PR1: 38700)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b19p1 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b19p1 curriculum: 36480 minutes (tip after batch-23 PR1: 38700)");
   // Difference-direction labels in prose, Summary, curriculum and the plan
   // must match the toy print (B−A for the sine near-tie, A−B for in-regulation Vout).
   const bag = read("examples/month-1/expected/true_rms_vs_average_responding_toy.txt")+read("examples/month-1/expected/zener_shunt_ldo_headroom_toy.txt");
@@ -8574,8 +8574,8 @@ print("protocol pass")
   const src=read("docs/notes/batch-19-pr2-sources.md");
   ok(["37181b1f9c6c64acdea478415ea7febdefc6e92d","36120","36480","idf-sleep-modes","wiki-i2c","https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/system/sleep_modes.html","https://en.wikipedia.org/wiki/I²C","1384185777","HTTP **200**","Common random numbers","opencode","Lock changes","No lock relaxed","Post-hoc choices","Mismatch with §9","byte-identical output","UM10204","was **not** opened","declared toy parameter","-39.7086±0.0026","21.1306±0.2356","-9.9044±0.2135","122.0000±10.3199","0.8681±0.0111","0.9375±0.0000","本页未运行","first accepted run"].every(x=>src.includes(x)),"b19p2 sources note");
   for(const m of [...src.matchAll(/(-?\d+\.\d+)±(-?\d+\.\d+)/g),...p2.slice(p2.indexOf("## Batch-19 PR2"),p2.indexOf("\n## ",p2.indexOf("## Batch-19 PR2")+5)).matchAll(/(-?\d+\.\d+)±(-?\d+\.\d+)/g)])ok(bag.includes(`${m[1]}+-${m[2]}`),`b19p2 notes: ${m[0]} matches expected/`);
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b19p2 README site minutes (en + zh, tip after batch-19 PR3)");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b19p2 curriculum: 41580 minutes (tip after batch-23 PR3)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b19p2 README site minutes (en + zh, tip after batch-19 PR3)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b19p2 curriculum: 41580 minutes (tip after batch-23 PR3)");
   ok((()=>{const m=cur.match(/const month2Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4470,"b19p2 curriculum: M2 3390 minutes (tip after batch-24 PR1: 3930)");
   // Difference-direction tags (A−B vs B−A, C−A, C−B) in prose, Summary, curriculum, plan and note must match expected/ paired lines.
   const dirOf=new Map();
@@ -8707,8 +8707,8 @@ print("protocol pass")
   ok(["61bb8f769f2d87901bfe1d504ffc25b4fe4d947e","36480","36900","internvla-m1-html","internvla-m1-pdf","nora-html","nora-pdf","https://arxiv.org/abs/2510.13778","https://arxiv.org/abs/2504.19854","**29 authors**","**8 authors**",ivAuthors,nrAuthors,"HTTP **200**","Common random numbers","opencode","Lock changes","No lock relaxed","Post-hoc choices","Mismatch with §9","byte-identical output","coincidence","以论文为准","本页未运行","first accepted run","14.6000±7.3263","-23.8000±4.4385","-72.9000±1.7819","-399.2110±0.6314"].every(x=>src.includes(x)),"b19p3 sources note");
   const sec6=p6.slice(p6.indexOf("## Batch-19 PR3"),p6.indexOf("\n## ",p6.indexOf("## Batch-19 PR3")+5)), sec8=p8.slice(p8.indexOf("## Batch-19 PR3"),p8.indexOf("\n## ",p8.indexOf("## Batch-19 PR3")+5));
   for(const m of [...src.matchAll(/(-?\d+\.\d+)±(-?\d+\.\d+)/g),...sec6.matchAll(/(-?\d+\.\d+)±(-?\d+\.\d+)/g),...sec8.matchAll(/(-?\d+\.\d+)±(-?\d+\.\d+)/g)])ok(bag.includes(`${m[1]}+-${m[2]}`),`b19p3 notes: ${m[0]} matches expected/`);
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b19p3 README site minutes (en + zh)");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b19p3 curriculum: 36900 minutes (tip after batch-23 PR1: 38700)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b19p3 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b19p3 curriculum: 36900 minutes (tip after batch-23 PR1: 38700)");
   for(const [mo,want] of [[6, 4380],[8, 4710]])ok((()=>{const m=cur.match(new RegExp(`const month${mo}Lessons[\\s\\S]*?\\];`)); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===want,`b19p3 curriculum: M${mo} ${want} minutes (tip after batch-23 PR3)`);
   // Difference-direction tags (B−A, C−B) in prose, Summary, curriculum, plans and note must match expected/ paired lines.
   const dirOf=new Map();
@@ -8805,8 +8805,8 @@ print("protocol pass")
   ok(/"esp32-s3-datasheet": \{[\s\S]*?240 µA[\s\S]*?8 µA[\s\S]*?7 µA[\s\S]*?no separate Hibernation/.test(res),"b19pol S3 datasheet resource values");
   // note + totals
   for(const x of ["0f3b2541f10579cf8d0e05dcb94208ea86c33c77","36900","**71**","no minute count changed","Access Denied","pololu.com/file/0J435/UM10204.pdf","240 µA","**8 µA**","**7 µA**","**0.8 mA**","**10 µA**","**5 µA**","scl_wait_us","xfer_timeout_ms","does not support clock stretching when operating as a slave","0.007813","opencode","No lock relaxed"])ok(note.includes(x),`b19pol note: ${x}`);
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s===47340;})(),"b19pol curriculum: 41580 minutes (tip after batch-23 PR3)");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b19pol README: 40 500 (tip after batch-23 PR1)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s===47520;})(),"b19pol curriculum: 41580 minutes (tip after batch-23 PR3)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b19pol README: 40 500 (tip after batch-23 PR1)");
   console.log("batch-19 polish: author lists, 0.007813, code-change disclosures, ESP32 vs S3, UM10204 / ESP-IDF I²C, PSRR, Zener slope, ac+dc locked");
 }
 
@@ -8911,8 +8911,8 @@ print("protocol pass")
   ok(["73b59b39de82a388c0a89514269680b5c04048f9","36900","37230","wiki-leadscrew","sdf-lidar-spec","gz-sensors-lidar-src","https://en.wikipedia.org/wiki/Leadscrew","1372857424","raw.githubusercontent.com/gazebosim/sdformat/sdf14/sdf/1.11/lidar.sdf","raw.githubusercontent.com/gazebosim/gz-sensors/gz-sensors8/src/Lidar.cc","HTTP **200**","HTTP **500**","Common random numbers","opencode","Lock changes","No lock relaxed","Post-hoc choices","Mismatch with §9","Folded #180 review nits","declared toy parameter","0.5823±0.0264","-0.2535±0.0395","0.6000±0.5477","0.0011±0.0013","0.2689±0.0563","19.0000±0.0000","27.0000±0.0000","本页未运行","first accepted run","did **not** occur"].every(x=>src.includes(x)),"b20p1 sources note");
   const planSec=(p,h)=>p.slice(p.indexOf(h),p.indexOf("\n## ",p.indexOf(h)+5));
   for(const m of [...src.matchAll(/(-?\d+\.\d+)±(-?\d+\.\d+)/g),...planSec(p3,"## Batch-20 PR1").matchAll(/(-?\d+\.\d+)±(-?\d+\.\d+)/g),...planSec(p4,"## Batch-20 PR1").matchAll(/(-?\d+\.\d+)±(-?\d+\.\d+)/g)])ok(bag.includes(`${m[1]}+-${m[2]}`),`b20p1 notes: ${m[0]} matches expected/`);
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b20p1 README site minutes (en + zh)");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b20p1 curriculum: 37230 minutes (tip after batch-23 PR1: 38700)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b20p1 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b20p1 curriculum: 37230 minutes (tip after batch-23 PR1: 38700)");
   for(const [mo,want] of [[3,4050],[4,4110]])ok((()=>{const m=cur.match(new RegExp(`const month${mo}Lessons[\\s\\S]*?\\];`)); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===want,`b20p1 curriculum: M${mo} ${want} minutes (M3 tip after batch-22 PR1, M4 tip after batch-21 PR3)`);
   // Difference-direction tags (A−B vs B−A, C−A, C−B) in prose, Summary, curriculum, plan and note must match expected/ paired lines.
   const dirOf=new Map();
@@ -9058,10 +9058,10 @@ print("protocol pass")
   ok(["bf2716c4ad5d843f4e1c5a8cf4e62b0bd357d81c","37230","37560","wiki-rolling-shutter","tobin-dr","https://en.wikipedia.org/wiki/Rolling_shutter","1381766604","https://arxiv.org/abs/1703.06907","https://arxiv.org/pdf/1703.06907","**6 authors**","Josh Tobin, Rachel Fong, Alex Ray, Jonas Schneider, Wojciech Zaremba, Pieter Abbeel","HTTP **200**","Common random numbers","opencode","Lock changes","No lock relaxed","Post-hoc choices","Mismatch with §9","declared toy parameter","4.2034±0.1754","6.3269±0.2589","-3.4207±0.8743","0.1828±0.0448","-0.3300±0.1110","0.7390±0.3862","opposite direction from the paper's ablation","本页未运行","以论文为准","first accepted run"].every(x=>src.includes(x)),"b20p2 sources note");
   const planSec=(p,h)=>p.slice(p.indexOf(h),p.indexOf("\n## ",p.indexOf(h)+5));
   for(const m of [...src.matchAll(/(-?\d+\.\d+)±(-?\d+\.\d+)/g),...planSec(p5,"## Batch-20 PR2").matchAll(/(-?\d+\.\d+)±(-?\d+\.\d+)/g),...planSec(p7,"## Batch-20 PR2").matchAll(/(-?\d+\.\d+)±(-?\d+\.\d+)/g)])ok(bag.includes(`${m[1]}+-${m[2]}`),`b20p2 notes: ${m[0]} matches expected/`);
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b20p2 README site minutes (en + zh)");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b20p2 curriculum: 37560 minutes (tip after batch-23 PR1: 38700)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b20p2 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b20p2 curriculum: 37560 minutes (tip after batch-23 PR1: 38700)");
   ok([...cur.matchAll(/    minutes: (\d+),/g)].length===71,"b20p2 curriculum: still 71 lessons");
-  for(const [mo,want] of [[5, 4110],[7,4050]])ok((()=>{const m=cur.match(new RegExp(`const month${mo}Lessons[\\s\\S]*?\\];`)); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===want,`b20p2 curriculum: M${mo} ${want} minutes`);
+  for(const [mo,want] of [[5, 4110],[7,4230]])ok((()=>{const m=cur.match(new RegExp(`const month${mo}Lessons[\\s\\S]*?\\];`)); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===want,`b20p2 curriculum: M${mo} ${want} minutes`);
   // Difference-direction tags (A−B vs B−A, C−B) in prose, Summary, curriculum, plans and note must match expected/ paired lines.
   const dirOf=new Map();
   for(const line of bag.split("\n")){
@@ -9220,10 +9220,10 @@ print("protocol pass")
   const src=read("docs/notes/batch-20-pr3-sources.md");
   ok(["38f5083ba5eaf0de84cc822c6eb698b277596d73","37560","37980","internvla-a1-pdf","graspvla-pdf","https://arxiv.org/abs/2601.02456","https://arxiv.org/pdf/2601.02456.pdf","https://arxiv.org/abs/2505.03233","https://arxiv.org/pdf/2505.03233.pdf","**42 authors**","**13 authors**",a1Authors.join(", "),gvAuthors.join(", "),A1T,GVT,"HTTP **200**","Common random numbers","opencode","Lock changes","No lock relaxed","Post-hoc choices","Code changes after the first run","Mismatch with §9","declared toy parameter","ROUND_HALF_UP","0.9920±0.0110","-0.3720±0.0729","-0.3120±0.0576","0.5400±0.1217","-0.6467±0.1114","0.0233±0.0630","needs DR on the synthetic side","here the canonical no-DR arm did not lose","本页未运行","以论文为准","tools/test_b20p3_internvla_graspvla_toys.py"].every(x=>src.includes(x)),"b20p3 sources note");
   for(const m of [...src.matchAll(/(-?\d+\.\d+)±(-?\d+\.\d+)/g),...planSec(p9,"## Batch-20 PR3").matchAll(/(-?\d+\.\d+)±(-?\d+\.\d+)/g),...planSec(p7,"## Batch-20 PR3").matchAll(/(-?\d+\.\d+)±(-?\d+\.\d+)/g)])ok(bag.includes(`${m[1]}+-${m[2]}`),`b20p3 notes: ${m[0]} matches expected/`);
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b20p3 README site minutes (en + zh)");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b20p3 curriculum: 37980 minutes (tip after batch-23 PR1: 38700)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b20p3 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b20p3 curriculum: 37980 minutes (tip after batch-23 PR1: 38700)");
   ok([...cur.matchAll(/    minutes: (\d+),/g)].length===71,"b20p3 curriculum: still 71 lessons");
-  for(const [mo,want] of [[7,4050],[9,4650]])ok((()=>{const m=cur.match(new RegExp(`const month${mo}Lessons[\\s\\S]*?\\];`)); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===want,`b20p3 curriculum: M${mo} ${want} minutes (tip after batch-23 PR3)`);
+  for(const [mo,want] of [[7,4230],[9,4650]])ok((()=>{const m=cur.match(new RegExp(`const month${mo}Lessons[\\s\\S]*?\\];`)); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===want,`b20p3 curriculum: M${mo} ${want} minutes (tip after batch-23 PR3)`);
   ok(["b20p3-internvla-a1","b20p3-graspvla"].every(id=>cur.includes(`id: "${id}"`)),"b20p3 curriculum: both tasks present");
   // Difference-direction tags (A−B vs B−A, C−B, D−B) in prose, Summary, curriculum, plans and note must match expected/ paired lines.
   const dirOf=new Map();
@@ -9301,8 +9301,8 @@ print("protocol pass")
   // note
   for(const x of ["f3fc6e6b926089573712c386239aff369f036e6b","37980","**71**","no minute count changed","No toy number and no `expected/` file changed","1372857424","1378437137","https://en.wikipedia.org/wiki/Screw_thread","86.6 % to 96.6 %","90.0–96.6 %","86.6–93.3 %","**λ = 0.01 confirmed**","same sign as v","not an article sentence","opencode","No lock relaxed","本页未运行"])ok(note.includes(x),`b20pol note: ${x}`);
   // totals unchanged
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s===47340;})(),"b20pol curriculum: 38700 minutes (tip after batch-23 PR1; unchanged by the polish)");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b20pol README: 40 500 (tip after batch-23 PR1; unchanged by the polish)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s===47520;})(),"b20pol curriculum: 38700 minutes (tip after batch-23 PR1; unchanged by the polish)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b20pol README: 40 500 (tip after batch-23 PR1; unchanged by the polish)");
   console.log("batch-20 polish: lead vs pitch, collar friction, skew sign, GraspVLA Table 1 range, InternVLA-A1 λ locked; totals 71 / 37980 unchanged");
 }
 
@@ -9414,8 +9414,8 @@ print("protocol pass")
   ok(["b918527ab417d2fec73c736169bae90d1a773ae5","37980","38340","wiki-peukert","rajkumar-fdm-orientation","https://en.wikipedia.org/wiki/Peukert%27s_law","1345423657","https://arxiv.org/abs/2202.05692","https://arxiv.org/pdf/2202.05692","**Santosh Rajkumar**","**Santosh Mohan Rajkumar**","no \"et al.\"","HTTP **200**","Common random numbers","opencode","Lock changes","No lock relaxed","Post-hoc choices","Mismatch with §9","Code changes after the first run","declared toy parameter","1.0280±0.2552","-0.0277±0.0757","-1.0787±0.1315","1.0000±0.0000","0.8295±0.0478","本页未运行","first accepted run","did **not** occur","Doerffel"].every(x=>src.includes(x)),"b21p1 sources note");
   const planSec=(p,h)=>p.slice(p.indexOf(h),p.indexOf("\n## ",p.indexOf(h)+5));
   for(const m of [...src.matchAll(/(-?\d+\.\d+)±(-?\d+\.\d+)/g),...planSec(p1,"## Batch-21 PR1").matchAll(/(-?\d+\.\d+)±(-?\d+\.\d+)/g),...planSec(p3,"## Batch-21 PR1").matchAll(/(-?\d+\.\d+)±(-?\d+\.\d+)/g)])ok(bag.includes(`${m[1]}+-${m[2]}`),`b21p1 notes: ${m[0]} matches expected/`);
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b21p1 README site minutes (en + zh, tip after batch-23 PR1)");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b21p1 curriculum: 38340 minutes (tip after batch-23 PR1: 38700)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b21p1 README site minutes (en + zh, tip after batch-23 PR1)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b21p1 curriculum: 38340 minutes (tip after batch-23 PR1: 38700)");
   ok([...cur.matchAll(/slug: "/g)].length>=71,"b21p1 curriculum: catalogue still 71 lessons");
   for(const [mo,want] of [[1,3450],[3,4050]])ok((()=>{const m=cur.match(new RegExp(`const month${mo}Lessons[\\s\\S]*?\\];`)); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===want,`b21p1 curriculum: M${mo} ${want} minutes`);
   // Difference-direction tags (A−B vs B−A, C−A, D−B, B−C, D−A) in prose, Summary, curriculum, plans and note must match expected/ paired lines.
@@ -9553,8 +9553,8 @@ print("protocol pass")
   ok(!/opencode|DeepSeek|LongCat|MiniMax|MiMo/.test(src),"b21p2 sources note: the tools/process paragraph stays removed (owner request, batch-21 PR3; replaces the old \"opencode\" presence token)");
   const planSec=(p,h)=>p.slice(p.indexOf(h),p.indexOf("\n## ",p.indexOf(h)+5));
   for(const m of [...src.matchAll(/(-?\d+\.\d+(?:e-?\d+)?)±(-?\d+\.\d+(?:e-?\d+)?)/g),...planSec(p2,"## Batch-21 PR2").matchAll(/(-?\d+\.\d+(?:e-?\d+)?)±(-?\d+\.\d+(?:e-?\d+)?)/g),...planSec(p4,"## Batch-21 PR2").matchAll(/(-?\d+\.\d+(?:e-?\d+)?)±(-?\d+\.\d+(?:e-?\d+)?)/g)])ok(bag.includes(`${m[1]}+-${m[2]}`),`b21p2 notes: ${m[0]} matches expected/`);
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b21p2 README site minutes (en + zh, tip after batch-23 PR1)");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b21p2 curriculum: 38700 minutes (tip after batch-23 PR1: 39060)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b21p2 README site minutes (en + zh, tip after batch-23 PR1)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b21p2 curriculum: 38700 minutes (tip after batch-23 PR1: 39060)");
   ok([...cur.matchAll(/slug: "/g)].length>=71,"b21p2 curriculum: catalogue still 71 lessons");
   for(const [mo,want] of [[2,4470],[4,4110]])ok((()=>{const m=cur.match(new RegExp(`const month${mo}Lessons[\\s\\S]*?\\];`)); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===want,`b21p2 curriculum: M${mo} ${want} minutes`);
   // Difference-direction tags (B−A, C−A, A−B, C−B, D−B, D−C) in prose, Summary, curriculum, plans and note must match expected/ paired lines.
@@ -9696,8 +9696,8 @@ print("protocol pass")
   ok(!/opencode|DeepSeek|LongCat|MiniMax|MiMo|GLM/.test(src),"b21p3 sources note: no tools/process narrative");
   const planSec=(p,h)=>p.slice(p.indexOf(h),p.indexOf("\n## ",p.indexOf(h)+5));
   for(const m of [...src.matchAll(/(-?\d+\.\d+(?:e-?\d+)?)±(-?\d+\.\d+(?:e-?\d+)?)/g),...planSec(p6,"## Batch-21 PR3").matchAll(/(-?\d+\.\d+(?:e-?\d+)?)±(-?\d+\.\d+(?:e-?\d+)?)/g),...planSec(p8,"## Batch-21 PR3").matchAll(/(-?\d+\.\d+(?:e-?\d+)?)±(-?\d+\.\d+(?:e-?\d+)?)/g)])ok(bag.includes(`${m[1]}+-${m[2]}`),`b21p3 notes: ${m[0]} matches expected/`);
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b21p3 README site minutes (en + zh)");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b21p3 curriculum: 39060 minutes");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b21p3 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b21p3 curriculum: 39060 minutes");
   ok([...cur.matchAll(/slug: "/g)].length>=71,"b21p3 curriculum: catalogue still 71 lessons");
   for(const [mo,want] of [[6, 4380],[8, 4710]])ok((()=>{const m=cur.match(new RegExp(`const month${mo}Lessons[\\s\\S]*?\\];`)); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===want,`b21p3 curriculum: M${mo} ${want} minutes (tip after batch-23 PR3)`);
   // urdf-tf ixy sentence: URDF ixy is the tensor entry J_xy (negative product-of-inertia convention), the live ROS wiki URL stays uncited.
@@ -9870,8 +9870,8 @@ print("protocol pass")
   ok(!/opencode|DeepSeek|LongCat|MiniMax|MiMo|GLM/.test(src),"b22p1 sources note: no tools/process narrative");
   const planSec=(p,h)=>p.slice(p.indexOf(h),p.indexOf("\n## ",p.indexOf(h)+5));
   for(const m of [...src.matchAll(/(-?\d+\.\d+(?:e-?\d+)?)±(-?\d+\.\d+(?:e-?\d+)?)/g),...planSec(p1,"## Batch-22 PR1").matchAll(/(-?\d+\.\d+(?:e-?\d+)?)±(-?\d+\.\d+(?:e-?\d+)?)/g),...planSec(p3,"## Batch-22 PR1").matchAll(/(-?\d+\.\d+(?:e-?\d+)?)±(-?\d+\.\d+(?:e-?\d+)?)/g)])ok(bag.includes(`${m[1]}+-${m[2]}`),`b22p1 notes: ${m[0]} matches expected/`);
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b22p1 README site minutes (en + zh)");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b22p1 curriculum: 41580 minutes (tip after batch-23 PR3)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b22p1 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b22p1 curriculum: 41580 minutes (tip after batch-23 PR3)");
   ok([...cur.matchAll(/slug: "/g)].length>=71,"b22p1 curriculum: catalogue still 71 lessons");
   for(const [mo,want] of [[1,3450],[3,4050]])ok((()=>{const m=cur.match(new RegExp(`const month${mo}Lessons[\\s\\S]*?\\];`)); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===want,`b22p1 curriculum: M${mo} ${want} minutes`);
   const r1=read("examples/month-1/README.md"), r3=read("examples/month-3/README.md");
@@ -10015,8 +10015,8 @@ print("protocol pass")
   ok(!/opencode|DeepSeek|LongCat|MiniMax|MiMo|GLM/.test(src),"b22p2 sources note: no tools/process narrative");
   const planSec=(p,h)=>p.slice(p.indexOf(h),p.indexOf("\n## ",p.indexOf(h)+5));
   for(const m of [...src.matchAll(/(-?\d+\.\d+(?:e-?\d+)?)±(-?\d+\.\d+(?:e-?\d+)?)/g),...planSec(p5,"## Batch-22 PR2").matchAll(/(-?\d+\.\d+(?:e-?\d+)?)±(-?\d+\.\d+(?:e-?\d+)?)/g),...planSec(p11,"## Batch-22 PR2").matchAll(/(-?\d+\.\d+(?:e-?\d+)?)±(-?\d+\.\d+(?:e-?\d+)?)/g)])ok(bag.includes(`${m[1]}+-${m[2]}`),`b22p2 notes: ${m[0]} matches expected/`);
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b22p2 README site minutes (en + zh)");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b22p2 curriculum: 41580 minutes (tip after batch-23 PR3)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b22p2 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b22p2 curriculum: 41580 minutes (tip after batch-23 PR3)");
   ok([...cur.matchAll(/slug: "/g)].length>=71,"b22p2 curriculum: catalogue still 71 lessons");
   for(const [mo,want] of [[5, 4110],[11,4710]])ok((()=>{const m=cur.match(new RegExp(`const month${mo}Lessons[\\s\\S]*?\\];`)); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===want,`b22p2 curriculum: M${mo} ${want} minutes`);
   const r1=read("examples/month-5/README.md"), r3=read("examples/month-11/README.md");
@@ -10157,10 +10157,10 @@ print("protocol pass")
   ok(!/opencode|DeepSeek|LongCat|MiniMax|MiMo|GLM/.test(src),"b22p3 sources note: no tools/process narrative");
   const planSec=(p,h)=>p.slice(p.indexOf(h),p.indexOf("\n## ",p.indexOf(h)+5));
   for(const m of [...src.matchAll(/(-?\d+\.\d+(?:e-?\d+)?)±(-?\d+\.\d+(?:e-?\d+)?)/g),...planSec(p7,"## Batch-22 PR3").matchAll(/(-?\d+\.\d+(?:e-?\d+)?)±(-?\d+\.\d+(?:e-?\d+)?)/g),...planSec(p11,"## Batch-22 PR3").matchAll(/(-?\d+\.\d+(?:e-?\d+)?)±(-?\d+\.\d+(?:e-?\d+)?)/g)])ok(bag.includes(`${m[1]}+-${m[2]}`),`b22p3 notes: ${m[0]} matches expected/`);
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b22p3 README site minutes (en + zh)");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b22p3 curriculum: 41580 minutes (tip after batch-23 PR3)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b22p3 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b22p3 curriculum: 41580 minutes (tip after batch-23 PR3)");
   ok([...cur.matchAll(/slug: "/g)].length>=71,"b22p3 curriculum: catalogue still 71 lessons");
-  for(const [mo,want] of [[7,4050],[11,4710]])ok((()=>{const m=cur.match(new RegExp(`const month${mo}Lessons[\\s\\S]*?\\];`)); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===want,`b22p3 curriculum: M${mo} ${want} minutes`);
+  for(const [mo,want] of [[7,4230],[11,4710]])ok((()=>{const m=cur.match(new RegExp(`const month${mo}Lessons[\\s\\S]*?\\];`)); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===want,`b22p3 curriculum: M${mo} ${want} minutes`);
   const r1=read("examples/month-7/README.md"), r3=read("examples/month-11/README.md");
   ok(r1.includes("depth-pointcloud/pointvla_frozen_injector_toy.py")&&r3.includes("umi-style-collection/egovla_human_pretrain_retarget_toy.py"),"b22p3 examples READMEs list the new toys");
   for(const [r,t] of [[r1,"pointvla_frozen_injector_toy"],[r3,"egovla_human_pretrain_retarget_toy"]]){const h=r.slice(0,r.indexOf(t)).split("\n## ").pop().split("\n")[0]; ok(!/Batch|批|PR\d/.test(h),`b22p3 examples README heading for ${t} is descriptive: ${h}`);}
@@ -10347,8 +10347,8 @@ print("protocol pass")
   ok(!/opencode|DeepSeek|LongCat|MiniMax|MiMo|GLM/.test(src),"b23p1 sources note: no tools/process narrative");
   const planSec=(p,h)=>p.slice(p.indexOf(h),p.indexOf("\n## ",p.indexOf(h)+5));
   for(const m of [...src.matchAll(/(-?\d+\.\d+(?:e-?\d+)?)±(-?\d+\.\d+(?:e-?\d+)?)/g),...planSec(p2,"## Batch-23 PR1").matchAll(/(-?\d+\.\d+(?:e-?\d+)?)±(-?\d+\.\d+(?:e-?\d+)?)/g),...planSec(p3,"## Batch-23 PR1").matchAll(/(-?\d+\.\d+(?:e-?\d+)?)±(-?\d+\.\d+(?:e-?\d+)?)/g)])ok(bag.includes(`${m[1]}+-${m[2]}`),`b23p1 notes: ${m[0]} matches expected/`);
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b23p1 README site minutes (en + zh)");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b23p1 curriculum: 40500 minutes");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b23p1 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b23p1 curriculum: 40500 minutes");
   ok([...cur.matchAll(/slug: "/g)].length>=71,"b23p1 curriculum: catalogue still 71 lessons");
   for(const [mo,want] of [[2,4470],[3,4050]])ok((()=>{const m=cur.match(new RegExp(`const month${mo}Lessons[\\s\\S]*?\\];`)); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===want,`b23p1 curriculum: M${mo} ${want} minutes`);
   const r1=read("examples/month-2/README.md"), r3=read("examples/month-3/README.md");
@@ -10490,10 +10490,10 @@ print("protocol pass")
   ok(!/opencode|DeepSeek|LongCat|MiniMax|MiMo|GLM/.test(src),"b23p2 sources note: no tools/process narrative");
   const planSec=(p,h)=>p.slice(p.indexOf(h),p.indexOf("\n## ",p.indexOf(h)+5));
   for(const m of [...src.matchAll(/(-?\d+\.\d+(?:e-?\d+)?)±(-?\d+\.\d+(?:e-?\d+)?)/g),...planSec(p4,"## Batch-23 PR2").matchAll(/(-?\d+\.\d+(?:e-?\d+)?)±(-?\d+\.\d+(?:e-?\d+)?)/g),...planSec(p7,"## Batch-23 PR2").matchAll(/(-?\d+\.\d+(?:e-?\d+)?)±(-?\d+\.\d+(?:e-?\d+)?)/g)])ok(bag.includes(`${m[1]}+-${m[2]}`),`b23p2 notes: ${m[0]} matches expected/`);
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b23p2 README site minutes (en + zh)");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b23p2 curriculum: 41580 minutes");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b23p2 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b23p2 curriculum: 41580 minutes");
   ok([...cur.matchAll(/slug: "/g)].length>=71,"b23p2 curriculum: catalogue still 71 lessons");
-  for(const [mo,want] of [[4,4110],[7,4050]])ok((()=>{const m=cur.match(new RegExp(`const month${mo}Lessons[\\s\\S]*?\\];`)); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===want,`b23p2 curriculum: M${mo} ${want} minutes`);
+  for(const [mo,want] of [[4,4110],[7,4230]])ok((()=>{const m=cur.match(new RegExp(`const month${mo}Lessons[\\s\\S]*?\\];`)); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===want,`b23p2 curriculum: M${mo} ${want} minutes`);
   const r1=read("examples/month-4/README.md"), r3=read("examples/month-7/README.md");
   ok(r1.includes("slam-nav/amcl_particle_filter_localization_toy.py")&&r3.includes("rl-foundations/gae_lambda_advantage_toy.py"),"b23p2 examples READMEs list the new toys");
   for(const [r,t] of [[r1,"amcl_particle_filter_localization_toy"],[r3,"gae_lambda_advantage_toy"]]){const h=r.slice(0,r.indexOf(t)).split("\n## ").pop().split("\n")[0]; ok(!/Batch|批|PR\d/.test(h),`b23p2 examples README heading for ${t} is descriptive: ${h}`);}
@@ -10619,8 +10619,8 @@ print("protocol pass")
   ok(p6.startsWith("# Month 6")&&["Current / 当前：**M6 4020 min**, Batch-23 PR3","## Batch-23 PR3","3840→4020","40860→41220","540→**720**","b2379b6ef2e03301c3ecd2de44edee4d35e930a1","41220=40860+180+180","30+25+50+40+35=180","## Batch-21 PR3"].every(x=>p6.includes(x))&&p6.indexOf("## Batch-23 PR3")<p6.indexOf("## Batch-21 PR3"),"b23p3 month-6 plan header");
   const src=read("docs/notes/batch-23-pr3-sources.md");
   ok(["b2379b6ef2e03301c3ecd2de44edee4d35e930a1","40860","41220","chatvla2-paper","hirobot-paper","2505.21906","2502.19417","Zhongyi Zhou","usually read as equal contribution","Lucy Xiaoyang Shi","research@physicalintelligence.company","Common random numbers","Lock changes","No lock relaxed","Post-hoc choices","Mismatch with §9","Code changes after the first run","declared toy parameter","0.6100±0.0548","0.9800±0.0447","1.0000±0.0000","0.3333±0.0000","本页未运行","以原文为准"].every(x=>src.includes(x)),"b23p3 sources note");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b23p3 README site minutes (en + zh)");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b23p3 curriculum: 41580 minutes");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b23p3 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b23p3 curriculum: 41580 minutes");
   ok((()=>{const m=cur.match(/const month9Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4650,"b23p3 curriculum: M9 4470 minutes (tip after batch-27 PR2)");
   ok((()=>{const m=cur.match(/const month6Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4380,"b23p3 curriculum: M6 4020 minutes");
   const planSec=(p,h)=>{const i=p.indexOf(h),j=p.indexOf("\n## ",i+5);return p.slice(i,j>0?j:p.length);};
@@ -10736,8 +10736,8 @@ print("protocol pass")
   }
   ok(p2.startsWith("# Month 2")&&["Current / 当前：**M2 4110 min**, Batch-24 PR2","## Batch-24 PR1","3750→3930","41220→41580","900→**1080**","30+25+50+40+35=180","41580=41220+180+180","80c9b9d3b5d706eba950636c5916b473ef934d70"].every(x=>p2.includes(x)),"b24p1 month-2 plan header");
   ok(p5.startsWith("# Month 5")&&["Current / 当前：**M5 3750 min**, Batch-24 PR1","## Batch-24 PR1","3570→3750","41220→41580","780→**960**","30+25+50+40+35=180","41580=41220+180+180","80c9b9d3b5d706eba950636c5916b473ef934d70"].every(x=>p5.includes(x)),"b24p1 month-5 plan header");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b24p1 README site minutes (en + zh)");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b24p1 curriculum: 41580 minutes");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b24p1 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b24p1 curriculum: 41580 minutes");
   ok((()=>{const m=cur.match(/const month2Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4470,"b24p1 curriculum: M2 3930");
   ok((()=>{const m=cur.match(/const month5Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4110,"b24p1 curriculum: M5 3930");
   ok(["80c9b9d3b5d706eba950636c5916b473ef934d70","41220","41580","wiki-steinhart-hart","wiki-thermistor","wiki-nyquist-stability","1291894974","1380549254","1376383390","Common random numbers","Lock changes","No lock relaxed","Post-hoc choices","Mismatch with §9","Code changes after the first run","declared toy parameter","−0.0064±0.0142","−4.1852±0.4341","11.6515±0.2455","0.0000±0.0000","-1.0000±0.0000","1.0000±0.0000","49.3542","90.1206","84.9799","本页未运行","以原文为准","None"].every(x=>src.includes(x)),"b24p1 sources note");
@@ -10856,8 +10856,8 @@ print("protocol pass")
   }
   ok(p2.startsWith("# Month 2")&&["Current / 当前：**M2 4110 min**, Batch-24 PR2","## Batch-24 PR2","3930→4110","41580→41940","720→900","30+25+50+40+35=180","41940=41580+180+180","e4a8c2236cd5a2e37144408108b8d0f12f23f320"].every(x=>p2.includes(x)),"b24p2 month-2 plan header");
   ok(p8.startsWith("# Month 8")&&["Current / 当前：**M8 4170 min**, Batch-24 PR2","## Batch-24 PR2","3990→4170","41580→41940","330→510","30+25+50+40+35=180","41940=41580+180+180","e4a8c2236cd5a2e37144408108b8d0f12f23f320"].every(x=>p8.includes(x)),"b24p2 month-8 plan header");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b24p2 README site minutes (en + zh)");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b24p2 curriculum: 41940 minutes");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b24p2 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b24p2 curriculum: 41940 minutes");
   ok((()=>{const m=cur.match(/const month2Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4470,"b24p2 curriculum: M2 4110");
   ok((()=>{const m=cur.match(/const month8Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4710,"b24p2 curriculum: M8 4350");
   ok(["e4a8c2236cd5a2e37144408108b8d0f12f23f320","41580","41940","wiki-incremental-encoder","pi05-paper","1357373609","2504.16054","Common random numbers","Lock changes","No lock relaxed","Post-hoc choices","Mismatch with §9","Code changes after the first run","−2.6062±1.8042","2.0576±1.2790","7.4955±1.4420","198.2811±49.3165","−0.0131±0.0062","0.1504±0.0199","−0.3032±0.0038","−0.1370±0.0121","本页未运行","以原文为准","以论文为准","None"].every(x=>src.includes(x)),"b24p2 sources note");
@@ -10984,8 +10984,8 @@ print("protocol pass")
   ok(grabMinP3("contact-rich-policies")===570,"b24p3 curriculum: contact-rich-policies 570");
   ok(grabMinP3("foc-actuator-lab")===660,"b24p3 curriculum: foc-actuator-lab 660");
   ok(/# Month 11/.test(p11.split("\n")[0])&&["Current / 当前：**M11 4350 min**, Batch-24 PR3","## Batch-24 PR3","3990→4350","41940→42300","480→660","390→570","30+25+50+40+35=180","42300=41940+180+180","f49c721f42f2f9d6a7fc93cb21fb3ecf512aecca"].every(x=>p11.includes(x))&&p11.indexOf("## Batch-24 PR3")<p11.indexOf("## Batch-22 PR3"),"b24p3 month-11 plan header");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b24p3 README site minutes (en + zh)");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b24p3 curriculum: 42300 minutes");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b24p3 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b24p3 curriculum: 42300 minutes");
   ok((()=>{const m=cur.match(/const month11Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4710,"b24p3 curriculum: M11 4530");
   ok((()=>{const m=cur.match(/const month2Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4470,"b24p3 curriculum: M2 4110 unchanged");
   ok((()=>{const m=cur.match(/const month8Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4710,"b24p3 curriculum: M8 4350");
@@ -11105,8 +11105,8 @@ print("protocol pass")
   ok(h1enBody.includes("Do not read this section as “Jazzy ships Zenoh as Tier 1.”")&&!/Zenoh is the default RMW|default RMW is rmw_zenoh/i.test(h1enBody),"b25p1 H1 en: Zenoh is not default and not Jazzy Tier 1");
   ok(p4.startsWith("# Month 4")&&["Current / 当前：**M4 3750 min**, Batch-25 PR1","Current / 当前：**M4 3570 min**, Batch-23 PR2","## Batch-25 PR1","3570→3750","42300→42660","360→540","30+25+50+40+35=180","42660=42300+180+180","def8795172af98816d18a7c732ac33b2066f8ea3"].every(x=>p4.includes(x)),"b25p1 month-4 plan header");
   ok(p5.startsWith("# Month 5")&&["Current / 当前：**M5 3930 min**, Batch-25 PR1","Current / 当前：**M5 3750 min**, Batch-24 PR1","## Batch-25 PR1","3750→3930","42300→42660","750→930","30+25+50+40+35=180","42660=42300+180+180","def8795172af98816d18a7c732ac33b2066f8ea3"].every(x=>p5.includes(x)),"b25p1 month-5 plan header");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b25p1 README site minutes (en + zh)");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b25p1 curriculum: 42660 minutes");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b25p1 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b25p1 curriculum: 42660 minutes");
   ok((()=>{const m=cur.match(/const month4Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4110,"b25p1 curriculum: M4 3930");
   ok((()=>{const m=cur.match(/const month5Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4110,"b25p1 curriculum: M5 3930");
   ok(["def8795172af98816d18a7c732ac33b2066f8ea3","42300","42660","c6f76c9811d5b6698dfc0125042cae77ca589f5ee0c57f2fa36fe46470329c57","5da6feccbb2fc371d3970a71062570d36bed7849d176b89d54b5146e083ebacc","2026-11-19 20:21:23 Asia/Shanghai","c16e4499d67f350e22dfec987a289e6e59ce506c","1b19bccd1317223f5dab53b495426f177fdcddda","17d097028c3a8dd09725ea3ceeaba2a9db103c35","95dbbf32761f6dfca6e6f6327a3a2cfb9784a653","1f757343c8ed06b57896b5a5febc536919b10e7f","1380700181","1382104859","47f446567bb4ba500fced69890c4c039f8180c2a3dfd0ffdd679d9ac0a421368","0.0000+-0.0000","38.0000+-1.0000","-38.4000+-1.3416","-2.175e-6+-2.755e-7","-0.7757+-4.637e-5","42.6440+-0.0731","did not hold","about four to five orders of magnitude","hand calc","No lock relaxed","本页未运行","以文档为准","以原文为准"].every(x=>src.includes(x)),"b25p1 sources note");
@@ -11210,9 +11210,9 @@ print("protocol pass")
   ok(kinEn.includes("about four to five orders of magnitude")&&kinEn.includes("0.4000, 0.3000, 0.2000, 0.1000"),"b25p2 #201 wording untouched");
   ok(p7.startsWith("# Month 7")&&["Current / 当前：**M7 3870 min**, Batch-25 PR2","Current / 当前：**M7 3690 min**, Batch-23 PR2","## Batch-25 PR2","3690→3870","42660→43020","420→600","30+25+50+40+35=180","43020=42660+180+180","55c7e5033b8600d33584e2ccece0fff29c8e3aab"].every(x=>p7.includes(x)),"b25p2 month-7 plan header");
   ok(p8.startsWith("# Month 8")&&["Current / 当前：**M8 4350 min**, Batch-25 PR2","Current / 当前：**M8 4170 min**, Batch-24 PR2","## Batch-25 PR2","4170→4350","42660→43020","330→510","30+25+50+40+35=180","43020=42660+180+180","55c7e5033b8600d33584e2ccece0fff29c8e3aab"].every(x=>p8.includes(x)),"b25p2 month-8 plan header");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b25p2 README site minutes (en + zh)");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b25p2 curriculum: 43020 minutes");
-  ok((()=>{const m=cur.match(/const month7Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4050,"b25p2 curriculum: M7 4050 (tip after batch-27 PR2)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b25p2 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b25p2 curriculum: 43020 minutes");
+  ok((()=>{const m=cur.match(/const month7Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4230,"b25p2 curriculum: M7 4050 (tip after batch-27 PR2)");
   ok((()=>{const m=cur.match(/const month8Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4710,"b25p2 curriculum: M8 4350");
   ok(["55c7e5033b8600d33584e2ccece0fff29c8e3aab","42660","43020","98eecf26978c2907605d2bf1db67f293b23090385d360a42b99a80c7b43f1e93","5d22ca3589545cc2b91bcd3661fad06cca9cc0becd6562ad7a819b03333d76c7","2026-11-19 22:49:29 Asia/Shanghai","6445e6637b52cf57fb14a0853c08251e49634152","2602.06556","0.0000+-0.0000","8.0000+-0.0000","-0.2000+-0.0000","0.8250+-0.0000","-0.0150+-0.0224","-0.3900+-0.1009","0.6300+-0.0671","2,520","9.8","Guodong Wang","Junjie Liu","Xinmin Liu","Equal Contribution","Corresponding author","Project Leader","Meituan","Beihang University","19 pages, 14 figures and 8 tables","No lock relaxed","本页未运行","以文档为准","以论文为准","did not produce the vice-versa cell"].every(x=>src.includes(x)),"b25p2 sources note");
   console.log("mujoco-cones-libero-x PR2: elliptic vs pyramidal friction cones, LIBERO-X robustness ladder, and M7 3870 / M8 4350 / site 43020 locked");
@@ -11311,8 +11311,8 @@ print("protocol pass")
   const p10=read("docs/notes/month-10-plan.md");
   const src=read("docs/notes/batch-25-pr3-sources.md");
   ok(p10.startsWith("# Month 10")&&["Current / 当前：**M10 4110 min**, Batch-25 PR3","Current / 当前：**M10 3750 min**, Batch-18 PR3","## Batch-25 PR3","3750→4110","43020→43380","540→720","390→570","30+25+50+40+35=180","43380=43020+360","44bc06ba51af58cc6663d022f4ff4bbd1f2600de"].every(x=>p10.includes(x)),"b25p3 month-10 plan header");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b25p3 README site minutes (en + zh)");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b25p3 curriculum: 43380 minutes");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b25p3 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b25p3 curriculum: 43380 minutes");
   ok((()=>{const m=cur.match(/const month10Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4650,"b25p3 curriculum: M10 4110");
   ok(["44bc06ba51af58cc6663d022f4ff4bbd1f2600de","43020","43380","b5ff59f999c2957fe47c8786a339a299f1a78d15b156489b8e8af441a16bd634","7421b0ee26c31845b6ff4799f1af074e93256bc5a9e07c0ebeb819a2b2c3fd37","2026-11-20 00:18:32 Asia/Shanghai","2610.17540","2610.05230","0.0000+-0.0000","-12.0000+-0.0000","0.7500+-0.0000","-1.0000+-0.0000","6.208e-17+-0.0000","-0.1478+-0.0000","0.1692+-0.0000","Jack Lu","Yan Wang","internship","Equal advising","Parametrization","Yifan Li","Jiaxu Wang","Xiangyu Yue","Yanwei Fu","Corresponding Authors","NovaXBot","2026-10-14","No lock relaxed","本页未运行","以论文为准","not retuned to beat explicit"].every(x=>src.includes(x)),"b25p3 sources note");
   console.log("tacitvla-vela PR3: TacitVLA reasoning latency, Vela spline actions, and M10 4110 / site 43380 locked");
@@ -11373,8 +11373,8 @@ print("protocol pass")
   ok(cur.match(/slug: "ros2-control"[\s\S]*?minutes: (\d+)/)?.[1]==="600","b26p1 curriculum: ros2-control 600");
   ok((()=>{const m=cur.match(/const month3Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4050,"b26p1 curriculum: M3 3870");
   ok((()=>{const m=cur.match(/const month4Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4110,"b26p1 curriculum: M4 3930");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b26p1 curriculum: 43740 minutes");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b26p1 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b26p1 curriculum: 43740 minutes");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b26p1 README site minutes (en + zh)");
   const p3=read("docs/notes/month-3-plan.md"), p4=read("docs/notes/month-4-plan.md");
   ok(p3.startsWith("# Month 3")&&["Current / 当前：**M3 3870 min**, Batch-26 PR1","Current / 当前：**M3 3690 min**, Batch-23 PR1","## Batch-26 PR1","3690→3870","43380→43740","570→750","30+25+50+40+35=180","43740=43380+360","783242044cfd250be2d3747a5b31633f650b1369"].every(x=>p3.includes(x)),"b26p1 month-3 plan header");
   ok(p4.startsWith("# Month 4")&&["Current / 当前：**M4 3930 min**, Batch-26 PR1","Current / 当前：**M4 3750 min**, Batch-25 PR1","Current / 当前：**M4 3570 min**, Batch-23 PR2","## Batch-26 PR1","3750→3930","43380→43740","420→600","30+25+50+40+35=180","43740=43380+360","783242044cfd250be2d3747a5b31633f650b1369"].every(x=>p4.includes(x)),"b26p1 month-4 plan header");
@@ -11448,8 +11448,8 @@ print("protocol pass")
   ok((()=>{const m=cur.match(/const month6Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4380,"b26p2 curriculum: M6 4200");
   ok((()=>{const m=cur.match(/const month3Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4050,"b26p2 curriculum: M3 still 3870");
   ok((()=>{const m=cur.match(/const month4Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4110,"b26p2 curriculum: M4 still 3930");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b26p2 curriculum: 44100 minutes");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b26p2 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b26p2 curriculum: 44100 minutes");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b26p2 README site minutes (en + zh)");
   const p5=read("docs/notes/month-5-plan.md"), p6=read("docs/notes/month-6-plan.md");
   ok(p5.startsWith("# Month 5")&&["Current / 当前：**M5 4110 min**, Batch-26 PR2","Current / 当前：**M5 3930 min**, Batch-25 PR1","## Batch-26 PR2","3930→4110","43740→44100","480→660","30+25+50+40+35=180","44100=43740+180+180","4f9d0bb73f9804f264bfa6eaf3e88e6d47a460f3"].every(x=>p5.includes(x)),"b26p2 month-5 plan header");
   ok(p6.startsWith("# Month 6")&&["Current / 当前：**M6 4200 min**, Batch-26 PR2","Current / 当前：**M6 4020 min**, Batch-23 PR3","## Batch-26 PR2","4020→4200","43740→44100","660→840","30+25+50+40+35=180","44100=43740+180+180","4f9d0bb73f9804f264bfa6eaf3e88e6d47a460f3"].every(x=>p6.includes(x)),"b26p2 month-6 plan header");
@@ -11527,8 +11527,8 @@ print("protocol pass")
   ok((()=>{const m=cur.match(/const month3Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4050,"b26p3 curriculum: M3 still 3870");
   ok((()=>{const m=cur.match(/const month4Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4110,"b26p3 curriculum: M4 still 3930");
   ok((()=>{const m=cur.match(/const month5Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4110,"b26p3 curriculum: M5 still 4110");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b26p3 curriculum: 44460 minutes");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b26p3 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b26p3 curriculum: 44460 minutes");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b26p3 README site minutes (en + zh)");
   const p10=read("docs/notes/month-10-plan.md"), p6=read("docs/notes/month-6-plan.md");
   ok(p10.startsWith("# Month 10")&&["Current / 当前：**M10 4290 min**, Batch-26 PR3","Current / 当前：**M10 4110 min**, Batch-25 PR3","## Batch-26 PR3","4110→4290","44100→44460","450→630","30+25+50+40+35=180","44460=44100+180+180","600d5898535a0d81ea8c7c81e72897ea0ea7e060"].every(x=>p10.includes(x)),"b26p3 month-10 plan header");
   ok(p6.startsWith("# Month 6")&&["Current / 当前：**M6 4380 min**, Batch-26 PR3","Current / 当前：**M6 4200 min**, Batch-26 PR2","## Batch-26 PR3","4200→4380","44100→44460","1410→1590","30+25+50+40+35=180","44460=44100+180+180","600d5898535a0d81ea8c7c81e72897ea0ea7e060"].every(x=>p6.includes(x)),"b26p3 month-6 plan header");
@@ -11602,8 +11602,8 @@ print("protocol pass")
   ok(cur.match(/slug: "ros2-graph"[\s\S]*?minutes: (\d+)/)?.[1]==="750","b27p1 curriculum: ros2-graph 750");
   ok((()=>{const m=cur.match(/const month3Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4050,"b27p1 curriculum: M3 4050");
   ok((()=>{const m=cur.match(/const month4Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4110,"b27p1 curriculum: M4 4110");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b27p1 curriculum: 44820 minutes");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b27p1 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b27p1 curriculum: 44820 minutes");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b27p1 README site minutes (en + zh)");
   const p3=read("docs/notes/month-3-plan.md"), p4=read("docs/notes/month-4-plan.md");
   ok(p3.startsWith("# Month 3")&&["Current / 当前：**M3 4050 min**, Batch-27 PR1","Current / 当前：**M3 3870 min**, Batch-26 PR1","## Batch-27 PR1","3870→4050","44460→44820","450→630","30+25+50+40+35=180","44820=44460+360","0fcb28a514ee381b0f3281e3eb42ab3539910ac4"].every(x=>p3.includes(x)),"b27p1 month-3 plan header");
   ok(p4.startsWith("# Month 4")&&["Current / 当前：**M4 4110 min**, Batch-27 PR1","Current / 当前：**M4 3930 min**, Batch-26 PR1","## Batch-27 PR1","3930→4110","44460→44820","570→750","30+25+50+40+35=180","44820=44460+360","0fcb28a514ee381b0f3281e3eb42ab3539910ac4"].every(x=>p4.includes(x)),"b27p1 month-4 plan header");
@@ -11654,7 +11654,7 @@ print("protocol pass")
     ok(summary>0&&summary===md.lastIndexOf("<Summary>")&&md.slice(end+10).trim()==="",`b27p2 ${mdPath}: sole Summary ends page`);
     ok(start<summary,`b27p2 ${mdPath}: new section before Summary`);
     const next=md.indexOf("\n## ",start+5);
-    ok(next<0||next>=summary,`b27p2 ${mdPath}: new section is the last before Summary`);
+    ok(next<0||next>=summary||(mdPath.includes("rl-manipulation-sim")&&(/\n## Official Eq\. \(1\)–\(4\)/.test(md.slice(next,next+80))||/\n## 官方 Eq\. \(1\)–\(4\)/.test(md.slice(next,next+80)))),`b27p2 ${mdPath}: new section is the last before Summary`);
     const sec=md.slice(start,next>0&&next<summary?next:summary);
     ok(sec.includes("30+25+50+40+35=180"),`b27p2 ${mdPath}: work plan minutes`);
     ok(sec.includes(plan),`b27p2 ${mdPath}: work plan label`);
@@ -11675,16 +11675,16 @@ print("protocol pass")
   ok(svEn.includes("Collision-proximity scaling uses the opened demo-config thresholds")&&svEn.includes("-0.0253+-0.0000")&&svEn.includes("servo_collision_proximity_toy.py"),"b27p2 moveit-servo en: new Summary sentence");
   ok(svZh.includes("碰撞接近缩放使用打开的演示配置阈值")&&svZh.includes("-0.0253+-0.0000")&&svZh.includes("servo_collision_proximity_toy.py"),"b27p2 moveit-servo zh: new Summary sentence");
   ok(svEn.includes("scale EE speed when κ&gt;12")&&svEn.includes("scaled_rows=3"),"b27p2 moveit-servo en: existing Summary sentence kept");
-  ok(cur.match(/slug: "rl-manipulation-sim"[\s\S]*?minutes: (\d+)/)?.[1]==="600","b27p2 curriculum: rl-manipulation-sim 600");
+  ok(cur.match(/slug: "rl-manipulation-sim"[\s\S]*?minutes: (\d+)/)?.[1]==="780","b27p2 curriculum: rl-manipulation-sim 600");
   ok(cur.match(/slug: "moveit-servo"[\s\S]*?minutes: (\d+)/)?.[1]==="360","b27p2 curriculum: moveit-servo 360");
   ok(cur.includes('id: "potential-shaping"')&&cur.includes('id: "collision-proximity"')&&!/id: "b27p2/.test(cur),"b27p2 curriculum: task ids are not bNpN");
-  ok((()=>{const m=cur.match(/const month7Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4050,"b27p2 curriculum: M7 4050");
+  ok((()=>{const m=cur.match(/const month7Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4230,"b27p2 curriculum: M7 4050");
   ok((()=>{const m=cur.match(/const month9Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4650,"b27p2 curriculum: M9 4470");
   ok((()=>{const m=cur.match(/const month6Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4380,"b27p2 curriculum: M6 still 4380");
   ok((()=>{const m=cur.match(/const month3Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4050,"b27p2 curriculum: M3 still 4050");
   ok((()=>{const m=cur.match(/const month4Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4110,"b27p2 curriculum: M4 still 4110");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b27p2 curriculum: 45360 minutes");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b27p2 README site minutes (en + zh)");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b27p2 curriculum: 45360 minutes");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b27p2 README site minutes (en + zh)");
   const p7=read("docs/notes/month-7-plan.md"), p9=read("docs/notes/month-9-plan.md");
   ok(p7.startsWith("# Month 7")&&["Current / 当前：**M7 4050 min**, Batch-27 PR2","Current / 当前：**M7 3870 min**, Batch-25 PR2","## Batch-27 PR2","3870→4050","44820→45180","420→600","30+25+50+40+35=180","45180=44820+360","1e3f23f0534a5f3d84170efd2f01e0dc7f57a4e8"].every(x=>p7.includes(x)),"b27p2 month-7 plan header");
   ok(p9.startsWith("# Month 9")&&["Current / 当前：**M9 4470 min**, Batch-27 PR2","Current / 当前：**M9 4290 min**, Batch-23 PR3","## Batch-27 PR2","4290→4470","44820→45180","180→360","30+25+50+40+35=180","45180=44820+360","1e3f23f0534a5f3d84170efd2f01e0dc7f57a4e8","M9 = 4470 is 90 min above current heaviest M6 = 4380"].every(x=>p9.includes(x)),"b27p2 month-9 plan header");
@@ -11748,13 +11748,13 @@ print("protocol pass")
   ok(cur.match(/slug: "intervention-logging"[\s\S]*?minutes: (\d+)/)?.[1]==="570","b27p3 curriculum: intervention-logging 570");
   ok(cur.includes('id: "sera-relabel"')&&!/id: "b27p3/.test(cur),"b27p3 curriculum: task id is not bNpN");
   ok((()=>{const m=cur.match(/const month10Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4650,"b27p3 curriculum: M10 4470");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b27p3 curriculum: 45360 minutes");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b27p3 curriculum: 45360 minutes");
   const p10=read("docs/notes/month-10-plan.md");
   ok(p10.startsWith("# Month 10")&&["Current / 当前：**M10 4470 min**, Batch-27 PR3","Current / 当前：**M10 4290 min**, Batch-26 PR3","## Batch-27 PR3","4290→4470","45180→45360","390→570","30+25+50+40+35=180","45360=45180+180","d398b3533e5b3f3fc44534085b5946c576fa9f4e","M10 = 4470 stands equal with M9 = 4470, 90 min above current heaviest M6 = 4380"].every(x=>p10.includes(x)),"b27p3 month-10 plan header");
   const src=read("docs/notes/batch-27-pr3-sources.md");
   ok(["d398b3533e5b3f3fc44534085b5946c576fa9f4e","45180","45360","d7109a869d27a87f7d3cae8384de2d9861d60c897820973c7b366ce00e77d083","fe1a52cc667cafe29407b2b948c412675dfb9f66a60686a8fdd73a02473f9771","2026-11-20 14:13:07 Asia/Shanghai","f86f5694016e75deec905c877a87b5c80e253939da9df3f74c06cb8607ab8fc8","0.0000+-0.0000","-6.0000+-0.0000","0.4583+-0.0000","1.4400+-0.0000","No lock relaxed","本页未运行","以论文为准","not adopted","no Comments header","no `arxiv:comment`","M10 = 4470 stands equal with M9 = 4470, 90 min above current heaviest M6 = 4380","no corresponding-author mark"].every(x=>src.includes(x)),"b27p3 sources note");
   ok(!PROCESS.test(seraPy)&&!PROCESS.test(seraEx),"b27p3 new toy and expected: no process labels");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b27p3 README site minutes (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b27p3 README site minutes (en + zh)");
   console.log("sera-autonomous-relabel PR3: SeRA set-valued relabeling, and M10 4470 / M9 4470 / M6 4380 / site 45360 locked");
 }
 
@@ -11818,13 +11818,13 @@ print("protocol pass")
   ok((()=>{const m=cur.match(/const month9Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4650,"b28p1 curriculum: M9 still 4470");
   ok((()=>{const m=cur.match(/const month10Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4650,"b28p1 curriculum: M10 still 4470");
   ok((()=>{const m=cur.match(/const month6Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4380,"b28p1 curriculum: M6 still 4380");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b28p1 curriculum: 45900 minutes");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b28p1 curriculum: 45900 minutes");
   const p8=read("docs/notes/month-8-plan.md");
   ok(p8.startsWith("# Month 8")&&["Current / 当前：**M8 4530 min**, Batch-28 PR1","Current / 当前：**M8 4350 min**, Batch-25 PR2","## Batch-28 PR1","4350→4530","45360→45540","600→780","30+25+50+40+35=180","06f937610f42489334ac3652197205e190d0c456"].every(x=>p8.includes(x)),"b28p1 month-8 plan header");
   const src=read("docs/notes/batch-28-pr1-sources.md");
   ok(["06f937610f42489334ac3652197205e190d0c456","45360","45540","ff4685bc19bf0f9c390aa3cf19cf66bdadc3d649ce6ce87cd93008e8d57923b7","b208108a52b28875955d55e978c9b089ebb0a1eabe4fe97a70a456350f3848d5","2454e14a7a56a3ddcfb9b02067b22fd1ac0aeb4ad33d770e6d6ec0df6d252ff0","0c728e72062485b7a584d87c05fc66d4e4394f0efe80ff78364108a3c249d3dd","2026-11-20 16:03:43 Asia/Shanghai","controller_manger","enforce_command_limits","tba","No lock relaxed"].every(x=>src.includes(x)),"b28p1 sources note");
   ok(!PROCESS.test(satPy)&&!PROCESS.test(satEx),"b28p1 new toy and expected: no process labels");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b28p1 README site minutes (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b28p1 README site minutes (en + zh)");
   ok(read("src/lib/resources.ts").includes('"ros2-control-cm-userdoc": {')&&read("src/lib/resources.ts").includes('"ros2-control-joint-saturation-limiter": {'),"b28p1 new resources present");
   console.log("joint-saturation-limiter PR1: JointLimiter enable-scope and coupled saturation, and M8 4530 / M9 4470 / M10 4470 / M11 4530 / M6 4380 / site 45720 locked");
 }
@@ -11881,12 +11881,12 @@ print("protocol pass")
   ok((()=>{const m=cur.match(/const month9Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4650,"b28p2 curriculum: M9 still 4470");
   ok((()=>{const m=cur.match(/const month10Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4650,"b28p2 curriculum: M10 still 4470");
   ok((()=>{const m=cur.match(/const month6Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4380,"b28p2 curriculum: M6 still 4380");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b28p2 curriculum: 45900 minutes");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b28p2 curriculum: 45900 minutes");
   const p11=read("docs/notes/month-11-plan.md");
   ok(p11.startsWith("# Month 11")&&["Current / 当前：**M11 4530 min**, Batch-28 PR2","Current / 当前：**M11 4350 min**, Batch-24 PR3","## Batch-28 PR2","4350→4530","45540→45720","480→660","30+25+50+40+35=180","fd382df872d123ee4ba78332f91cb8773e46a058"].every(x=>p11.includes(x)),"b28p2 month-11 plan header");
   const src=read("docs/notes/batch-28-pr2-sources.md");
   ok(["fd382df872d123ee4ba78332f91cb8773e46a058","45540","45720","3c8950f3ffd5b106e26880ade44b4ae8719113fe1696dc66b7592180d92cf9ed","e8a36f869d17a0ffc545ae89295f97e8e87f69eef5739a08664a0595656043b3","27221a07f3f0f4f08fc3cad3468ffea41046811293ebac453033c4d5d7e52d44","2026-11-20 17:01:41 Asia/Shanghai","foc_current_torque_mode","No lock relaxed","joint-heaviest"].every(x=>src.includes(x)),"b28p2 sources note");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b28p2 README site minutes (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b28p2 README site minutes (en + zh)");
   ok(read("src/lib/resources.ts").includes('"simplefoc-foc-current-torque": {')&&read("src/lib/resources.ts").includes("https://docs.simplefoc.com/foc_current_torque_mode"),"b28p2 new resource present");
   console.log("foc-dq-decoupling PR2: SimpleFOC current-mode d/q feedforward, and M11 4530 / M8 4530 / M9 4470 / M10 4470 / M6 4380 / site 45720 locked");
 }
@@ -11963,13 +11963,13 @@ print("protocol pass")
   ok((()=>{const m=cur.match(/const month2Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4470,"b29p1 curriculum: M2 still 4110");
   ok((()=>{const m=cur.match(/const month8Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4710,"b29p1 curriculum: M8 still 4530");
   ok((()=>{const m=cur.match(/const month11Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4710,"b29p1 curriculum: M11 still 4530");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b29p1 curriculum: 45900 minutes");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b29p1 curriculum: 45900 minutes");
   ok(/No lock was jumped to 46080/.test(read("docs/notes/batch-29-pr1-sources.md")),"b29p1 sources note still records that H1 did not jump live totals to 46080");
   const p1=read("docs/notes/month-1-plan.md");
   ok(p1.startsWith("# Month 1")&&["Current / 当前：**M1 3090 min**, Batch-29 PR1","Current / 当前：**M1 2910 min**, Batch-22 PR1","## Batch-29 PR1","2910→3090","45720→45900","390→570","30+25+50+40+35=180","5dec4b5b09ba627d44f4702cc589793d7e6bac0f"].every(x=>p1.includes(x)),"b29p1 month-1 plan header");
   const src=read("docs/notes/batch-29-pr1-sources.md");
   ok(["5dec4b5b09ba627d44f4702cc589793d7e6bac0f","45720","45900","40643fc21df5c477d02bd580ce6871fef849ef5efeeba200e221a7b41b27c28c","8bd78d13521c96a254c1de450e9e5aacf2ce50f0095ad30bb336ef357ca74610","wiki-ydelta","2026-11-20 18:49:31 Asia/Shanghai","1369326226"].every(x=>src.includes(x)),"b29p1 sources note");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b29p1 README site minutes (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b29p1 README site minutes (en + zh)");
   ok(read("examples/month-1/ohms-law/thevenin_loaded_divider_toy.py").includes("Synthetic Thevenin / Norton")&&read("examples/month-1/ohms-law/superposition_linear_circuit_toy.py").includes("Synthetic superposition theorem"),"b29p1 existing ohms-law toys not rewritten");
   console.log("ydelta-network-reduction PR1: official Δ↔Y vs series-parallel-only, and M1 3090 / M2 4110 / M8 4530 / M11 4530 / site 45900 locked");
 }
@@ -12051,12 +12051,12 @@ print("protocol pass")
   ok((()=>{const m=cur.match(/const month2Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4470,"b29p2 curriculum: M2 4290");
   ok((()=>{const m=cur.match(/const month8Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4710,"b29p2 curriculum: M8 still 4530");
   ok((()=>{const m=cur.match(/const month11Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4710,"b29p2 curriculum: M11 still 4530");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b29p2 curriculum: site 46080");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b29p2 curriculum: site 46080");
   const p2=read("docs/notes/month-2-plan.md");
   ok(p2.startsWith("# Month 2")&&["Current / 当前：**M2 4290 min**, Batch-29 PR2","Current / 当前：**M2 4110 min**, Batch-24 PR2","## Batch-29 PR2","4110→4290","45900→46080","6c79742822f4554b13715cc6d077891d2aac0fca","46 080"].every(x=>p2.includes(x)),"b29p2 month-2 plan header");
   const src=read("docs/notes/batch-29-pr2-sources.md");
   ok(["6c79742822f4554b13715cc6d077891d2aac0fca","45900","46080","5c37adca533d49aef945039bfb46ca6195475f7596ed507a7fabd6f6b71470ab","4b931fc03c0ffd64d2c27c03e52c9defa8508fdae6d80c7b9a76a732c6c876e4","2026-11-26 09:44:10 Asia/Shanghai","esp-idf-s3-rmt","a5e3fadff9827a5322672fb668988fd37e82bb000a09312bd80e98e90b820aae","No lock relaxed","Post-first-run disclosures","Mismatch with §9"].every(x=>src.includes(x)),"b29p2 sources note");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b29p2 README site minutes (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b29p2 README site minutes (en + zh)");
   ok(read("examples/month-2/esp32/freertos_priority_toy.py").includes("FreeRTOS")&&read("examples/month-2/esp32/esp32_light_deep_sleep_toy.py").includes("Light-sleep vs Deep-sleep"),"b29p2 existing esp32 toys not rewritten");
   console.log("rmt-symbol-vs-bitbang PR2: official RMT symbol/encoder vs bit-bang stretch, and M1 3090 / M2 4290 / M8 4530 / M11 4530 / site 46080 locked");
 }
@@ -12137,13 +12137,13 @@ print("protocol pass")
   ok((()=>{const m=cur.match(/const month2Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4470,"b30p1 curriculum: M2 still 4290");
   ok((()=>{const m=cur.match(/const month8Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4710,"b30p1 curriculum: M8 still 4530");
   ok((()=>{const m=cur.match(/const month11Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4710,"b30p1 curriculum: M11 still 4530");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b30p1 curriculum: site 46260");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b30p1 curriculum: site 46260");
   ok(/No lock was jumped to 46440/.test(read("docs/notes/batch-30-pr1-sources.md")),"b30p1 sources note records that H1 did not jump live totals to 46440");
   const p1=read("docs/notes/month-1-plan.md");
   ok(p1.startsWith("# Month 1")&&["Current / 当前：**M1 3270 min**, Batch-30 PR1","Current / 当前：**M1 3090 min**, Batch-29 PR1","Current / 当前：**M1 2910 min**, Batch-22 PR1","## Batch-30 PR1","3090→3270","46080→46260","330→510","30+25+50+40+35=180","49a7c23a80ec9d497129ba346047271613b88d92"].every(x=>p1.includes(x)),"b30p1 month-1 plan header");
   const src=read("docs/notes/batch-30-pr1-sources.md");
   ok(["49a7c23a80ec9d497129ba346047271613b88d92","46080","46260","fbcc210c825b949d38206969a890e9a7ef2d32cf0d5590728dcb8b8820ebdafd","b981b3f75fe99977a20b1758b70d5ddcf047ac4b9db6b551ca8746ab65e75d05","python-time","2026-11-26 11:32:14 Asia/Shanghai","2026-11-26 11:38:27 Asia/Shanghai","No lock relaxed","Post-first-run disclosures","Mismatch with §9"].every(x=>src.includes(x)),"b30p1 sources note");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b30p1 README site minutes (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b30p1 README site minutes (en + zh)");
   ok(read("examples/month-1/python-terminal/nyquist_aliasing_toy.py").includes("Synthetic Nyquist / aliasing toy"),"b30p1 existing Nyquist toy not rewritten");
   ok(read("examples/month-1/python-terminal/log.py").includes('datetime.now(timezone.utc).isoformat(timespec="seconds")'),"b30p1 log.py UTC stamp untouched");
   ok(read("examples/month-1/python-terminal/ohm.py").includes("command-line Ohm's law")&&read("examples/month-1/python-terminal/resistors.py").includes("Resistor"),"b30p1 ohm.py and resistors.py not rewritten");
@@ -12231,12 +12231,12 @@ print("protocol pass")
   ok((()=>{const m=cur.match(/const month9Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4650,"b30p2 curriculum: M9 still 4470");
   ok((()=>{const m=cur.match(/const month10Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4650,"b30p2 curriculum: M10 still 4470");
   ok((()=>{const m=cur.match(/const month11Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4710,"b30p2 curriculum: M11 still 4530");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b30p2 curriculum: site 46440");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b30p2 curriculum: site 46440");
   const p2=read("docs/notes/month-2-plan.md");
   ok(p2.startsWith("# Month 2")&&["Current / 当前：**M2 4470 min**, Batch-30 PR2","Current / 当前：**M2 4290 min**, Batch-29 PR2","Current / 当前：**M2 4110 min**, Batch-24 PR2","## Batch-30 PR2","4290→4470","46260→46440","330→510","30+25+50+40+35=180","d261e9f0097f53a9a837923d01a79436541d52d2","46 440"].every(x=>p2.includes(x)),"b30p2 month-2 plan header");
   const src=read("docs/notes/batch-30-pr2-sources.md");
   ok(["d261e9f0097f53a9a837923d01a79436541d52d2","46260","46440","fb84858d0b12c695a12b13f0c74b962d81210247d440c7a24c0ed23dfabfdfaf","7ffe44c9876397025b00c04295eac9feef503049dd5de31ab212d52b5853a283","atmega328p-input-capture","2026-11-26 12:33:53 Asia/Shanghai","2026-11-26 12:28:26 Asia/Shanghai","No lock relaxed","Post-first-run disclosures","Mismatch with §9","wrong ICES only"].every(x=>src.includes(x)),"b30p2 sources note");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b30p2 README site minutes (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b30p2 README site minutes (en + zh)");
   ok(read("examples/month-2/timing-interrupts/hw_wdt_kick_toy.py").includes("WDT")||read("examples/month-2/timing-interrupts/hw_wdt_kick_toy.py").length>0,"b30p2 existing WDT toy not deleted");
   ok(read("examples/month-2/expected/hw_wdt_kick_toy.txt").length>0,"b30p2 existing WDT expected present");
   console.log("timer1-input-capture-vs-poll PR2: official §15.6 input-capture contract, and M1 3270 / M2 4470 / M8 4530 / M11 4530 / site 46440 locked");
@@ -12313,12 +12313,12 @@ print("protocol pass")
   ok((()=>{const m=cur.match(/const month2Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4470,"b31p1 curriculum: M2 still 4470");
   ok((()=>{const m=cur.match(/const month8Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4710,"b31p1 curriculum: M8 still 4530");
   ok((()=>{const m=cur.match(/const month11Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4710,"b31p1 curriculum: M11 still 4530");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b31p1 curriculum: site 46620");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b31p1 curriculum: site 46620");
   const p1=read("docs/notes/month-1-plan.md");
   ok(p1.startsWith("# Month 1")&&["Current / 当前：**M1 3450 min**, Batch-31 PR1","Current / 当前：**M1 3270 min**, Batch-30 PR1","Current / 当前：**M1 3090 min**, Batch-29 PR1","Current / 当前：**M1 2910 min**, Batch-22 PR1","## Batch-31 PR1","3270→3450","46440→46620","540→720","30+25+50+40+35=180","223e6cdf2b125048dc8c35b85cab7f4adcebf879"].every(x=>p1.includes(x)),"b31p1 month-1 plan header");
   const src=read("docs/notes/batch-31-pr1-sources.md");
   ok(["223e6cdf2b125048dc8c35b85cab7f4adcebf879","46440","46620","c2c9b4eb391ee0c861ff6ff5698cc94f2bbddb3b55bdc23be347d6ea8c40cb62","4eda5d64cda840936c444b6e324e8b121ca0835327dfc85fb355f7acd1fd5e43","426a2ce072666a6fba172c86e81897458d6521ee2097de469715485e6b54247a","4445412921d019ea75601cfd0f81939ca3ade00a514626ef67358bbc16a8cdb7","nist-uncertainty-typea","2026-11-26 14:52:20 Asia/Shanghai","2026-11-26 14:41:43 Asia/Shanghai","2905a8b2d685dcdb3249efae3f26c5ad4b0df8f1beb21eab0f2eb43692bee5d9","No lock relaxed","Post-first-run disclosures","Mismatch with §9","s(\\bar X)"].every(x=>src.includes(x)),"b31p1 sources note");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b31p1 README site minutes (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b31p1 README site minutes (en + zh)");
   ok(read("examples/month-1/bench-multimeter/dmm_uncertainty_toy.py").length>0,"b31p1 existing Type-B toy not deleted");
   ok(read("examples/month-1/expected/dmm_uncertainty_toy.txt").length>0,"b31p1 existing Type-B expected present");
   ok(read("examples/month-1/bench-multimeter/kelvin_four_wire_sense_toy.py").length>0,"b31p1 existing Kelvin toy not deleted");
@@ -12398,12 +12398,12 @@ print("protocol pass")
   ok((()=>{const m=cur.match(/const month1Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===3450,"b33p1 curriculum: M1 still 3450");
   ok((()=>{const m=cur.match(/const month8Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4710,"b33p1 curriculum: M8 4710");
   ok((()=>{const m=cur.match(/const month11Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4710,"b33p1 curriculum: M11 still 4530");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b33p1 curriculum: site 46800");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b33p1 curriculum: site 46800");
   const p8=read("docs/notes/month-8-plan.md");
   ok(p8.startsWith("# Month 8")&&["Current / 当前：**M8 4710 min**, Batch-33 PR1","Current / 当前：**M8 4530 min**, Batch-28 PR1","Current / 当前：**M8 4350 min**, Batch-25 PR2","## Batch-33 PR1","360→540","4530→4710","46620→46800","30+25+50+40+35=180","1257ad6dc71118c2c6b7a7ad7af9a302a05300ff"].every(x=>p8.includes(x)),"b33p1 month-8 plan header");
   const src=read("docs/notes/batch-33-pr1-sources.md");
   ok(["1257ad6dc71118c2c6b7a7ad7af9a302a05300ff","46620","46800","12b5e8ba4eb5665501a16f0d9e050552a1149f56","481f8a8402f5faa5c8bbc8584204cfc3336cdb0687213c89db6ea8a448625873","328efa6b8963612a5cca6988d4d0d4f2065686daea6e8d7f574ee7edb865e74a","0e0ebef5fb0c25c7b1a6bcc1858e47e427ed1b08f90aa10c34cc1f595f71513a","a3def19ff0eb8c3921b9230f3b9d59033668df23e79fa108252c79e556850f04","abe11949fb4d9418d3c6e8d299b298b80e358c036fe7dfd2334cb9a0f664795b","98e812e995be00bec720ff3389e49240e23bc204","2026-11-26 20:04:37 Asia/Shanghai","2026-11-26 19:58:31","3a7d4e1bdc2e9688bb6cc0dfd537646e1fba0357918ea5320156ebb2cbf9ddd5","No lock relaxed","Post-first-run disclosures","Mismatch with §9","essentially unplayable","ahead_by"].every(x=>src.includes(x)),"b33p1 sources note");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b33p1 README site minutes (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b33p1 README site minutes (en + zh)");
   ok(sha(read("examples/month-8/robot-devops/bag_stats.py"))==="2e22bb70d0a8c0e47bd51b5b6fbd7347c564cdc03159fbeaf61872cbd1c47031","b33p1 existing bag_stats.py byte-identical");
   ok(sha(read("examples/month-8/expected/bag_stats.txt"))==="6bec9ef00f3f9389483a54a48e65260eee89f25635fa359877bb2035240eeb41","b33p1 existing bag_stats expected byte-identical");
   ok(sha(read("examples/month-8/robot-devops/bag_qos_accept_toy.py"))==="4145e93e3f85112ef77feb4d49a028f993ca07159002cc2d218a603d39a075dd","b33p1 existing bag_qos_accept_toy.py byte-identical");
@@ -12487,11 +12487,11 @@ print("protocol pass")
   ok((()=>{const m=cur.match(/const month8Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4710,"b35p1 curriculum: M8 still 4710");
   ok((()=>{const m=cur.match(/const month9Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4650,"b35p1 curriculum: M9 4650");
   ok((()=>{const m=cur.match(/const month11Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4710,"b35p1 curriculum: M11 still 4530");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b35p1 curriculum: site 46980");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b35p1 curriculum: site 46980");
   const p9=read("docs/notes/month-9-plan.md");
   ok(p9.startsWith("# Month 9")&&["Current / 当前：**M9 4650 min**, Batch-35 PR1","Current / 当前：**M9 4470 min**, Batch-27 PR2","Current / 当前：**M9 4290 min**, Batch-23 PR3","## Batch-35 PR1","630→810","4470→4650","46800→46980","30+25+50+40+35=180","fa45df7fb7ed2855154688a41d2d42439a5fcd65"].every(x=>p9.includes(x)),"b35p1 month-9 plan header");
   ok(["fa45df7fb7ed2855154688a41d2d42439a5fcd65","46800","46980","e8d5ac9aa1b391be72843d4942676c1f53ba7765","c02d538cccb50d8fb65fc0ccf1594625bbf0020de87a8fe192b9f67d0203fa56","d817606038b26e38186aa8f1d14565993901d131362c5a68cb3e49e7e46c4faf","8a342432bf1eef96413bd30bea613eb3b6c82b50","1c637126c7c96dac713a11b2caae9cb818d66b679986dffae6929f06f8e78815","142a9e134604aba63bf68f9eab2a27cde6fc45ac5cf68d80211fef45fdbeebf0","2026-12-01 10:25:38 Asia/Shanghai"].every(x=>p9.includes(x)),"b35p1 month-9 plan pins and first-run facts");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b35p1 README site minutes (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b35p1 README site minutes (en + zh)");
   ok(sha(read("examples/month-9/effort-admittance/ft_bias_gravity_toy.py"))==="f06a1e6e4b31fa80e4e642b9e0bb825a5802132afdb611b705bc425e15dbc07e","b35p1 existing ft_bias_gravity_toy.py byte-identical");
   ok(sha(read("examples/month-9/expected/ft_bias_gravity_toy.txt"))==="aab7b70dc4a2e7260eae2e9faad8fd655f309224b4f5979600c867c85a3076c8","b35p1 existing ft_bias_gravity expected byte-identical");
   ok(sha(read("examples/month-9/effort-admittance/admittance_1d.py"))==="40f834a3d26d471010dadea0a4b390d31258d1692597d836bf37dd0e5b291b46","b35p1 existing admittance_1d.py byte-identical");
@@ -12575,11 +12575,11 @@ print("protocol pass")
   ok((()=>{const m=cur.match(/const month9Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4650,"b36p1 curriculum: M9 still 4650");
   ok((()=>{const m=cur.match(/const month10Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4650,"b36p1 curriculum: M10 4650");
   ok((()=>{const m=cur.match(/const month11Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4710,"b36p1 curriculum: M11 still 4530");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b36p1 curriculum: site 47160");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b36p1 curriculum: site 47160");
   const p10=read("docs/notes/month-10-plan.md");
   ok(p10.startsWith("# Month 10")&&["Current / 当前：**M10 4650 min**, Batch-36 PR1","Current / 当前：**M10 4470 min**, Batch-27 PR3","Current / 当前：**M10 4290 min**, Batch-26 PR3","## Batch-36 PR1","450→630","4470→4650","46980→47160","30+25+50+40+35=180","23f15c79270e254c7417e8c5e3651df491804b24"].every(x=>p10.includes(x)),"b36p1 month-10 plan header");
   ok(["23f15c79270e254c7417e8c5e3651df491804b24","46980","47160","aa2cdaeffedf0919f8a9e3ca26fa21d5fdbb3cea","5ab3dde026681564fdc4f37b19e4a9c3bdae8b87232bf4cc5d364ac9ac08ea9e","e789cd59a7e1ae4e896a584981ccf4dfe6456bc9dde404cd594b0bd9ddc847f1","a6030b6dcb05394741cf97fa13222055d63b6564561ef44cfeb65128002ec3c2","2026-12-01 12:39:58 Asia/Shanghai"].every(x=>p10.includes(x)),"b36p1 month-10 plan pins and first-run facts");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b36p1 README site minutes (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b36p1 README site minutes (en + zh)");
   ok(sha(read("examples/month-10/vla-rl-finetune/advantage_filter_toy.py"))==="9437d0293ef70e0b9156229680d55237be14c2ec9df2dc98cb1c48a69d9bb762","b36p1 existing advantage_filter_toy.py byte-identical");
   ok(sha(read("examples/month-10/expected/advantage_filter_toy.txt"))==="3fb2c46186de36ba78f1a3b737e7b4e887efec95f58b7f1b3351c8aff371a890","b36p1 existing advantage_filter expected byte-identical");
   ok(sha(read("examples/month-10/vla-rl-finetune/cal_conrft_offline_toy.py"))==="ccbd096431c7e6c46db7737ea9bb8d30557c1fe64f2d426d29229f6729da9f5d","b36p1 existing cal_conrft_offline_toy.py byte-identical");
@@ -12660,16 +12660,114 @@ print("protocol pass")
   ok((()=>{const m=cur.match(/const month9Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4650,"b37p1 curriculum: M9 still 4650");
   ok((()=>{const m=cur.match(/const month10Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4650,"b37p1 curriculum: M10 still 4650");
   ok((()=>{const m=cur.match(/const month11Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4710,"b37p1 curriculum: M11 4710");
-  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47340,"b37p1 curriculum: site 47340");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b37p1 curriculum: site 47340");
   const p11=read("docs/notes/month-11-plan.md");
   ok(p11.startsWith("# Month 11")&&["Current / 当前：**M11 4710 min**, Batch-37 PR1","Current / 当前：**M11 4530 min**, Batch-28 PR2","Current / 当前：**M11 4350 min**, Batch-24 PR3","## Batch-37 PR1","420→600","4530→4710","47160→47340","30+25+50+40+35=180","b6ccee76326499958759276b419cdf1504b2a341"].every(x=>p11.includes(x)),"b37p1 month-11 plan header");
   ok(["b6ccee76326499958759276b419cdf1504b2a341","47160","47340","7d67965063e2debda16cbb7583157387872bc63f11d311b4d1515726c3fc0135","09f023007dddb52e1090da473037301dcf9b9e95e6429342c2f6368262dd3cf4","2026-12-01 14:41:22 Asia/Shanghai","no longer uniquely heaviest"].every(x=>p11.includes(x)),"b37p1 month-11 plan pins and first-run facts");
-  ok(/47 340/.test(read("README.md"))&&/约 47 340 分钟/.test(read("README.md")),"b37p1 README site minutes (en + zh)");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b37p1 README site minutes (en + zh)");
   ok(sha(read("examples/month-11/tactile-sensing/tactile_marker_toy.py"))==="41460712f3210148ca238dfecda25089ffccead46c6b3d618f5449d3b8a2ce35","b37p1 existing tactile_marker_toy.py byte-identical");
   ok(sha(read("examples/month-11/expected/tactile_marker_toy.txt"))==="fbb75fba12a82692117bbfa326d8f267fd2b3c992adcfdfdc7f4077892a7da16","b37p1 existing tactile_marker expected byte-identical");
   ok(sha(read("examples/month-11/tactile-sensing/tactile_debias_recal_toy.py"))==="781cd5a40b1f399628f31ff04427464b05aef8f5d644488834a1180556d77aa6","b37p1 existing tactile_debias_recal_toy.py byte-identical");
   ok(sha(read("examples/month-11/expected/tactile_debias_recal_toy.txt"))==="655d71321dd1470eed34d7efc6f4b1f9f4aae4170cf9c04e13a87f7d8da36079","b37p1 existing tactile_debias_recal expected byte-identical");
   console.log("3dcal-table-ii-probing PR1: official Table II / Type 1 / Type 2 / Overall and 20% / 240 / 0.5 mm guideline, and M1 3450 / M8 4710 / M9 4650 / M10 4650 / M11 4710 / site 47340 locked");
+}
+
+
+
+// Batch-38 PR1: official SAC Eq. 1-4, alpha / reward-scale subsumption, and Tables 1-2 on rl-manipulation-sim.
+{
+  const read = p => readFileSync(join(root,p),"utf8");
+  const {createHash}=require("crypto"); const sha=s=>createHash("sha256").update(s).digest("hex");
+  const cur = read("src/lib/curriculum.ts");
+  const env={...process.env,PYTHONDONTWRITEBYTECODE:"1"};
+  execFileSync("python3",[join(root,"tools/test_b38p1_sac_objective_tables_toy.py")],{cwd:root,encoding:"utf8",env,stdio:"pipe"});
+  ok(true,"b38p1 independent tests tools/test_b38p1_sac_objective_tables_toy.py pass");
+  const file="examples/month-7/rl-manipulation-sim/sac_objective_tables_toy.py";
+  const py=read(file);
+  const expected=read("examples/month-7/expected/sac_objective_tables_toy.txt").replace(/\n$/,"");
+  ok(execFileSync("python3",[join(root,file)],{cwd:root,encoding:"utf8",env}).trim()===expected,"b38p1 sac_objective_tables_toy: actual expected output");
+  ok(sha(read("examples/month-7/expected/sac_objective_tables_toy.txt"))==="977a8b19eb24083518d1b4b50ab26ac2c4b04a9661d223ee1d0cf535dad00322","b38p1 expected sha256 frozen");
+  for (const x of [
+    "work_plan 30+25+50+40+35=180",
+    "official_eq3_has_visible_alpha false",
+    "table1 optimizer Adam",
+    "table1 learning_rate 3 · 10⁻⁴",
+    "table1 discount_gamma 0.99",
+    "table1 replay_buffer 10⁶",
+    "table1 SAC tau 0.005",
+    "table1 SAC_hard_target_update interval 1000",
+    "table1 SAC_hard_target_update gradient_steps_except_humanoids 4",
+    "table1 SAC_hard_target_update gradient_steps_humanoids 1",
+    "table2 Hopper-v1  3  5",
+    "table2 Humanoid-v1  17  20",
+    "table2 Humanoid (rllab)  21  10",
+    "table2 distinct_reward_scales 5 10 20",
+    "hand_calc official_soft_V=0.5000*(2.0000-ln(0.5000))+0.5000*(0.0000-ln(0.5000))=1.6931",
+    "hand_calc dropped_entropy_V=0.5000*2.0000+0.5000*0.0000=1.0000",
+    "predeclared_lose treating_her_toy_q_learning_step_size_alpha_0.35_as_paper_temperature_alpha is false: held",
+    "predeclared_lose treating_later_default_alpha_0.2_or_uncited_automatic_temperature_as_official_table_1_or_2 is false: held",
+    "predeclared_lose dropping_entropy_term_and_calling_V_official_eq3_soft_value is false: held",
+    "predeclared_lose treating_table2_reward_scale_5_as_universal is false: held",
+  ]) ok(expected.includes(x),`b38p1 sac_objective_tables_toy: printed line ${x}`);
+  ok(!/^\s*(import|from)\s+(numpy|scipy|torch|pandas|control|lerobot)/m.test(py),"b38p1 sac_objective_tables_toy: stdlib only");
+  ok(py.includes("TABLE1_SAC_TAU")&&py.includes("WORK_PLAN")&&py.includes("手算")&&py.includes("本页未运行"),"b38p1 sac_objective_tables_toy: official Table 1 constants, work plan, 手算, 本页未运行");
+  ok(py.includes("not presented as new")&&py.includes("does not run SAC"),"b38p1 sac_objective_tables_toy: does not present the paper as new or claim a run");
+  ok(!py.includes("1812.05905")&&!expected.includes("1812.05905"),"b38p1 sac_objective_tables_toy: no 1812.05905 invention");
+  const harness=read("examples/month-7/check.sh");
+  ok(harness.includes("rl-manipulation-sim/sac_objective_tables_toy.py")&&harness.includes("sac_objective_tables_toy.txt"),"b38p1 sac_objective_tables_toy: month harness compares expected");
+  ok(harness.indexOf("potential_based_shaping_toy")<harness.indexOf("sac_objective_tables_toy")&&harness.indexOf("sac_objective_tables_toy")<harness.indexOf("exit $fail"),"b38p1 hook immediately before exit $fail after existing host hooks");
+  ok(cur.match(/slug: "rl-manipulation-sim"[\s\S]*?minutes: (\d+)/)?.[1]==="780","b38p1 curriculum: rl-manipulation-sim 780");
+  ok(cur.includes("sac_objective_tables_toy")&&cur.includes('id: "sac-eq1-tables"'),"b38p1 curriculum: task names toy and sac-eq1-tables wired");
+  ok(cur.includes('id: "sac-eq1-tables"')&&!/id: "b38p1/.test(cur)&&!/^b\d+p\d+$/.test("sac-eq1-tables"),"b38p1 curriculum: new task id is not bNpN");
+  const PROCESS=/\bbatch\b|\bPR ?\d+\b|sources? notes?\b|来源说明|来源笔记|this batch|本批|this round|本轮|polish|\b[bB]\d{1,2}p(?:\d|ol)\b/i;
+  const prefixSha={en:"9435b664e8bbd7a74f446620d4bec6b20b59bc8e3af5a817441e7f06269e59f0",zh:"aa2d5fd68b9e4fbeffe129e886d51ffa4288e94446790791b3e013d3ae0cb776"};
+  for (const lang of ["en","zh"]) {
+    const mdPath=`src/content/m7/rl-manipulation-sim/${lang}.mdx`;
+    const md=read(mdPath);
+    const summary=md.lastIndexOf("<Summary>");
+    ok(summary>0&&summary===md.lastIndexOf("<Summary>")&&md.slice(md.indexOf("</Summary>")+"</Summary>".length).trim()==="",`b38p1 ${mdPath}: sole whole-lesson Summary ends page`);
+    const headAt=md.indexOf(lang==="en"?"## Official Eq. (1)–(4), temperature α, and Tables 1–2":"## 官方 Eq. (1)–(4)、温度 α 与 Table 1–2");
+    ok(headAt>0&&headAt<summary,`b38p1 ${mdPath}: new section before Summary`);
+    const sec=md.slice(headAt,summary);
+    ok(sec.includes(py)&&sec.includes(expected)&&sec.includes(`<CodeSource path="${file}" />`),`b38p1 ${mdPath}: exact source/stdout in section`);
+    ok(sec.includes('<Resource id="sac-paper" />'),`b38p1 ${mdPath}: Resource sac-paper in section`);
+    ok(sec.includes('<SimOutput source="model">')&&/```text/.test(sec),`b38p1 ${mdPath}: SimOutput model with text fence`);
+    const ex=(sec.match(/^### (?:Exercises|练习)/m)?(sec.split(/^### (?:Exercises|练习)/m)[1]||""):"").match(/^\d+\./gm)||[];
+    ok(ex.length===5,`b38p1 ${mdPath}: five exercises after output`);
+    const prose=sec.replace(/```[\s\S]*?```/g,"");
+    ok(!PROCESS.test(prose)&&!PROCESS.test(py)&&!PROCESS.test(expected),`b38p1 ${mdPath}: no process labels in new section / toy / expected`);
+    ok(sec.includes("30+25+50+40+35=180"),`b38p1 ${mdPath}: work plan minutes`);
+    ok(!/：\*\*|\*\*：/.test(sec),`b38p1 ${mdPath}: no ** glued to a full-width colon`);
+    ok((lang==="en"?prose.includes("already cites Haarnoja")&&prose.includes("already gives a one-sentence")&&prose.includes("does not present SAC, Haarnoja, or 1801.01290 as new"):prose.includes("本页已经引用 Haarnoja")&&prose.includes("并已写出一句")&&prose.includes("不把 SAC、Haarnoja 或 1801.01290 写成新内容")),`b38p1 ${mdPath}: cross-reference to L12; SAC not presented as new`);
+    ok(prose.includes("Eq. (1)")&&prose.includes("Eq. (2)")&&prose.includes("Eq. (3)")&&prose.includes("Eq. (4)")&&prose.includes("≜")&&prose.includes("3 · 10⁻⁴")&&prose.includes("0.99")&&prose.includes("10⁶")&&prose.includes("0.005")&&prose.includes("Humanoid-v1"),`b38p1 ${mdPath}: official Eq. 1-4 / typography / Tables 1-2`);
+    ok(!prose.includes("1812.05905"),`b38p1 ${mdPath}: no 1812.05905 invention`);
+    const prefix=md.split("\n").slice(0,1377).join("\n")+"\n";
+    ok(sha(prefix)===prefixSha[lang],`b38p1 ${mdPath}: exact prefix through L1377`);
+    ok(md.split("\n")[11]===(lang==="en"?"On-policy methods such as PPO update from data collected by the **current** policy. Off-policy methods such as <Term id=\"sac\">SAC</Term> (Haarnoja et al., arXiv 1801.01290) reuse a replay buffer — Soft Actor-Critic is listed in Stable-Baselines3 as \"Off-Policy Maximum Entropy Deep Reinforcement Learning with a Stochastic Actor.\" One sentence of contrast is enough for this page: when samples are expensive, off-policy reuse helps; when you already have thousands of parallel envs, on-policy PPO is often enough.":"On-policy 方法（如 PPO）用**当前**策略采的数据更新。Off-policy 方法（如 <Term id=\"sac\">SAC</Term>，Haarnoja 等，arXiv 1801.01290）重用回放缓冲——Stable-Baselines3 把 Soft Actor-Critic 标成 \"Off-Policy Maximum Entropy Deep Reinforcement Learning with a Stochastic Actor\"。本页一句对照即可：样本昂贵时 off-policy 重用有帮助；已经有数千并行环境时，on-policy PPO 常常够用。"),`b38p1 ${mdPath}: L12 unchanged`);
+  }
+  const en=read("src/content/m7/rl-manipulation-sim/en.mdx"), zh=read("src/content/m7/rl-manipulation-sim/zh.mdx");
+  ok((en.match(/```/g)||[]).length===(zh.match(/```/g)||[]).length&&(en.match(/^#{2,3} /gm)||[]).length===(zh.match(/^#{2,3} /gm)||[]).length,"b38p1 rl-manipulation-sim: en/zh structurally symmetric");
+  ok(en.includes("Potential-based shaping (Ng, Harada, Russell Theorem 1) adds F(s, a, s') = γΦ(s') - Φ(s)")&&zh.includes("基于势的塑形（Ng、Harada、Russell 定理 1）加上 F(s, a, s') = γΦ(s') - Φ(s)"),"b38p1 existing Summary prose kept");
+  ok(en.includes("Official Eq. (1)–(4) of the already-cited Soft Actor-Critic paper, not new here")&&en.includes("α can be subsumed")&&en.includes("3 · 10⁻⁴")&&en.includes("5 / 20 / 10"),"b38p1 en: new Summary sentence");
+  ok(zh.includes("本页前文已引用、此处不作为新内容的官方 Soft Actor-Critic Eq. (1)–(4)")&&zh.includes("α 可通过把回报按 α⁻¹ 缩放而归并")&&zh.includes("3 · 10⁻⁴")&&zh.includes("5 / 20 / 10"),"b38p1 zh: new Summary sentence");
+  ok((()=>{const m=cur.match(/const month1Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===3450,"b38p1 curriculum: M1 3450");
+  ok((()=>{const m=cur.match(/const month7Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4230,"b38p1 curriculum: M7 4230");
+  ok((()=>{const m=cur.match(/const month8Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4710,"b38p1 curriculum: M8 still 4710");
+  ok((()=>{const m=cur.match(/const month9Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4650,"b38p1 curriculum: M9 still 4650");
+  ok((()=>{const m=cur.match(/const month10Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4650,"b38p1 curriculum: M10 still 4650");
+  ok((()=>{const m=cur.match(/const month11Lessons[\s\S]*?\];/); return [...m[0].matchAll(/minutes:\s*(\d+)/g)].reduce((a,x)=>a+(+x[1]),0);})()===4710,"b38p1 curriculum: M11 still 4710");
+  ok((()=>{const months=[...cur.matchAll(/const month(\d+)Lessons[\s\S]*?\];/g)]; let s=0; for(const m of months){for(const x of m[0].matchAll(/minutes:\s*(\d+)/g))s+=+x[1];} return s;})()===47520,"b38p1 curriculum: site 47520");
+  const p7=read("docs/notes/month-7-plan.md");
+  ok(p7.startsWith("# Month 7")&&["Current / 当前：**M7 4230 min**, Batch-38 PR1","Current / 当前：**M7 4050 min**, Batch-27 PR2","Current / 当前：**M7 3870 min**, Batch-25 PR2","## Batch-38 PR1","600→780","4050→4230","47340→47520","30+25+50+40+35=180","8340e27bf68fd5407bfa01df7fe4bcd47b9650d6"].every(x=>p7.includes(x)),"b38p1 month-7 plan header");
+  ok(["8340e27bf68fd5407bfa01df7fe4bcd47b9650d6","47340","47520","5c33fae017d02f7025730f05198d4a6b103402822c8bbf48cbc5d8a0474c336a","977a8b19eb24083518d1b4b50ab26ac2c4b04a9661d223ee1d0cf535dad00322","2026-12-01 16:19:28 Asia/Shanghai"].every(x=>p7.includes(x)),"b38p1 month-7 plan pins and first-run facts");
+  ok(/47 520/.test(read("README.md"))&&/约 47 520 分钟/.test(read("README.md")),"b38p1 README site minutes (en + zh)");
+  ok(sha(read("examples/month-7/rl-manipulation-sim/reward_shaping.py"))==="56e142ff7400b2cf4cd4e8dbd46a25f494b3c89049fc7b6890316b7d55d5f12d","b38p1 existing reward_shaping.py byte-identical");
+  ok(sha(read("examples/month-7/expected/reward_shaping.txt"))==="a9ad563ba50475f7b52f0d94b3dc56596493a797db1d3e611767b6b543bb3d19","b38p1 existing reward_shaping expected byte-identical");
+  ok(sha(read("examples/month-7/rl-manipulation-sim/her_sparse_grasp_toy.py"))==="1ba45e04949c0d3e7170901ec061383468450272bd99310fa7abf3027af1ce08","b38p1 existing her_sparse_grasp_toy.py byte-identical");
+  ok(sha(read("examples/month-7/expected/her_sparse_grasp_toy.txt"))==="d728674e312fef871f562a00c632c115a6c0eac3be5c06c69b037d98e64f838b","b38p1 existing her_sparse_grasp expected byte-identical");
+  ok(sha(read("examples/month-7/rl-manipulation-sim/potential_based_shaping_toy.py"))==="0de3a27fbc1d3eb72e3f70e1c8eb41ddf80fa005a3888e6a6880f57c974712ca","b38p1 existing potential_based_shaping_toy.py byte-identical");
+  ok(sha(read("examples/month-7/expected/potential_based_shaping_toy.txt"))==="33f2df8cf399e2c6de96d3ca734bc9e687139557b436ecc68c387ebbaf03cd5d","b38p1 existing potential_based_shaping expected byte-identical");
+  console.log("sac-eq1-tables PR1: official Eq. 1-4 / alpha subsumption / Tables 1-2, and M1 3450 / M7 4230 / M8 4710 / M9 4650 / M10 4650 / M11 4710 / site 47520 locked");
 }
 
 

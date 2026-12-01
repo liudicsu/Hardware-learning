@@ -1,0 +1,58 @@
+official SAC Eq. (1)-(4), Table 1 and Table 2
+already-cited paper; not presented as new
+not a SAC, SB3, ManiSkill, or MuJoCo run; 本页未运行
+official statements: 以论文为准
+work_plan 30+25+50+40+35=180
+setup hand_calc Q(s,a0)=2.0000 Q(s,a1)=0.0000 pi(a0|s)=0.5000 pi(a1|s)=0.5000 log=natural
+official_eq1 J(π) = ∑_{t=0}^{T} 𝔼_{(s_t, a_t)∼ρ_π}[r(s_t, a_t) + α ℋ(π(·|s_t))]
+official_eq2 𝒯^π Q(s_t, a_t) ≜ r(s_t, a_t) + γ 𝔼_{s_{t+1}∼p}[V(s_{t+1})]
+official_eq3 V(s_t) = 𝔼_{a_t∼π}[Q(s_t, a_t) − log π(a_t|s_t)]
+official_eq4 π_new = arg min_{π'∈Π} D_KL(π'(·|s_t) ‖ exp(Q^{π_old}(s_t, ·))/Z^{π_old}(s_t))
+official_eq3_has_visible_alpha false
+official_alpha_controls_stochasticity true
+conventional_objective_recovered_as_alpha_to_0 true
+temperature_omitted_because_subsumed_by_scaling_reward_by_alpha_inv true
+official Table 1. SAC Hyperparameters
+table1 optimizer Adam
+table1 learning_rate 3 · 10⁻⁴
+table1 discount_gamma 0.99
+table1 replay_buffer 10⁶
+table1 hidden_layers 2
+table1 hidden_units 256
+table1 minibatch 256
+table1 nonlinearity ReLU
+table1 SAC tau 0.005
+table1 SAC target_update_interval 1
+table1 SAC gradient_steps 1
+table1 SAC_hard_target_update tau 1
+table1 SAC_hard_target_update interval 1000
+table1 SAC_hard_target_update gradient_steps_except_humanoids 4
+table1 SAC_hard_target_update gradient_steps_humanoids 1
+table1 lists_temperature_alpha false
+table1 lists_later_default_alpha_0.2 false
+table1 lists_automatic_temperature_tuning false
+official Table 2. SAC Environment Specific Parameters
+table2 environment  action_dimensions  reward_scale
+table2 Hopper-v1  3  5
+table2 Walker2d-v1  6  5
+table2 HalfCheetah-v1  6  5
+table2 Ant-v1  8  5
+table2 Humanoid-v1  17  20
+table2 Humanoid (rllab)  21  10
+table2 distinct_reward_scales 5 10 20
+table2 reward_scale_5_is_universal false
+table2 Humanoid-v1_reward_scale 20
+table2 Humanoid_(rllab)_reward_scale 10
+table2 reward_scale_is_temperature_alpha false
+table2 scale_was_tuned_per_environment true
+手算 official Eq. (3); not a Table 1 or Table 2 entry
+hand_calc log_pi(a0|s)=-0.6931
+hand_calc log_pi(a1|s)=-0.6931
+hand_calc official_soft_V=0.5000*(2.0000-ln(0.5000))+0.5000*(0.0000-ln(0.5000))=1.6931
+hand_calc dropped_entropy_V=0.5000*2.0000+0.5000*0.0000=1.0000
+hand_calc entropy_term=0.6931
+hand_calc dropped_entropy_V_equals_official_soft_V false
+predeclared_lose treating_her_toy_q_learning_step_size_alpha_0.35_as_paper_temperature_alpha is false: held
+predeclared_lose treating_later_default_alpha_0.2_or_uncited_automatic_temperature_as_official_table_1_or_2 is false: held
+predeclared_lose dropping_entropy_term_and_calling_V_official_eq3_soft_value is false: held
+predeclared_lose treating_table2_reward_scale_5_as_universal is false: held
