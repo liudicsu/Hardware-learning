@@ -697,6 +697,473 @@ Static known-orientation model only: no acceleration/inertia, thermal drift, cro
 
 **210 min:** 45 frame/sign equations +45 LS/rank derivation +45 calibration and held-out runs +45 five-seed metrics/zeroing failure +30 limits/review.
 
+## Official F/T exponential-smoothing contract
+
+The earlier sections stay as they are: impedance versus admittance, Present Load as a proxy, the official admittance law and ζ, the load-retreat and stiffness toys, the shared-plant comparison, and the synthetic F/T bias / gravity section. The shared-plant comparison stated that no sensor filtering is modelled; this section is only the official Jazzy admittance F/T **exponential-smoothing** contract. It is not a second gravity or bias lecture, not `selected_axes`, not `joint_damping`, and not a generic DSP class.
+
+Month 4 `ros2-graph` already teaches the generic exponential moving average `y ← y + α × (x − y)` as a `/raw`→`/filtered` graph demo (student parameter `alpha`, launch default 0.2, validation `(0, 1]`). That recurrence is algebraically the same as official `y = αx + (1-α)y_prev`. This section does not present that formula as new to the site. It is the official parameter-library default `ft_sensor.filter_coefficient` **0.05**, official `filters::exponentialSmoothing`, and the official call order after gravity compensation. Do not conflate the student launch default 0.2 or the graph node's `(0, 1]` rejection with the official default 0.05 and the official 0–1 range text (the official range includes 0).
+
+Bodies cited here were re-read at `ros2_controllers` Jazzy tip `e8d5ac9aa1b391be72843d4942676c1f53ba7765` and `control_toolbox` Jazzy tip `8a342432bf1eef96413bd30bea613eb3b6c82b50` (以文档为准): the [parameter library](https://raw.githubusercontent.com/ros-controls/ros2_controllers/e8d5ac9aa1b391be72843d4942676c1f53ba7765/admittance_controller/src/admittance_controller_parameters.yaml), [`admittance_rule_impl.hpp`](https://raw.githubusercontent.com/ros-controls/ros2_controllers/e8d5ac9aa1b391be72843d4942676c1f53ba7765/admittance_controller/include/admittance_controller/admittance_rule_impl.hpp), the [userdoc RST](https://raw.githubusercontent.com/ros-controls/ros2_controllers/e8d5ac9aa1b391be72843d4942676c1f53ba7765/admittance_controller/doc/userdoc.rst), and [`filters.hpp`](https://raw.githubusercontent.com/ros-controls/control_toolbox/8a342432bf1eef96413bd30bea613eb3b6c82b50/control_toolbox/include/control_toolbox/filters.hpp). The live userdoc is the already-linked card below. Real F/T hardware and the live `admittance_controller`: 本页未运行.
+
+### Official default, recurrence and call order
+
+Parameter library, 以文档为准: `ft_sensor.filter_coefficient` is a `double` with **`default_value: 0.05`**, “Specifies the filter coefficient for the sensor's exponential filter.” The userdoc RST points at that parameter-definition file for all parameter descriptions. The example `test/test_params.yaml` value `filter_coefficient: 0.005` is an example override, not the official default; 以文档为准 on **0.05**.
+
+Official `filters::exponentialSmoothing` comment, 以文档为准: “Exponential smoothing filter. Alpha is between 0 and 1. Values closer to 0 weight the last smoothed value more heavily.” The implementation is
+
+<Formula label="exp-smooth">y = α · x + (1 − α) · y_prev</Formula>
+
+that is `y = alpha * current_raw_value + (1 - alpha) * last_smoothed_value`. This is the same EMA already taught in Month 4, written in the official operand order. At the official range endpoints, `α=1` is a pass-through (the output equals the current raw sample) and `α=0` stays at the last smoothed value.
+
+Official `AdmittanceRule::process_wrench_measurements`, 以文档为准, applies gravity compensation first, then the smoothing filter:
+
+```cpp
+// apply gravity compensation
+new_wrench_base(2, 0) -= end_effector_weight_[2];
+new_wrench_base.block<3, 1>(0, 1) -= (cog_world_rot * cog_pos_).cross(end_effector_weight_);
+
+// apply smoothing filter
+for (Eigen::Index i = 0; i < 6; ++i)
+{
+  wrench_world_(i) = filters::exponentialSmoothing(
+    new_wrench_base(i), wrench_world_(i), parameters_.ft_sensor.filter_coefficient);
+}
+```
+
+<Resource id="ros2-admittance" />
+
+### Fair setup
+
+`ft_sensor_exponential_smoothing_toy.py` is **synthetic** and stdlib only. **Model assumptions:** a noiseless, deterministic, pre-declared one-channel teaching wrench, not a datasheet and not invented sensor specs. The initial last smoothed value is `y0=0.0000` (the same role as official `wrench_world_.setZero()`). Gravity compensation uses a teaching subtractor `gravity_N=2.0000`; the post-compensation step height is `step_N=10.0000`, with `n_pre=4` zero samples then `n_post=20` step samples. A short teaching pulse uses `pulse_pre=2`, `pulse_width=3`, `pulse_post=8` on the same height. The small-vs-clear factor is printed as `0.2000` (20 % of the smaller-arm mean). House label order is exact identity (identical on every sample); numerically zero; near-tie (`|m| <= sd`); then small vs clear using 20 % of the smaller-arm mean plus a sign count. Work plan `30+25+50+40+35=180`. Real F/T hardware and the live `admittance_controller`: 本页未运行. This is a stdlib stand-in of the official recurrence and official default, not a reproduction of the six-axis C++ controller, not kinematics, and not a retune of `ft_bias_gravity_toy.py`. It does not invent a cutoff frequency or time constant beyond the official α text.
+
+| Arm | What it computes |
+| --- | --- |
+| A_official | official default `α=0.05` on the pre-declared post-compensation wrench. |
+| B_passthrough | official range endpoint `α=1`: output equals the current post-compensation sample. |
+| C_hold | official range endpoint `α=0`: output stays at the last smoothed value. Pre-declared as still following the post-compensation step. Pre-declared **lose**, kept. One fail mode, declared before the first run. |
+
+The official-order demo on the same pre-declared raw step (compensate, then filter) is printed next to the reversed order (filter, then compensate). That contrast is a call-order check, not a second gravity lecture and not a second lose-regime.
+
+**Regimes, written before the first run:** official default versus the official range endpoints on a teaching step and a short teaching pulse; the pre-declared α=0 lose on that step; official versus reversed call order on the same raw step.
+
+### Run the stdlib toy
+
+```bash
+cd ~/Hardware-learning/examples/month-9/effort-admittance
+python3 ft_sensor_exponential_smoothing_toy.py
+```
+
+<CodeSource path="examples/month-9/effort-admittance/ft_sensor_exponential_smoothing_toy.py" />
+
+```python
+#!/usr/bin/env python3
+"""Official Jazzy admittance F/T exponential-smoothing contract, stdlib only.
+
+Stand-in of official filters::exponentialSmoothing and the parameter-library
+default ft_sensor.filter_coefficient 0.05, applied after gravity
+compensation.  Not a six-axis C++ controller, not kinematics, and not a
+retune of ft_bias_gravity_toy.py.  Real F/T hardware and the live
+admittance_controller: 本页未运行.  Official statements 以文档为准.
+
+Month 4 ros2-graph already taught the generic EMA
+y <- y + alpha * (x - y) as a /raw -> /filtered graph demo (student
+parameter alpha, launch default 0.2, validation (0, 1]).  That recurrence
+is algebraically the same as official
+y = alpha * current_raw_value + (1 - alpha) * last_smoothed_value.
+This file is the official default 0.05, the official 0-1 range (which
+includes 0), and the official post-gravity call order.  Do not conflate
+the student launch default 0.2 or the graph node's (0, 1] rejection with
+the official parameter-library default 0.05 and the official 0-1 range.
+
+Pre-declared synthetic wrench (teaching numbers, not a datasheet, not
+invented sensor specs).  Noiseless and deterministic.  Initial last
+smoothed value is 0 (same role as official wrench_world_.setZero()).
+
+Arms, same pre-declared compensated wrench:
+  A_official     : alpha=0.05, official parameter-library default
+  B_passthrough  : alpha=1, official range endpoint; output equals the
+                   current raw (here: post-compensation) sample
+  C_hold         : alpha=0, official range endpoint; output stays at the
+                   last smoothed value.  Pre-declared as still following
+                   the post-compensation step.  Pre-declared lose, kept.
+
+Official processing applies this filter after gravity compensation.
+A short order demo prints official (compensate, then filter) versus
+reversed (filter, then compensate) on the same pre-declared raw step.
+"""
+
+from __future__ import annotations
+
+# Declared before the first official run.
+ALPHA_OFFICIAL = 0.05  # official parameter-library default
+ALPHA_PASS = 1.0  # official range endpoint: pass-through
+ALPHA_HOLD = 0.0  # official range endpoint: hold last smoothed value
+Y0 = 0.0  # initial last smoothed value
+GRAVITY_N = 2.0  # teaching subtractor in the order demo, not a datasheet
+STEP_N = 10.0  # teaching post-compensation step height, not a datasheet
+N_PRE = 4  # compensated-zero samples before the step
+N_POST = 20  # compensated-step samples
+PULSE_PRE = 2  # compensated-zero samples before the pulse
+PULSE_WIDTH = 3  # samples at STEP_N
+PULSE_POST = 8  # compensated-zero samples after the pulse
+CLEAR_FRAC = 0.2000  # small-vs-clear factor; printed before the first official run
+NUM_ZERO = 1e-9
+WORK_PLAN = "30+25+50+40+35=180"
+
+ARMS = ("A_official", "B_passthrough", "C_hold")
+ALPHAS = {
+    "A_official": ALPHA_OFFICIAL,
+    "B_passthrough": ALPHA_PASS,
+    "C_hold": ALPHA_HOLD,
+}
+
+
+def exponential_smoothing(
+    current_raw_value: float, last_smoothed_value: float, alpha: float
+) -> float:
+    """Official filters::exponentialSmoothing recurrence, 以文档为准."""
+    return alpha * current_raw_value + (1 - alpha) * last_smoothed_value
+
+
+def filter_series(xs: list[float], alpha: float, y0: float = Y0) -> list[float]:
+    y = y0
+    out: list[float] = []
+    for x in xs:
+        y = exponential_smoothing(x, y, alpha)
+        out.append(y)
+    return out
+
+
+def step_compensated() -> list[float]:
+    return [0.0] * N_PRE + [STEP_N] * N_POST
+
+
+def pulse_compensated() -> list[float]:
+    return [0.0] * PULSE_PRE + [STEP_N] * PULSE_WIDTH + [0.0] * PULSE_POST
+
+
+def step_raw() -> list[float]:
+    return [x + GRAVITY_N for x in step_compensated()]
+
+
+def official_order(raws: list[float], alpha: float) -> list[float]:
+    """Gravity compensation first, then the official recurrence."""
+    compensated = [x - GRAVITY_N for x in raws]
+    return filter_series(compensated, alpha, Y0)
+
+
+def reversed_order(raws: list[float], alpha: float) -> list[float]:
+    """Filter the raw samples, then subtract gravity (not the official order)."""
+    return [y - GRAVITY_N for y in filter_series(raws, alpha, Y0)]
+
+
+def mean_sd(xs: list[float]) -> tuple[float, float]:
+    mu = sum(xs) / len(xs)
+    if len(xs) == 1:
+        return mu, 0.0
+    return mu, (sum((x - mu) ** 2 for x in xs) / (len(xs) - 1)) ** 0.5
+
+
+def num(x: float) -> str:
+    if x != 0.0 and abs(x) < 5e-5:
+        return f"{x:.3e}"
+    return f"{x:.4f}"
+
+
+def sign_note(diffs: list[float], m: float) -> str:
+    n, opp, zero = len(diffs), sum(1 for d in diffs if d * m < 0), sum(1 for d in diffs if d == 0)
+    unit = "sample" if n != 5 else "seed"
+    units = "samples" if n != 5 else "seeds"
+    if opp == 0 and zero == 0:
+        return f"same sign on all {n} {units}"
+    if opp == 0:
+        return f"no {unit} has the opposite sign, {zero} of {n} equal"
+    note = f"{opp} of {n} {units} {'has' if opp == 1 else 'have'} the opposite sign"
+    return note + (f", {zero} of {n} equal" if zero else "")
+
+
+def fmt_pair(m: float, s: float) -> str:
+    return f"{num(m)}+-{num(s)}"
+
+
+def verdict(xa: list[float], xb: list[float]) -> str:
+    diffs = [a - b for a, b in zip(xa, xb)]
+    n = len(diffs)
+    unit = "sample" if n != 5 else "seed"
+    units = "samples" if n != 5 else "seeds"
+    if all(d == 0.0 for d in diffs):
+        return "0.0000+-0.0000: tie: identical on every " + unit
+    m, s = mean_sd(diffs)
+    if abs(m) < NUM_ZERO and s < NUM_ZERO:
+        return f"{fmt_pair(m, s)}: numerically zero (floating-point residue), effectively a tie"
+    if abs(m) <= s:
+        return f"{fmt_pair(m, s)}: near-tie (|m| <= sd)"
+    smaller = min(abs(sum(xa) / n), abs(sum(xb) / n))
+    if abs(m) < CLEAR_FRAC * smaller:
+        return (
+            f"{fmt_pair(m, s)}: small but consistent gap, not a tie "
+            f"(|m| > sd and |m| < 20 % of the smaller-arm mean); {sign_note(diffs, m)}"
+        )
+    return f"{fmt_pair(m, s)}: clear gap, not a tie (|m| > sd); {sign_note(diffs, m)}"
+
+
+def first_post(ys: list[float], n_pre: int) -> float:
+    return ys[n_pre]
+
+
+def last_of(ys: list[float]) -> float:
+    return ys[-1]
+
+
+def main() -> None:
+    print("official contract, 以文档为准")
+    print("ft_sensor.filter_coefficient default_value=0.05")
+    print("description: Specifies the filter coefficient for the sensor's exponential filter.")
+    print(
+        "filters::exponentialSmoothing: "
+        "y = alpha * current_raw_value + (1 - alpha) * last_smoothed_value"
+    )
+    print(
+        "Alpha is between 0 and 1. "
+        "Values closer to 0 weight the last smoothed value more heavily."
+    )
+    print("official process_wrench_measurements: gravity compensation, then exponentialSmoothing")
+    print("official range includes 0; do not conflate with ros2-graph launch default 0.2 or (0, 1]")
+    print(f"work_plan {WORK_PLAN}")
+    print(f"clear_frac={num(CLEAR_FRAC)}")
+    print(
+        f"teaching numbers, not a datasheet: "
+        f"gravity_N={num(GRAVITY_N)} step_N={num(STEP_N)} y0={num(Y0)} "
+        f"n_pre={N_PRE} n_post={N_POST} pulse_pre={PULSE_PRE} "
+        f"pulse_width={PULSE_WIDTH} pulse_post={PULSE_POST}"
+    )
+    print(
+        "Arm C lose mode, declared before the first run: alpha=0 is pre-declared "
+        "as still following the post-compensation step; official range endpoint "
+        "stays at the last smoothed value. Pre-declared lose, kept."
+    )
+    print("stdlib stand-in of the official recurrence and official default; not a six-axis controller")
+    print("real F/T hardware and live admittance_controller: 本页未运行")
+
+    first_hand = ALPHA_OFFICIAL * STEP_N + (1 - ALPHA_OFFICIAL) * Y0
+    terminal_hand = STEP_N * (1 - (1 - ALPHA_OFFICIAL) ** N_POST)
+    print(
+        f"hand_calc first official post-step: "
+        f"{num(ALPHA_OFFICIAL)}*{num(STEP_N)}+(1-{num(ALPHA_OFFICIAL)})*{num(Y0)}={num(first_hand)}"
+    )
+    print(
+        f"hand_calc official terminal after {N_POST} step samples: "
+        f"{num(STEP_N)}*(1-(1-{num(ALPHA_OFFICIAL)})^{N_POST})={num(terminal_hand)}"
+    )
+
+    comp = step_compensated()
+    step_ys = {name: filter_series(comp, ALPHAS[name], Y0) for name in ARMS}
+
+    print("step regime, post-compensation input (teaching step)")
+    print("arm alpha first_post_step last_y equals_input stays_at_y0")
+    for name in ARMS:
+        ys = step_ys[name]
+        first = first_post(ys, N_PRE)
+        last = last_of(ys)
+        equals = "yes" if ys == comp else "no"
+        stays = "yes" if all(y == Y0 for y in ys) else "no"
+        print(
+            f"{name} {num(ALPHAS[name])} {num(first)} {num(last)} {equals} {stays}"
+        )
+
+    print(
+        "paired B-compensated step series: "
+        + verdict(step_ys["B_passthrough"], comp)
+    )
+    print(
+        "paired C-Y0 step series: "
+        + verdict(step_ys["C_hold"], [Y0] * len(comp))
+    )
+    print(
+        "paired A first_post vs hand_calc: "
+        + verdict([first_post(step_ys["A_official"], N_PRE)], [first_hand])
+    )
+    print(
+        "paired A last_y vs hand_calc terminal: "
+        + verdict([last_of(step_ys["A_official"])], [terminal_hand])
+    )
+    print(
+        "paired C-A last_y: "
+        + verdict([last_of(step_ys["C_hold"])], [last_of(step_ys["A_official"])])
+    )
+    print(
+        "paired B-A last_y: "
+        + verdict([last_of(step_ys["B_passthrough"])], [last_of(step_ys["A_official"])])
+    )
+    print(
+        "paired C-A first_post_step: "
+        + verdict(
+            [first_post(step_ys["C_hold"], N_PRE)],
+            [first_post(step_ys["A_official"], N_PRE)],
+        )
+    )
+    print(
+        "paired B-A first_post_step: "
+        + verdict(
+            [first_post(step_ys["B_passthrough"], N_PRE)],
+            [first_post(step_ys["A_official"], N_PRE)],
+        )
+    )
+
+    pulse = pulse_compensated()
+    pulse_ys = {name: filter_series(pulse, ALPHAS[name], Y0) for name in ARMS}
+    pulse_end = PULSE_PRE + PULSE_WIDTH - 1
+    print("pulse regime, post-compensation input (teaching pulse)")
+    print("arm alpha y_at_first_pulse y_at_last_pulse y_after_pulse equals_input stays_at_y0")
+    for name in ARMS:
+        ys = pulse_ys[name]
+        y0p = ys[PULSE_PRE]
+        y1p = ys[pulse_end]
+        y2p = ys[pulse_end + 1]
+        equals = "yes" if ys == pulse else "no"
+        stays = "yes" if all(y == Y0 for y in ys) else "no"
+        print(
+            f"{name} {num(ALPHAS[name])} {num(y0p)} {num(y1p)} {num(y2p)} {equals} {stays}"
+        )
+    pulse_y1_hand = first_hand  # same first-sample 手算 as the step
+    pulse_y2_hand = ALPHA_OFFICIAL * STEP_N + (1 - ALPHA_OFFICIAL) * pulse_y1_hand
+    pulse_y3_hand = ALPHA_OFFICIAL * STEP_N + (1 - ALPHA_OFFICIAL) * pulse_y2_hand
+    print(
+        f"hand_calc official pulse samples: "
+        f"{num(pulse_y1_hand)}, {num(pulse_y2_hand)}, {num(pulse_y3_hand)}"
+    )
+    print(
+        "paired A pulse y_at_last_pulse vs hand_calc: "
+        + verdict([pulse_ys["A_official"][pulse_end]], [pulse_y3_hand])
+    )
+    print(
+        "paired C-A pulse y_at_last_pulse: "
+        + verdict([pulse_ys["C_hold"][pulse_end]], [pulse_ys["A_official"][pulse_end]])
+    )
+    print(
+        "paired B-pulse pulse series: "
+        + verdict(pulse_ys["B_passthrough"], pulse)
+    )
+
+    raws = step_raw()
+    official_ys = official_order(raws, ALPHA_OFFICIAL)
+    reversed_ys = reversed_order(raws, ALPHA_OFFICIAL)
+    print("order demo, official default alpha=0.05 on the same pre-declared raw step")
+    print(
+        "official order: compensate then filter; "
+        f"first_post={num(first_post(official_ys, N_PRE))} last_y={num(last_of(official_ys))}"
+    )
+    print(
+        "reversed order: filter then compensate; "
+        f"first_sample={num(reversed_ys[0])} first_post={num(first_post(reversed_ys, N_PRE))} "
+        f"last_y={num(last_of(reversed_ys))}"
+    )
+    reversed_first_hand = ALPHA_OFFICIAL * GRAVITY_N + (1 - ALPHA_OFFICIAL) * Y0 - GRAVITY_N
+    print(
+        f"hand_calc reversed first sample: "
+        f"{num(ALPHA_OFFICIAL)}*{num(GRAVITY_N)}+(1-{num(ALPHA_OFFICIAL)})*{num(Y0)}-"
+        f"{num(GRAVITY_N)}={num(reversed_first_hand)}"
+    )
+    print(
+        "paired official-order vs compensated-then-filter (must match): "
+        + verdict(official_ys, step_ys["A_official"])
+    )
+    print(
+        "paired reversed-official first_post: "
+        + verdict([first_post(reversed_ys, N_PRE)], [first_post(official_ys, N_PRE)])
+    )
+    print(
+        "paired reversed-official first_sample: "
+        + verdict([reversed_ys[0]], [official_ys[0]])
+    )
+    print("example test_params.yaml filter_coefficient=0.005 is an example override, not the official default")
+    print("Live F/T hardware / live admittance_controller: 本页未运行; official statements 以文档为准")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<SimOutput source="model">
+
+```text
+$ python3 ft_sensor_exponential_smoothing_toy.py
+official contract, 以文档为准
+ft_sensor.filter_coefficient default_value=0.05
+description: Specifies the filter coefficient for the sensor's exponential filter.
+filters::exponentialSmoothing: y = alpha * current_raw_value + (1 - alpha) * last_smoothed_value
+Alpha is between 0 and 1. Values closer to 0 weight the last smoothed value more heavily.
+official process_wrench_measurements: gravity compensation, then exponentialSmoothing
+official range includes 0; do not conflate with ros2-graph launch default 0.2 or (0, 1]
+work_plan 30+25+50+40+35=180
+clear_frac=0.2000
+teaching numbers, not a datasheet: gravity_N=2.0000 step_N=10.0000 y0=0.0000 n_pre=4 n_post=20 pulse_pre=2 pulse_width=3 pulse_post=8
+Arm C lose mode, declared before the first run: alpha=0 is pre-declared as still following the post-compensation step; official range endpoint stays at the last smoothed value. Pre-declared lose, kept.
+stdlib stand-in of the official recurrence and official default; not a six-axis controller
+real F/T hardware and live admittance_controller: 本页未运行
+hand_calc first official post-step: 0.0500*10.0000+(1-0.0500)*0.0000=0.5000
+hand_calc official terminal after 20 step samples: 10.0000*(1-(1-0.0500)^20)=6.4151
+step regime, post-compensation input (teaching step)
+arm alpha first_post_step last_y equals_input stays_at_y0
+A_official 0.0500 0.5000 6.4151 no no
+B_passthrough 1.0000 10.0000 10.0000 yes no
+C_hold 0.0000 0.0000 0.0000 no yes
+paired B-compensated step series: 0.0000+-0.0000: tie: identical on every sample
+paired C-Y0 step series: 0.0000+-0.0000: tie: identical on every sample
+paired A first_post vs hand_calc: 0.0000+-0.0000: tie: identical on every sample
+paired A last_y vs hand_calc terminal: -5.329e-15+-0.0000: numerically zero (floating-point residue), effectively a tie
+paired C-A last_y: -6.4151+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 1 samples
+paired B-A last_y: 3.5849+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 1 samples
+paired C-A first_post_step: -0.5000+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 1 samples
+paired B-A first_post_step: 9.5000+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 1 samples
+pulse regime, post-compensation input (teaching pulse)
+arm alpha y_at_first_pulse y_at_last_pulse y_after_pulse equals_input stays_at_y0
+A_official 0.0500 0.5000 1.4263 1.3549 no no
+B_passthrough 1.0000 10.0000 10.0000 0.0000 yes no
+C_hold 0.0000 0.0000 0.0000 0.0000 no yes
+hand_calc official pulse samples: 0.5000, 0.9750, 1.4263
+paired A pulse y_at_last_pulse vs hand_calc: 0.0000+-0.0000: tie: identical on every sample
+paired C-A pulse y_at_last_pulse: -1.4263+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 1 samples
+paired B-pulse pulse series: 0.0000+-0.0000: tie: identical on every sample
+order demo, official default alpha=0.05 on the same pre-declared raw step
+official order: compensate then filter; first_post=0.5000 last_y=6.4151
+reversed order: filter then compensate; first_sample=-1.9000 first_post=-1.0476 last_y=5.8312
+hand_calc reversed first sample: 0.0500*2.0000+(1-0.0500)*0.0000-2.0000=-1.9000
+paired official-order vs compensated-then-filter (must match): 0.0000+-0.0000: tie: identical on every sample
+paired reversed-official first_post: -1.5476+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 1 samples
+paired reversed-official first_sample: -1.9000+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 1 samples
+example test_params.yaml filter_coefficient=0.005 is an example override, not the official default
+Live F/T hardware / live admittance_controller: 本页未运行; official statements 以文档为准
+```
+
+</SimOutput>
+
+### Read the regimes
+
+| Arm | first post-step | last_y | equals input | stays at y0 |
+| --- | --- | --- | --- | --- |
+| A_official | 0.5000 | 6.4151 | no | no |
+| B_passthrough | 10.0000 | 10.0000 | yes | no |
+| C_hold | 0.0000 | 0.0000 | no | yes |
+
+Results are from `expected/` unless labelled 手算. Official `α=0.05` lags the teaching step: first post-step **0.5000** (手算 `0.0500*10.0000+(1-0.0500)*0.0000=0.5000`); terminal **6.4151** (手算 `10.0000*(1-(1-0.0500)^20)=6.4151`; paired last_y versus that 手算 is `-5.329e-15+-0.0000`, numerically zero). `α=1` is an exact pass-through (paired B-compensated step series `0.0000+-0.0000`, identical on every sample). `α=0` stays at `0.0000` and is the pre-declared lose (paired C-A last_y `-6.4151+-0.0000`, clear). First-post contrasts are likewise clear: paired C-A `-0.5000+-0.0000`, paired B-A `9.5000+-0.0000`. On the short pulse, official samples are **0.5000**, **0.9750**, **1.4263** (手算) and `y_after_pulse=1.3549`, so the official default has not reached the pulse height of `10.0000`. Reversed call order differs from official transients: reversed first sample `-1.9000` (手算 `0.0500*2.0000+(1-0.0500)*0.0000-2.0000=-1.9000`); paired reversed-official first_post `-1.5476+-0.0000`, clear; first_sample `-1.9000+-0.0000`, clear. Official order on the same raw step matches the already-compensated official arm (identical on every sample).
+
+No arm is a universal winner: pass-through copies the current sample; the official default lags a step and a short pulse; `α=0` holds the last smoothed value and loses the pre-declared “still follows the step” claim, which is kept. Real F/T hardware and the live `admittance_controller`: 本页未运行.
+
+### Exercises
+
+1. Hand-compute the first official post-step at `α=0.05` for the teaching step of `10.0000` from `y0=0.0000`, then confirm `0.5000` in the stdout.
+2. Show why `α=1` equals every current sample and why `α=0` stays at the last smoothed value; do not call `α=0` a pass-through.
+3. Write one sentence that distinguishes the Month 4 `ros2-graph` launch default 0.2 and `(0, 1]` check from the official parameter-library default 0.05 and the official 0–1 range (which includes 0).
+4. On the pre-declared raw step, explain why official processing compensates gravity first and why reversing the order changes the first sample to `-1.9000`.
+5. Before any real F/T or live `admittance_controller` (本页未运行), state what this toy does not claim: no six-axis C++ reproduction, no invented cutoff, no `selected_axes` / `joint_damping`, and no hardware accuracy.
+
+### Limits and allocation
+
+Stdlib stand-in of the official recurrence and official default only. No cutoff frequency or time constant beyond the official α text; no retune of `ft_bias_gravity_toy.py`; no `selected_axes` or `joint_damping`; no F/T brand, price, or overload-trip numbers; no safety certification. Real F/T hardware and the live `admittance_controller`: **本页未运行**.
+
+**30+25+50+40+35=180 min:** 30 official default / recurrence / range / call order +25 Month 4 cross-reference and range endpoints +50 toy run +40 results and order demo +35 limits and exercises.
+
 <Summary>
 
 Impedance: force ← motion error; admittance: motion ← force. Default path: Feetech STS3215 Present Load addr 60 (1000=100 %, not N) and Current addr 69 (6.5 mA/LSB). Equation F = M a + D v + S (x−x_d); ζ = D/(2√(MS)). `load_contact_sim.py`: retreat peak 208.2 &lt; position-only 1000; `admittance_1d.py`: three stiffnesses with x≈F/S. Hardware Load logging 本页未运行; no F/T brand, price, or overload trip numbers.
@@ -706,5 +1173,7 @@ Impedance: force ← motion error; admittance: motion ← force. Default path: F
 Shared-plant comparison: impedance commands effort; admittance commands motion through an inner servo. Shared noise, force/penetration/post-release settling metrics; no universal safety ranking.
 
 Six-orientation sensor-frame LS estimates mass, COM and offsets; five-seed held-out evaluation contrasts raw, one-pose tare, bias-only and gravity compensation without oracle parameters or real F/T hardware.
+
+Official Jazzy admittance F/T smoothing uses parameter-library default `ft_sensor.filter_coefficient` 0.05 with official `filters::exponentialSmoothing` after gravity compensation; the recurrence is the same EMA already taught on Month 4 `ros2-graph` (that demo's launch default 0.2 and `(0, 1]` check are not this official default or the official 0–1 range). `ft_sensor_exponential_smoothing_toy.py`: default α=0.05 lags a pre-declared teaching step of 10.0000 (first post-step 0.5000); α=1 is pass-through; α=0 stays at the last smoothed value (pre-declared lose, kept). Real F/T hardware and the live controller 本页未运行.
 
 </Summary>

@@ -1,5 +1,18 @@
 # Month 9 plan: Long-horizon tasks, contact control & mobile manipulation
 
+Current / 当前：**M9 4650 min**, Batch-35 PR1. Earlier entries below retain their historical totals.
+
+## Batch-35 PR1 / official F/T exponential-smoothing contract (+180)
+
+Base `fa45df7fb7ed2855154688a41d2d42439a5fcd65` (batch-33 PR1 #217 squash-merged; site **46800**). PR1 on M9 host: **M9 4470→4650 (+180)**; host `effort-admittance` 630→810. Site **46800→46980**, typography `46 980`, still 71 lessons. M8 stays uniquely heaviest at 4710 (60 above M9). M1 stays 3450.
+
+- **H1 / effort-admittance: 630→810 (+180).** Official Jazzy admittance F/T exponential-smoothing contract (`ft_sensor_exponential_smoothing_toy.py`; stdlib, noiseless, deterministic teaching wrench). Parameter-library default `ft_sensor.filter_coefficient` **0.05**, official `filters::exponentialSmoothing` after gravity compensation. Pins re-fetched at writing: `ros2_controllers` Jazzy tip `e8d5ac9aa1b391be72843d4942676c1f53ba7765`; parameter library sha256 `c02d538cccb50d8fb65fc0ccf1594625bbf0020de87a8fe192b9f67d0203fa56`; `admittance_rule_impl.hpp` sha256 `d817606038b26e38186aa8f1d14565993901d131362c5a68cb3e49e7e46c4faf`; `control_toolbox` `filters.hpp` at `8a342432bf1eef96413bd30bea613eb3b6c82b50`, sha256 `1c637126c7c96dac713a11b2caae9cb818d66b679986dffae6929f06f8e78815` (以文档为准). Official first run 2026-12-01 10:25:38 Asia/Shanghai; expected sha256 `142a9e134604aba63bf68f9eab2a27cde6fc45ac5cf68d80211fef45fdbeebf0` (3680 B, 46 lines). Official default first post-step `0.5000` (手算); terminal `6.4151`; α=1 pass-through exact; α=0 stays at last smoothed value (`0.0000`), pre-declared lose, kept (paired C-A last_y `-6.4151+-0.0000`, clear). Month 4 `ros2-graph` already taught the generic EMA; this cut does not present that recurrence as new and does not conflate the student launch default 0.2 or `(0, 1]` with official 0.05 and the official 0–1 range. Real F/T / live `admittance_controller` 本页未运行. Work plan 30+25+50+40+35=180.
+
+**Allocation / 安排:** 30+25+50+40+35=180 minutes.
+
+**Site accounting / 全站核算:** **46980=46800+180**; **M9=4650**, **71 lessons**.
+
+
 Current / 当前：**M9 4470 min**, Batch-27 PR2. Earlier entries below retain their historical totals.
 
 ## Batch-27 PR2 / 本月 H4 (+180)

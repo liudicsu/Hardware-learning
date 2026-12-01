@@ -1,0 +1,46 @@
+official contract, 以文档为准
+ft_sensor.filter_coefficient default_value=0.05
+description: Specifies the filter coefficient for the sensor's exponential filter.
+filters::exponentialSmoothing: y = alpha * current_raw_value + (1 - alpha) * last_smoothed_value
+Alpha is between 0 and 1. Values closer to 0 weight the last smoothed value more heavily.
+official process_wrench_measurements: gravity compensation, then exponentialSmoothing
+official range includes 0; do not conflate with ros2-graph launch default 0.2 or (0, 1]
+work_plan 30+25+50+40+35=180
+clear_frac=0.2000
+teaching numbers, not a datasheet: gravity_N=2.0000 step_N=10.0000 y0=0.0000 n_pre=4 n_post=20 pulse_pre=2 pulse_width=3 pulse_post=8
+Arm C lose mode, declared before the first run: alpha=0 is pre-declared as still following the post-compensation step; official range endpoint stays at the last smoothed value. Pre-declared lose, kept.
+stdlib stand-in of the official recurrence and official default; not a six-axis controller
+real F/T hardware and live admittance_controller: 本页未运行
+hand_calc first official post-step: 0.0500*10.0000+(1-0.0500)*0.0000=0.5000
+hand_calc official terminal after 20 step samples: 10.0000*(1-(1-0.0500)^20)=6.4151
+step regime, post-compensation input (teaching step)
+arm alpha first_post_step last_y equals_input stays_at_y0
+A_official 0.0500 0.5000 6.4151 no no
+B_passthrough 1.0000 10.0000 10.0000 yes no
+C_hold 0.0000 0.0000 0.0000 no yes
+paired B-compensated step series: 0.0000+-0.0000: tie: identical on every sample
+paired C-Y0 step series: 0.0000+-0.0000: tie: identical on every sample
+paired A first_post vs hand_calc: 0.0000+-0.0000: tie: identical on every sample
+paired A last_y vs hand_calc terminal: -5.329e-15+-0.0000: numerically zero (floating-point residue), effectively a tie
+paired C-A last_y: -6.4151+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 1 samples
+paired B-A last_y: 3.5849+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 1 samples
+paired C-A first_post_step: -0.5000+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 1 samples
+paired B-A first_post_step: 9.5000+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 1 samples
+pulse regime, post-compensation input (teaching pulse)
+arm alpha y_at_first_pulse y_at_last_pulse y_after_pulse equals_input stays_at_y0
+A_official 0.0500 0.5000 1.4263 1.3549 no no
+B_passthrough 1.0000 10.0000 10.0000 0.0000 yes no
+C_hold 0.0000 0.0000 0.0000 0.0000 no yes
+hand_calc official pulse samples: 0.5000, 0.9750, 1.4263
+paired A pulse y_at_last_pulse vs hand_calc: 0.0000+-0.0000: tie: identical on every sample
+paired C-A pulse y_at_last_pulse: -1.4263+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 1 samples
+paired B-pulse pulse series: 0.0000+-0.0000: tie: identical on every sample
+order demo, official default alpha=0.05 on the same pre-declared raw step
+official order: compensate then filter; first_post=0.5000 last_y=6.4151
+reversed order: filter then compensate; first_sample=-1.9000 first_post=-1.0476 last_y=5.8312
+hand_calc reversed first sample: 0.0500*2.0000+(1-0.0500)*0.0000-2.0000=-1.9000
+paired official-order vs compensated-then-filter (must match): 0.0000+-0.0000: tie: identical on every sample
+paired reversed-official first_post: -1.5476+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 1 samples
+paired reversed-official first_sample: -1.9000+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 1 samples
+example test_params.yaml filter_coefficient=0.005 is an example override, not the official default
+Live F/T hardware / live admittance_controller: 本页未运行; official statements 以文档为准
