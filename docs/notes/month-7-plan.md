@@ -1,5 +1,17 @@
 # Month 7 plan: Simulation, reinforcement learning & 3D perception
 
+Current / 当前：**M7 4410 min**, Batch-39 PR1. Earlier entries below retain their historical totals.
+
+## Batch-39 PR1 — Official Peng Table I, △t contracts, Algorithm 1, k = 0.8, and Tables II–III on sim-to-real (+180)
+
+Base `e320056a23a5c33584898426daaba84481e12446` (batch-38 PR1 #221 squash-merged; site **47520**). PR1 on M7 host: **M7 4230→4410 (+180)**. Site **47520→47700** (47700=47520+180), typography `47 700`, still 71 lessons. Host `sim-to-real` 540→720. M8 and M11 stay 4710; M9 and M10 stay 4650; M1 stays 3450.
+
+- **H1 / 7.4 sim-to-real: 540→720 (+180).** Official expected-return-across-dynamics objective, official Table I ranges and the official log / uniform sampling rule, official `△t ∼ △t₀ + Exp(λ)` / `0.002s` / 20-step / 5% / `0.01rad` contracts, official Algorithm 1, official §V HER probability `k = 0.8`, and official Tables II–III on the already-citing host `sim-to-real`. The new lesson and Summary sentence cross-reference the existing L8–L17 Peng / 1710.06537 citations and do not present Peng, 1710.06537, or dynamics randomisation as new; HER is cross-referenced to lesson 7.3 and is not presented as new. Official Peng v3 PDF sha256 `a15cb24630a11218865027024ae2353f80f46d40371b42dccb2b24e9d00d62d8` (2845918 B, 8 pages; content-disposition `1710.06537v3.pdf`). Toy `peng_dynamics_randomization_tables_toy.py`. Official first run 2026-12-01 18:28:21 Asia/Shanghai; expected sha256 `163cc695d44dd35e0f540a9ec81f647b7b73459b22bc2e5bcfff8d851c3ddbdd` (6482 B, 78 lines). Official `expected/` was not retuned. Parent-style rerun byte-identical. Pre-declared B_no_rand lose held (paired A−B success `0.3500+-0.1132`, clear, 5/5). C_fixed_dt and D_no_obs_noise were pre-declared to follow Table III direction (A at least as good); both came out as near-ties (`0.0400+-0.0720` and `0.0200+-0.0326`) and were kept, not retuned. Treating official Peng `k = 0.8` as Andrychowicz `k = 4` is false: held. 手算 `20 × 0.002s = 0.04s = △t₀` and `100 × 0.04s = 4s`, and Andrychowicz relabel share `4/(4+1)=0.8000`. Fetch / MuJoCo / PhaseSpace 本页未运行. Existing four host toys and four expected files left byte-identical. `resources.ts` was not rewritten.
+
+**Allocation / 安排:** 30+25+50+40+35=180 minutes.
+
+**Site accounting / 全站核算:** **47700=47520+180**; **M7=4410**, **71 lessons**. M8 and M11 still 4710; M9 and M10 still 4650; M1 still 3450.
+
 Current / 当前：**M7 4230 min**, Batch-38 PR1. Earlier entries below retain their historical totals.
 
 ## Batch-38 PR1 — Official SAC Eq. 1–4, α / reward-scale subsumption, and Tables 1–2 on rl-manipulation-sim (+180)
