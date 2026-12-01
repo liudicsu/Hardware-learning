@@ -31,6 +31,7 @@ FULL = [
     "jamming_gripper_holding_force_toy.txt",
     "first_third_angle_projection_toy.txt",
     "rajkumar_flexural_tables_toy.txt",
+    "leap_official_tables_toy.txt",
 ]
 CAD = {name for name in FULL if name.startswith(("cad-bracket", "fdm-case")) or name == "grip-finger.txt"}
 script = (ROOT / "examples/month-3/check.sh").read_text()

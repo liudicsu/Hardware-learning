@@ -1536,6 +1536,565 @@ The page **does not declare a universal winner**. Below `theta_c`, and for a thi
 
 **180-minute work plan:** 30+25+50+40+35=180. 30 min read arXiv 1009.4444 v2 (abs, HTML, and PDF Eqs. 1-2, the `theta_c` slip condition, and the membrane-seal account of suction) and write the three mechanisms and the author list in abs order; 25 min write Eqs. 1-2, the clamp at `theta_c`, the declared constants, and the four regimes before running; 50 min run the toy and read the official regimes; 40 min rerun the named alternative `MU = 1.1000` on the same seeds; 35 min write why this is not form-closure, not an industrial vacuum cup, and what a real bag / pump / Instron check would still have to show (本页未运行).
 
+## Official LEAP cost / assembly wordings, official 595 g and 20 Hz, official manipulability equation, official Eq. (1), and official TABLES I–VII
+
+This page already cites <Resource id="leap-hand-arxiv" /> (Shaw, Agarwal, Pathak, arXiv 2309.06440 v1) and already teaches official 16 DoF / “policy observes and commands 16 joint angles” earlier on this lesson, in `fingertip_retarget_toy.py`, in Quiz q6, and in the existing Summary bullet. Those figures are not presented as new. What this section adds is the official cost / assembly wordings, official tight `595g`, official `20 Hz`, the official p. 4 manipulability-volume equation, official Eq. (1), and official TABLES I–VII cells as **paper figures**, typography from the rendered PDF pages (not `pdftotext` interleave, and not HTML figure numbers: rendered Fig. 3 is HTML “Fig. 2”).
+
+### Official cost and assembly wordings
+
+The three official “4 hours” wordings and the three official printer-cost wordings are taught as official variants. They are **not** collapsed into one “corrected” figure.
+
+- Abstract (p. 1): `LEAP Hand is low-cost and can be assembled in 4 hours at a cost of 2000 USD from readily available parts.` Official `2000 USD` has no `$` in this sentence. Official `in 4 hours` here is **not** “under 4 hours”. Later in the same abstract: `while being 1/8th of the cost` (official `1/8th`, and this sentence has `of`).
+- Fig. 1 caption (p. 1): `It can be assembled in under 4 hours for 2000 USD` (`under`; `for`, not `at a cost of`). The same caption has the official spelling `anthropomorhic` in `to hardware for anthropomorhic dexterous manipulation`. Teach that official spelling; do **not** “correct” it.
+- p. 2 intro: `Our hand can be assembled in under 4 hours at a cost of 2000 USD, which is 1/8th the cost of the Allegro Hand and 1/50th to that of ShadowHand.` Official `under 4 hours`. Official `1/8th the cost` has **no** `of` after `1/8th`, unlike the abstract. Official `1/50th to that of ShadowHand` is one word `ShadowHand`. Official printer-cost wording on this page includes a `standard $250 3D printer`.
+- Fig. 3 caption (rendered page; not HTML “Fig. 2”): `LEAP Hand is similar in size to Allegro and ∼ 30 % larger than a human hand.` Official typography is the tight percent form printed in the toy and in `expected/`; this prose uses the house space before `%`.
+- p. 5, §IV-A: `a commodity 3D printer that costs around 200 USD. It can be assembled in under 4 hours.` Official `around 200 USD` (no `$` here).
+- p. 6 Fabrication: `A $200 Ender 3 3D printer [66] was used` (official `$200` and official `Ender 3`). Reference [66] is `"Creality ender 5 3d printer," https://www.creality.com/.` Teach the official body and the official citation as they are; do **not** “correct” the model. `The assembly process for LEAP Hand takes around 4 hours.` Official `around 4 hours`. `The 4-finger LEAP Hand weighs 595g` (official tight `595g`; official `4-finger`).
+
+Nearby official endurance prose on the same page: the hand `is able to continuously hold the grasp for an hour`, and `The current usage of the top motor reaches 250mA` (official tight `250mA`).
+
+### Official 20 Hz
+
+The unused official rate sentence on p. 8 is: `The policy receives joint angles (16 values) from the motors and outputs the target joint angles (16) at 20 Hz which is passed as position commands to the motors.` Cross-reference the already-taught 16; teach official `20 Hz` as new. Do **not** present 16 DoF as a new number.
+
+### Official p. 4 equation and official Eq. (1)
+
+The official p. 4 manipulability-volume equation, typography from the rendered page (spaces around `=`, a space after `det` before the opening parenthesis, tight `J(q)J(q)ᵀ`, upright roman T):
+
+<Formula label="Official p. 4 manipulability volume">w = √det (J(q)J(q)ᵀ)</Formula>
+
+Month 5 already teaches Yoshikawa's measure as `w = √det(J Jᵀ)` on [Inverse kinematics](/en/month/month-5/kinematics-ik). This section is **not** a second derivation unit; it cross-references that typography and teaches the official p. 4 form. Official prose immediately after the equation says this yields “a higher manipulability metric leading to more dexterity (Table II)”. TABLE I holds the manipulability-volume cells and TABLE II holds the opposability-volume cells. The official “(Table II)” pointer is taught as written; it is **not** “corrected”.
+
+Official Eq. (1) on p. 8, typography from the rendered page (spaces around `=`, a space after the first opening parenthesis, spaces around italic q, a minus between `v_i^h` and the parenthesis, and a centre dot `c_i · v_i^r`):
+
+<Formula label="Official Equation 1">{"E_π( (β_h, θ_h), q ) = ∑_{i=1}^{10} ||v_i^h − (c_i · v_i^r)||_2^2"}</Formula>
+
+The following official sentence says `Equation 1` (not `Eq. (1)`). Official `c_i` scales the robot key vector `v_i^r`. Already-taught form-closure counts and official Brown et al. Eqs. 1–2 later on this host are **not** this equation and are not rewritten here.
+
+### Official TABLES I–VII cells
+
+The official cells below are **paper figures**, 以论文为准. They are not toy output and are not wrapped in 5-seed noise.
+
+- TABLE I, rendered p. 5. Caption: `We show the manipulability ellipsoid volume for both the linear and angular component at three different finger positions, down, all the way up, and then halfway/curled. We find that LEAP Hand has a large manipulability ellipsoid at all three configurations.` Header typography `Down (m^3)` / `Up (m^3)` / `Curled (m^3)`. Scientific notation uses `×` (U+00D7). Official Allegro angular cells are `0`, `0`, `0` (not `0.00`). Official LEAP Hand (ours) linear: `2.02 × 10^{-6}`, `2.42 × 10^{-6}`, `4.51 × 10^{-5}`; angular: `1.20 × 10^{-5}`, `1.20 × 10^{-5}`, `1.20 × 10^{-5}`. Official Allegro linear: `8.11 × 10^{-9}`, `3.98 × 10^{-13}`, `2.39 × 10^{-5}`. Official LEAP-C linear / angular: `1.60 × 10^{-12}`, `1.23 × 10^{-10}`, `9.28 × 10^{-5}`, `1.02 × 10^{-13}`, `1.02 × 10^{-9}`, `2.02 × 10^{-13}`.
+- TABLE II, rendered p. 5. Official `25,000` (comma). Official header `Index (mm^3)`, `Middle (mm^3)`, `Ring (mm^3)`. Official row label `Allegro` (not `Allegro Hand`). Official LEAP Hand (ours) cells are **bold**: `1,125,556`, `1,056,746`, `804,618`. Official LEAP-C: `834,516`, `743,764`, `638,605`. Official Allegro: `409,135`, `348,809`, `204,281`.
+- TABLE III, rendered p. 6. Header typography `Strength (N)`; `Power Density N × DOF/(cm^2)` with spaces around `×`. Official row `Bauer et. al [28]` (official `et. al`). Official LEAP Hand strength `19.5` and bold power density `1.045`; official LEAP-C Hand `21.5` and bold `1.15`. Official Allegro Hand `8.5` and `0.35`; official Adult Human Hand `26.5` and `2.199`. Official `D’Manus [21]` is `27.8` and `0.313`; official `Inmoov Hand [18]` is `5.8` and `0.116`.
+- TABLE IV, rendered p. 7. Official em dash in the caption title. Official time typography `6.5 (1.7)` (space before the parenthesis; official decimal places vary, e.g. `8.6 (2.65)`). Official outperform-rate row: success `9/10` against `3/10`, time `8/10` against `2/10`. Official LEAP success cells include Pickup Dice Toy `1.0`, Pickup Dino Doll `1.0`, Box Rotation `0.7`, Scissor Pickup `0.6`, Cup Stack `0.8`, Two Cup Stacking `0.6`, Pour Cubes in Plate `0.8`, Cup Into Plate `0.8`, Open Drawer `0.9`, Open Drawer & Pick `0.7`. Official LEAP times: `6.5 (1.7)`, `6.0 (1.5)`, `28.2 (15.7)`, `32.4 (7.8)`, `15.4 (7.0)`, `18.2 (9.2)`, `30.2 (15.2)`, `6.2 (2.5)`, `18.2 (11.2)`, `37.2 (10.2)`. Official Allegro cells include Scissor Pickup success `0.7` and time `28.6 (9.4)`, and Open Drawer & Pick time `33.7 (8.1)`.
+- TABLE V, rendered p. 7. Official wording is `grasps types`; do **not** “correct” it. Official units are newtons; some official cells are `Y` / `N` rather than a number (M&M; Inmoov column). Official LEAP numeric cells include Mustard `20`, Toy Kick Ball `20`, Golf Ball `16`, Softball `20`, Drill `20`, Pringle Can `19`, Pan (from rim) `20`, Chopsticks `16`, Wood Cylinder `4`, `1” Cube` `20`, Wine Glass `20`, Credit Card `20`, and official M&M `Y`. Official TABLE V row label is `1” Cube` with U+201D RIGHT DOUBLE QUOTATION MARK, not ASCII U+0022 and not U+2033. Nearby official prose writes `20N` tightly. Official header labels use `D’Manus` and `Inmoov`.
+- TABLE VI, rendered p. 8. Official `finetuned` (no hyphen); official `≈ 100`; official tight `{task}×{train, test}` (U+00D7, no spaces around ×; the space after the official comma in `{train, test}` stays). Official LEAP Overall `12/14`; official Allegro Overall `6/14`. Official LEAP cells, bold when official typography is bold: Pick `0.92` / `0.84`, Rotate `0.89` / `0.72`, Open `0.94` / `0.76`, Cover `0.80` / `0.75`, Uncover `0.96` / `0.90`, Place `0.94` / `0.75`, Push `1.00` / `1.00`. Official Allegro cells include bold Rotate train `0.89`, Open test `0.80`, Uncover `1.00` / `0.90`, and Push `1.00` / `1.00`.
+- TABLE VII, rendered p. 8. Header `Angular velocity (rad/s)`. Official row label `Allegro` (not `Allegro Hand`) `0.0828`; official LEAP-C Hand `0.2205`; official LEAP Hand (ours) bold `0.2288`. Official body text refers to this table as `Tab. VII`.
+
+### The synthetic stand-in
+
+`leap_official_tables_toy.py` is **synthetic** and stdlib only. **Model assumptions:** a low-dimensional 2×2 Jacobian stand-in and 10 declared two-dimensional key vectors for official Eq. (1). It is **not** a LEAP URDF, **not** Isaac Gym, **not** Dynamixel, **not** GPU, and **not** mocap. Official cost / assembly wordings, official `595g`, official `20 Hz`, and official TABLES I–VII cells are reprinted as paper figures. A labelled 手算 evaluates official `w = √det (J(q)J(q)ᵀ)` on the declared toy Jacobians and official Eq. (1) on the declared toy key vectors: toy `w_ang` with abduction is `0.5000` / `0.4000` / `0.4600` at down / up / curled; official Eq. (1) on the declared vectors is `E = 2.5000`. Those toy numbers are **not** official TABLE I volumes.
+
+One pre-declared lose arm is a disclosed no-abduction stand-in whose angular volume is `0` in the toy’s “down” / “up” poses, in the spirit of official Allegro TABLE I angular `0`, `0`, `0`. That arm is a **toy stand-in**, **not** a reproduction of the official Allegro row or of official TABLE VII. The pre-declared lose **held**: toy `w_ang` is `0.0000` at down and at up. The same stand-in’s curled angular volume is `0.2000` (non-zero), which is itself a reminder that this is not the official Allegro row. Official table success rates, official pullout newtons, official `2000 USD` / `595g`, and official angular velocities are 以论文为准. Real LEAP assembly / teleoperation / VideoDex / sim2real / GPU: 本页未运行.
+
+### Run the stdlib toy
+
+```bash
+cd ~/Hardware-learning/examples/month-3/gripper-fingers
+python3 leap_official_tables_toy.py
+```
+
+<CodeSource path="examples/month-3/gripper-fingers/leap_official_tables_toy.py" />
+
+```python
+#!/usr/bin/env python3
+"""Official LEAP cost / assembly wordings, 595g, 20 Hz, Eq. (1), and TABLES I-VII.
+
+stdlib only. No LEAP URDF, no Isaac Gym, no Dynamixel, no GPU, no mocap.
+Official TABLES I-VII cells, official 2000 USD / 595g, official pullout
+newtons, official success rates, and official angular velocities are paper
+figures, not toy output. Already-taught 16 DoF is not presented as new.
+Official table numbers and the declared toy w / Eq. (1) hand calculation
+are kept apart: the toy numbers are not official TABLE I volumes.
+本页未运行. 以论文为准.
+"""
+
+from __future__ import annotations
+
+from decimal import Decimal, ROUND_HALF_UP
+
+WORK_PLAN = "30+30+40+50+30=180"
+
+TIMES = "\u00d7"  # official U+00D7
+CUBE_ROW = "1\u201d Cube"  # official TABLE V: digit 1 + U+201D + space + Cube
+TABLE_VI_PAIRS = "{task}" + TIMES + "{train, test}"  # tight official caption
+SIMILAR_SIZE = "LEAP Hand is similar in size to Allegro and \u223c 30% larger than a human hand."
+DMANUS = "D\u2019Manus"  # official U+2019
+
+# Declared toy Jacobians (2 x 2). Synthetic angular stand-in, not a LEAP URDF
+# and not official TABLE I / TABLE VII cells.
+J_ANG = {
+    "with_abduction": {
+        "down": ((Decimal("1.0"), Decimal("0.0")), (Decimal("0.0"), Decimal("0.5"))),
+        "up": ((Decimal("1.0"), Decimal("0.0")), (Decimal("0.0"), Decimal("0.4"))),
+        "curled": ((Decimal("0.8"), Decimal("0.2")), (Decimal("0.1"), Decimal("0.6"))),
+    },
+    "no_abduction": {
+        "down": ((Decimal("1.0"), Decimal("0.0")), (Decimal("0.0"), Decimal("0.0"))),
+        "up": ((Decimal("0.8"), Decimal("0.0")), (Decimal("0.0"), Decimal("0.0"))),
+        "curled": ((Decimal("0.5"), Decimal("0.2")), (Decimal("0.0"), Decimal("0.4"))),
+    },
+}
+
+# Declared toy linear Jacobians. Not official TABLE I linear volumes.
+J_LIN = {
+    "with_abduction": {
+        "down": ((Decimal("0.4"), Decimal("0.0")), (Decimal("0.0"), Decimal("0.25"))),
+        "up": ((Decimal("0.5"), Decimal("0.0")), (Decimal("0.0"), Decimal("0.2"))),
+        "curled": ((Decimal("0.6"), Decimal("0.1")), (Decimal("0.0"), Decimal("0.3"))),
+    },
+    "no_abduction": {
+        "down": ((Decimal("0.3"), Decimal("0.0")), (Decimal("0.0"), Decimal("0.2"))),
+        "up": ((Decimal("0.35"), Decimal("0.0")), (Decimal("0.0"), Decimal("0.2"))),
+        "curled": ((Decimal("0.4"), Decimal("0.1")), (Decimal("0.0"), Decimal("0.25"))),
+    },
+}
+
+# Declared Eq. (1) toy key vectors (2-D stand-in, not mocap / VideoDex poses).
+# i = 1..5 and i = 6..10 share one declared pair each.
+EQ1_C = Decimal("1.0000")
+EQ1_VH_A = (Decimal("1.0000"), Decimal("0.0000"))
+EQ1_VR_A = (Decimal("0.5000"), Decimal("0.0000"))
+EQ1_VH_B = (Decimal("0.0000"), Decimal("1.0000"))
+EQ1_VR_B = (Decimal("0.0000"), Decimal("0.5000"))
+EQ1_N_A = 5
+EQ1_N_B = 5
+
+
+def d4(value: Decimal | float | str) -> str:
+    q = Decimal(str(value)).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+    if q == 0:
+        return "0.0000"
+    return f"{q:f}"
+
+
+def transpose(matrix: tuple[tuple[Decimal, ...], ...]) -> tuple[tuple[Decimal, ...], ...]:
+    cols = len(matrix[0])
+    return tuple(tuple(row[j] for row in matrix) for j in range(cols))
+
+
+def mat_mul(
+    left: tuple[tuple[Decimal, ...], ...], right: tuple[tuple[Decimal, ...], ...]
+) -> tuple[tuple[Decimal, ...], ...]:
+    out = []
+    for row in left:
+        out_row = []
+        for j in range(len(right[0])):
+            total = Decimal(0)
+            for k, a in enumerate(row):
+                total += a * right[k][j]
+            out_row.append(total)
+        out.append(tuple(out_row))
+    return tuple(out)
+
+
+def det2(matrix: tuple[tuple[Decimal, ...], ...]) -> Decimal:
+    return matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0]
+
+
+def manipulability(jacobian: tuple[tuple[Decimal, ...], ...]) -> Decimal:
+    gram = mat_mul(jacobian, transpose(jacobian))
+    det = det2(gram)
+    if det < 0 and abs(det) < Decimal("1e-18"):
+        det = Decimal(0)
+    if det < 0:
+        raise ValueError("det(J J^T) is negative")
+    return det.sqrt()
+
+
+def scale_vec(scale: Decimal, vec: tuple[Decimal, Decimal]) -> tuple[Decimal, Decimal]:
+    return (scale * vec[0], scale * vec[1])
+
+
+def sub_vec(
+    left: tuple[Decimal, Decimal], right: tuple[Decimal, Decimal]
+) -> tuple[Decimal, Decimal]:
+    return (left[0] - right[0], left[1] - right[1])
+
+
+def norm2_sq(vec: tuple[Decimal, Decimal]) -> Decimal:
+    return vec[0] * vec[0] + vec[1] * vec[1]
+
+
+def eq1_term(v_h: tuple[Decimal, Decimal], c_i: Decimal, v_r: tuple[Decimal, Decimal]) -> Decimal:
+    return norm2_sq(sub_vec(v_h, scale_vec(c_i, v_r)))
+
+
+def main() -> None:
+    print(f"work_plan {WORK_PLAN}")
+    print("stand-in: synthetic low-dimensional Jacobians and key vectors")
+    print("already-taught 16 DoF is not presented as new; official 20 Hz is taught as new")
+    print()
+    print("official_wordings (paper figures, not toy output)")
+    print(
+        "official_abstract: LEAP Hand is low-cost and can be assembled in 4 hours "
+        "at a cost of 2000 USD from readily available parts."
+    )
+    print("official_abstract_fraction: 1/8th of the cost")
+    print("official_fig1: It can be assembled in under 4 hours for 2000 USD")
+    print("official_fig1_spelling: anthropomorhic")
+    print(
+        "official_intro: Our hand can be assembled in under 4 hours at a cost of "
+        "2000 USD, which is 1/8th the cost of the Allegro Hand and 1/50th to that "
+        "of ShadowHand."
+    )
+    print("official_intro_printer: standard $250 3D printer")
+    print(f"official_fig3: {SIMILAR_SIZE}")
+    print(
+        "official_p5: a commodity 3D printer that costs around 200 USD. "
+        "It can be assembled in under 4 hours."
+    )
+    print("official_p6_printer: A $200 Ender 3 3D printer [66] was used")
+    print('official_ref66: "Creality ender 5 3d printer," https://www.creality.com/.')
+    print("official_p6_assembly: The assembly process for LEAP Hand takes around 4 hours.")
+    print("official_mass: The 4-finger LEAP Hand weighs 595g")
+    print(
+        "official_20Hz: The policy receives joint angles (16 values) from the motors "
+        "and outputs the target joint angles (16) at 20 Hz which is passed as "
+        "position commands to the motors."
+    )
+    print("official_endurance: is able to continuously hold the grasp for an hour")
+    print("official_current: The current usage of the top motor reaches 250mA")
+    print()
+    print("official_table1 caption: We show the manipulability ellipsoid volume for both the linear and angular component at three different finger positions, down, all the way up, and then halfway/curled. We find that LEAP Hand has a large manipulability ellipsoid at all three configurations.")
+    print("official_table1 header typography: Down (m^3) / Up (m^3) / Curled (m^3)")
+    print(f"official_table1 Allegro Hand linear: 8.11 {TIMES} 10^{{-9}}, 3.98 {TIMES} 10^{{-13}}, 2.39 {TIMES} 10^{{-5}}")
+    print("official_table1 Allegro Hand angular: 0, 0, 0")
+    print(f"official_table1 LEAP-C Hand linear: 1.60 {TIMES} 10^{{-12}}, 1.23 {TIMES} 10^{{-10}}, 9.28 {TIMES} 10^{{-5}}")
+    print(f"official_table1 LEAP-C Hand angular: 1.02 {TIMES} 10^{{-13}}, 1.02 {TIMES} 10^{{-9}}, 2.02 {TIMES} 10^{{-13}}")
+    print(f"official_table1 LEAP Hand (ours) linear: 2.02 {TIMES} 10^{{-6}}, 2.42 {TIMES} 10^{{-6}}, 4.51 {TIMES} 10^{{-5}}")
+    print(f"official_table1 LEAP Hand (ours) angular: 1.20 {TIMES} 10^{{-5}}, 1.20 {TIMES} 10^{{-5}}, 1.20 {TIMES} 10^{{-5}}")
+    print()
+    print("official_table2 caption: We show the finger-to-thumb opposability volume in mm^3 by randomly sampling 25,000 joint configurations and finding the instances at which both fingers touch and recording that contact point. The volume of this area of contact is calculated and reported.")
+    print("official_table2 header: Index (mm^3), Middle (mm^3), Ring (mm^3)")
+    print("official_table2 row label: Allegro")
+    print("official_table2 Allegro: 409,135, 348,809, 204,281")
+    print("official_table2 LEAP-C Hand: 834,516, 743,764, 638,605")
+    print("official_table2 LEAP Hand (ours) bold: 1,125,556, 1,056,746, 804,618")
+    print()
+    print("official_table3 caption: Pullout Test. A resistance comparison of each hand to pullout force which correlates to grasping strength. Power density is the total amount of motor force per square area of the hand.")
+    print(f"official_table3 header: Strength (N); Power Density N {TIMES} DOF/(cm^2)")
+    print("official_table3 Bauer et. al [28]: 37.4, 0.677")
+    print("official_table3 Allegro Hand [20]: 8.5, 0.35")
+    print(f"official_table3 {DMANUS} [21]: 27.8, 0.313")
+    print("official_table3 Inmoov Hand [18]: 5.8, 0.116")
+    print("official_table3 Adult Human Hand: 26.5, 2.199")
+    print("official_table3 LEAP Hand: 19.5, bold 1.045")
+    print("official_table3 LEAP-C Hand: 21.5, bold 1.15")
+    print()
+    print("official_table4 caption: Teleoperation—comparing LEAP Hand and Allegro. Success rate and average completion time of a trained operator completing a variety of teleoperated tasks. LEAP Hand outperforms or matches the Allegro performance on 9/10 tasks.")
+    print("official_table4 outperform: success 9/10 against 3/10, time 8/10 against 2/10")
+    print("official_table4 Pickup Dice Toy: LEAP 1.0, 6.5 (1.7); Allegro 0.9, 8.6 (2.65)")
+    print("official_table4 Pickup Dino Doll: LEAP 1.0, 6.0 (1.5); Allegro 0.9, 8.2 (3.49)")
+    print("official_table4 Box Rotation: LEAP 0.7, 28.2 (15.7); Allegro 0.6, 37.2 (12.6)")
+    print("official_table4 Scissor Pickup: LEAP 0.6, 32.4 (7.8); Allegro 0.7, 28.6 (9.4)")
+    print("official_table4 Cup Stack: LEAP 0.8, 15.4 (7.0); Allegro 0.6, 21.5 (7.6)")
+    print("official_table4 Two Cup Stacking: LEAP 0.6, 18.2 (9.2); Allegro 0.3, 27.3 (11.0)")
+    print("official_table4 Pour Cubes in Plate: LEAP 0.8, 30.2 (15.2); Allegro 0.7, 36.8 (17.7)")
+    print("official_table4 Cup Into Plate: LEAP 0.8, 6.2 (2.5); Allegro 0.8, 10.6 (4.4)")
+    print("official_table4 Open Drawer: LEAP 0.9, 18.2 (11.2); Allegro 0.9, 23.6 (12.3)")
+    print("official_table4 Open Drawer & Pick: LEAP 0.7, 37.2 (10.2); Allegro 0.6, 33.7 (8.1)")
+    print()
+    print("official_table5 caption: We test each robot hand on a variety of objects and grasps types and see how much perturbation force they can resist (in newtons). The dexterous morphology of LEAP Hand as well as its strong motors enables the cigarette and flat-hand cupping grasps.")
+    print(f"official_table5 header: Object, Grasp Type [61], LEAP, LEAP-C, Allegro, {DMANUS}, Inmoov")
+    print("official_table5 wording: grasps types")
+    print("official_table5 Mustard: 20, 20, 13, 8, Y")
+    print("official_table5 Toy Kick Ball: 20, 20, 9, 20, N")
+    print("official_table5 Golf Ball: 16, 20, 7, 0, Y")
+    print("official_table5 Softball: 20, 20, 10, 15, N")
+    print("official_table5 Drill: 20, 20, 15, 0, N")
+    print("official_table5 Pringle Can: 19, 20, 20, 0, Y")
+    print("official_table5 Pan (from rim): 20, 20, 20, 14, N")
+    print("official_table5 Chopsticks: 16, 13, 0, 0, N")
+    print("official_table5 Wood Cylinder: 4, 5, 0, 0, N")
+    print(f"official_table5 {CUBE_ROW}: 20, 20, 20, 0, N")
+    print("official_table5 M&M: Y, Y, Y, N, N")
+    print("official_table5 Wine Glass: 20, 20, 4, 0, N")
+    print("official_table5 Credit Card: 20, 20, 8, 0, N")
+    print("official_table5 nearby prose: 20N")
+    print()
+    print(
+        "official_table6 caption: Learning from videos via VideoDex [57]. Hand policies are "
+        "pretrained on internet videos of humans and finetuned using minimal (\u2248 100) "
+        f"teleoperated demos. On this practical use case, LEAP Hand performs better on 12 of 14 "
+        f"{TABLE_VI_PAIRS} pairs."
+    )
+    print("official_table6 wording: finetuned; (\u2248 100)")
+    print(f"official_table6 pairs typography: {TABLE_VI_PAIRS}")
+    print("official_table6 Allegro Hand: Pick 0.81 / 0.75, Rotate bold 0.89 / 0.69, Open 0.90 / bold 0.80, Cover 0.78 / 0.67, Uncover bold 1.00 / bold 0.90, Place 0.90 / 0.70, Push bold 1.00 / bold 1.00, Overall 6/14")
+    print("official_table6 LEAP Hand: Pick bold 0.92 / 0.84, Rotate bold 0.89 / 0.72, Open bold 0.94 / 0.76, Cover bold 0.80 / 0.75, Uncover 0.96 / bold 0.90, Place bold 0.94 / 0.75, Push bold 1.00 / 1.00, Overall bold 12/14")
+    print()
+    print("official_table7 caption: Comparison of angular velocity for the blind in-hand rotation of a cube in simulation. Since the Allegro Hand lacks abduction/adduction at its extended position, it has low angular velocity. However, LEAP Hand and LEAP-C Hand have this ability and have better performance.")
+    print("official_table7 header: Angular velocity (rad/s)")
+    print("official_table7 row label: Allegro")
+    print("official_table7 Allegro: 0.0828")
+    print("official_table7 LEAP-C Hand: 0.2205")
+    print("official_table7 LEAP Hand (ours) bold: 0.2288")
+    print("official_body_pointer: Tab. VII")
+    print()
+
+    print("declared_toy_setup")
+    print("declared J is 2x2, stdlib only, not a LEAP URDF")
+    for arm in ("with_abduction", "no_abduction"):
+        for pose in ("down", "up", "curled"):
+            j = J_ANG[arm][pose]
+            print(
+                f"declared J_ang {arm} {pose}: "
+                f"[[{d4(j[0][0])}, {d4(j[0][1])}], [{d4(j[1][0])}, {d4(j[1][1])}]]"
+            )
+    for arm in ("with_abduction", "no_abduction"):
+        for pose in ("down", "up", "curled"):
+            j = J_LIN[arm][pose]
+            print(
+                f"declared J_lin {arm} {pose}: "
+                f"[[{d4(j[0][0])}, {d4(j[0][1])}], [{d4(j[1][0])}, {d4(j[1][1])}]]"
+            )
+    print(
+        "declared Eq. (1) key vectors: "
+        f"n_a={EQ1_N_A} v_h={{{d4(EQ1_VH_A[0])}, {d4(EQ1_VH_A[1])}}} "
+        f"c={d4(EQ1_C)} v_r={{{d4(EQ1_VR_A[0])}, {d4(EQ1_VR_A[1])}}}; "
+        f"n_b={EQ1_N_B} v_h={{{d4(EQ1_VH_B[0])}, {d4(EQ1_VH_B[1])}}} "
+        f"c={d4(EQ1_C)} v_r={{{d4(EQ1_VR_B[0])}, {d4(EQ1_VR_B[1])}}}"
+    )
+    print()
+
+    print("hand_calc official w = sqrt(det (J(q)J(q)^T)) on declared toy Jacobians 手算")
+    ang_w = {}
+    lin_w = {}
+    for arm in ("with_abduction", "no_abduction"):
+        ang_w[arm] = {}
+        lin_w[arm] = {}
+        for pose in ("down", "up", "curled"):
+            ang_w[arm][pose] = manipulability(J_ANG[arm][pose])
+            lin_w[arm][pose] = manipulability(J_LIN[arm][pose])
+            print(
+                f"hand_calc toy w_ang {arm} {pose}: {d4(ang_w[arm][pose])} 手算"
+            )
+            print(
+                f"hand_calc toy w_lin {arm} {pose}: {d4(lin_w[arm][pose])} 手算"
+            )
+    print(
+        "hand_calc note: these toy w values are not official TABLE I volumes"
+    )
+
+    term_a = eq1_term(EQ1_VH_A, EQ1_C, EQ1_VR_A)
+    term_b = eq1_term(EQ1_VH_B, EQ1_C, EQ1_VR_B)
+    energy = Decimal(EQ1_N_A) * term_a + Decimal(EQ1_N_B) * term_b
+    print(
+        "hand_calc official Eq. (1) typography: "
+        "E_pi( (beta_h, theta_h), q ) = sum_{i=1}^{10} ||v_i^h - (c_i · v_i^r)||_2^2"
+    )
+    print(
+        f"hand_calc official Eq. (1) terms: {EQ1_N_A} * ||({d4(EQ1_VH_A[0])}, {d4(EQ1_VH_A[1])}) - "
+        f"({d4(EQ1_C)} · ({d4(EQ1_VR_A[0])}, {d4(EQ1_VR_A[1])}))||_2^2 + "
+        f"{EQ1_N_B} * ||({d4(EQ1_VH_B[0])}, {d4(EQ1_VH_B[1])}) - "
+        f"({d4(EQ1_C)} · ({d4(EQ1_VR_B[0])}, {d4(EQ1_VR_B[1])}))||_2^2 = "
+        f"{EQ1_N_A}*{d4(term_a)} + {EQ1_N_B}*{d4(term_b)} = {d4(energy)} 手算"
+    )
+    print(
+        "hand_calc note: the toy Eq. (1) energy is not an official TABLE I volume"
+    )
+    print()
+
+    lose_down = ang_w["no_abduction"]["down"]
+    lose_up = ang_w["no_abduction"]["up"]
+    held = lose_down == 0 and lose_up == 0
+    print(
+        "predeclared_lose: a disclosed no-abduction stand-in whose angular volume "
+        "is 0 in the toy's down / up poses, in the spirit of official Allegro "
+        "TABLE I angular 0, 0, 0"
+    )
+    print(
+        "stand-in_disclosure: this no-abduction arm is a toy stand-in, not a "
+        "reproduction of the official Allegro row or of official TABLE VII"
+    )
+    print(
+        f"predeclared_lose toy w_ang no_abduction down={d4(lose_down)} "
+        f"up={d4(lose_up)}: {'held' if held else 'did not hold'}"
+    )
+    if not held:
+        print("kept, not retuned")
+    print(
+        f"hand_calc toy w_ang no_abduction curled: {d4(ang_w['no_abduction']['curled'])} "
+        "(non-zero; this stand-in is not official Allegro angular 0, 0, 0)"
+    )
+    print("code_change_after_first_run None")
+    print(
+        "official table success rates, official pullout newtons, official "
+        "2000 USD / 595g, and official angular velocities: 以论文为准"
+    )
+    print(
+        "real LEAP assembly / teleoperation / VideoDex / sim2real / GPU: 本页未运行"
+    )
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<SimOutput source="model">
+
+```text
+work_plan 30+30+40+50+30=180
+stand-in: synthetic low-dimensional Jacobians and key vectors
+already-taught 16 DoF is not presented as new; official 20 Hz is taught as new
+
+official_wordings (paper figures, not toy output)
+official_abstract: LEAP Hand is low-cost and can be assembled in 4 hours at a cost of 2000 USD from readily available parts.
+official_abstract_fraction: 1/8th of the cost
+official_fig1: It can be assembled in under 4 hours for 2000 USD
+official_fig1_spelling: anthropomorhic
+official_intro: Our hand can be assembled in under 4 hours at a cost of 2000 USD, which is 1/8th the cost of the Allegro Hand and 1/50th to that of ShadowHand.
+official_intro_printer: standard $250 3D printer
+official_fig3: LEAP Hand is similar in size to Allegro and ∼ 30% larger than a human hand.
+official_p5: a commodity 3D printer that costs around 200 USD. It can be assembled in under 4 hours.
+official_p6_printer: A $200 Ender 3 3D printer [66] was used
+official_ref66: "Creality ender 5 3d printer," https://www.creality.com/.
+official_p6_assembly: The assembly process for LEAP Hand takes around 4 hours.
+official_mass: The 4-finger LEAP Hand weighs 595g
+official_20Hz: The policy receives joint angles (16 values) from the motors and outputs the target joint angles (16) at 20 Hz which is passed as position commands to the motors.
+official_endurance: is able to continuously hold the grasp for an hour
+official_current: The current usage of the top motor reaches 250mA
+
+official_table1 caption: We show the manipulability ellipsoid volume for both the linear and angular component at three different finger positions, down, all the way up, and then halfway/curled. We find that LEAP Hand has a large manipulability ellipsoid at all three configurations.
+official_table1 header typography: Down (m^3) / Up (m^3) / Curled (m^3)
+official_table1 Allegro Hand linear: 8.11 × 10^{-9}, 3.98 × 10^{-13}, 2.39 × 10^{-5}
+official_table1 Allegro Hand angular: 0, 0, 0
+official_table1 LEAP-C Hand linear: 1.60 × 10^{-12}, 1.23 × 10^{-10}, 9.28 × 10^{-5}
+official_table1 LEAP-C Hand angular: 1.02 × 10^{-13}, 1.02 × 10^{-9}, 2.02 × 10^{-13}
+official_table1 LEAP Hand (ours) linear: 2.02 × 10^{-6}, 2.42 × 10^{-6}, 4.51 × 10^{-5}
+official_table1 LEAP Hand (ours) angular: 1.20 × 10^{-5}, 1.20 × 10^{-5}, 1.20 × 10^{-5}
+
+official_table2 caption: We show the finger-to-thumb opposability volume in mm^3 by randomly sampling 25,000 joint configurations and finding the instances at which both fingers touch and recording that contact point. The volume of this area of contact is calculated and reported.
+official_table2 header: Index (mm^3), Middle (mm^3), Ring (mm^3)
+official_table2 row label: Allegro
+official_table2 Allegro: 409,135, 348,809, 204,281
+official_table2 LEAP-C Hand: 834,516, 743,764, 638,605
+official_table2 LEAP Hand (ours) bold: 1,125,556, 1,056,746, 804,618
+
+official_table3 caption: Pullout Test. A resistance comparison of each hand to pullout force which correlates to grasping strength. Power density is the total amount of motor force per square area of the hand.
+official_table3 header: Strength (N); Power Density N × DOF/(cm^2)
+official_table3 Bauer et. al [28]: 37.4, 0.677
+official_table3 Allegro Hand [20]: 8.5, 0.35
+official_table3 D’Manus [21]: 27.8, 0.313
+official_table3 Inmoov Hand [18]: 5.8, 0.116
+official_table3 Adult Human Hand: 26.5, 2.199
+official_table3 LEAP Hand: 19.5, bold 1.045
+official_table3 LEAP-C Hand: 21.5, bold 1.15
+
+official_table4 caption: Teleoperation—comparing LEAP Hand and Allegro. Success rate and average completion time of a trained operator completing a variety of teleoperated tasks. LEAP Hand outperforms or matches the Allegro performance on 9/10 tasks.
+official_table4 outperform: success 9/10 against 3/10, time 8/10 against 2/10
+official_table4 Pickup Dice Toy: LEAP 1.0, 6.5 (1.7); Allegro 0.9, 8.6 (2.65)
+official_table4 Pickup Dino Doll: LEAP 1.0, 6.0 (1.5); Allegro 0.9, 8.2 (3.49)
+official_table4 Box Rotation: LEAP 0.7, 28.2 (15.7); Allegro 0.6, 37.2 (12.6)
+official_table4 Scissor Pickup: LEAP 0.6, 32.4 (7.8); Allegro 0.7, 28.6 (9.4)
+official_table4 Cup Stack: LEAP 0.8, 15.4 (7.0); Allegro 0.6, 21.5 (7.6)
+official_table4 Two Cup Stacking: LEAP 0.6, 18.2 (9.2); Allegro 0.3, 27.3 (11.0)
+official_table4 Pour Cubes in Plate: LEAP 0.8, 30.2 (15.2); Allegro 0.7, 36.8 (17.7)
+official_table4 Cup Into Plate: LEAP 0.8, 6.2 (2.5); Allegro 0.8, 10.6 (4.4)
+official_table4 Open Drawer: LEAP 0.9, 18.2 (11.2); Allegro 0.9, 23.6 (12.3)
+official_table4 Open Drawer & Pick: LEAP 0.7, 37.2 (10.2); Allegro 0.6, 33.7 (8.1)
+
+official_table5 caption: We test each robot hand on a variety of objects and grasps types and see how much perturbation force they can resist (in newtons). The dexterous morphology of LEAP Hand as well as its strong motors enables the cigarette and flat-hand cupping grasps.
+official_table5 header: Object, Grasp Type [61], LEAP, LEAP-C, Allegro, D’Manus, Inmoov
+official_table5 wording: grasps types
+official_table5 Mustard: 20, 20, 13, 8, Y
+official_table5 Toy Kick Ball: 20, 20, 9, 20, N
+official_table5 Golf Ball: 16, 20, 7, 0, Y
+official_table5 Softball: 20, 20, 10, 15, N
+official_table5 Drill: 20, 20, 15, 0, N
+official_table5 Pringle Can: 19, 20, 20, 0, Y
+official_table5 Pan (from rim): 20, 20, 20, 14, N
+official_table5 Chopsticks: 16, 13, 0, 0, N
+official_table5 Wood Cylinder: 4, 5, 0, 0, N
+official_table5 1” Cube: 20, 20, 20, 0, N
+official_table5 M&M: Y, Y, Y, N, N
+official_table5 Wine Glass: 20, 20, 4, 0, N
+official_table5 Credit Card: 20, 20, 8, 0, N
+official_table5 nearby prose: 20N
+
+official_table6 caption: Learning from videos via VideoDex [57]. Hand policies are pretrained on internet videos of humans and finetuned using minimal (≈ 100) teleoperated demos. On this practical use case, LEAP Hand performs better on 12 of 14 {task}×{train, test} pairs.
+official_table6 wording: finetuned; (≈ 100)
+official_table6 pairs typography: {task}×{train, test}
+official_table6 Allegro Hand: Pick 0.81 / 0.75, Rotate bold 0.89 / 0.69, Open 0.90 / bold 0.80, Cover 0.78 / 0.67, Uncover bold 1.00 / bold 0.90, Place 0.90 / 0.70, Push bold 1.00 / bold 1.00, Overall 6/14
+official_table6 LEAP Hand: Pick bold 0.92 / 0.84, Rotate bold 0.89 / 0.72, Open bold 0.94 / 0.76, Cover bold 0.80 / 0.75, Uncover 0.96 / bold 0.90, Place bold 0.94 / 0.75, Push bold 1.00 / 1.00, Overall bold 12/14
+
+official_table7 caption: Comparison of angular velocity for the blind in-hand rotation of a cube in simulation. Since the Allegro Hand lacks abduction/adduction at its extended position, it has low angular velocity. However, LEAP Hand and LEAP-C Hand have this ability and have better performance.
+official_table7 header: Angular velocity (rad/s)
+official_table7 row label: Allegro
+official_table7 Allegro: 0.0828
+official_table7 LEAP-C Hand: 0.2205
+official_table7 LEAP Hand (ours) bold: 0.2288
+official_body_pointer: Tab. VII
+
+declared_toy_setup
+declared J is 2x2, stdlib only, not a LEAP URDF
+declared J_ang with_abduction down: [[1.0000, 0.0000], [0.0000, 0.5000]]
+declared J_ang with_abduction up: [[1.0000, 0.0000], [0.0000, 0.4000]]
+declared J_ang with_abduction curled: [[0.8000, 0.2000], [0.1000, 0.6000]]
+declared J_ang no_abduction down: [[1.0000, 0.0000], [0.0000, 0.0000]]
+declared J_ang no_abduction up: [[0.8000, 0.0000], [0.0000, 0.0000]]
+declared J_ang no_abduction curled: [[0.5000, 0.2000], [0.0000, 0.4000]]
+declared J_lin with_abduction down: [[0.4000, 0.0000], [0.0000, 0.2500]]
+declared J_lin with_abduction up: [[0.5000, 0.0000], [0.0000, 0.2000]]
+declared J_lin with_abduction curled: [[0.6000, 0.1000], [0.0000, 0.3000]]
+declared J_lin no_abduction down: [[0.3000, 0.0000], [0.0000, 0.2000]]
+declared J_lin no_abduction up: [[0.3500, 0.0000], [0.0000, 0.2000]]
+declared J_lin no_abduction curled: [[0.4000, 0.1000], [0.0000, 0.2500]]
+declared Eq. (1) key vectors: n_a=5 v_h={1.0000, 0.0000} c=1.0000 v_r={0.5000, 0.0000}; n_b=5 v_h={0.0000, 1.0000} c=1.0000 v_r={0.0000, 0.5000}
+
+hand_calc official w = sqrt(det (J(q)J(q)^T)) on declared toy Jacobians 手算
+hand_calc toy w_ang with_abduction down: 0.5000 手算
+hand_calc toy w_lin with_abduction down: 0.1000 手算
+hand_calc toy w_ang with_abduction up: 0.4000 手算
+hand_calc toy w_lin with_abduction up: 0.1000 手算
+hand_calc toy w_ang with_abduction curled: 0.4600 手算
+hand_calc toy w_lin with_abduction curled: 0.1800 手算
+hand_calc toy w_ang no_abduction down: 0.0000 手算
+hand_calc toy w_lin no_abduction down: 0.0600 手算
+hand_calc toy w_ang no_abduction up: 0.0000 手算
+hand_calc toy w_lin no_abduction up: 0.0700 手算
+hand_calc toy w_ang no_abduction curled: 0.2000 手算
+hand_calc toy w_lin no_abduction curled: 0.1000 手算
+hand_calc note: these toy w values are not official TABLE I volumes
+hand_calc official Eq. (1) typography: E_pi( (beta_h, theta_h), q ) = sum_{i=1}^{10} ||v_i^h - (c_i · v_i^r)||_2^2
+hand_calc official Eq. (1) terms: 5 * ||(1.0000, 0.0000) - (1.0000 · (0.5000, 0.0000))||_2^2 + 5 * ||(0.0000, 1.0000) - (1.0000 · (0.0000, 0.5000))||_2^2 = 5*0.2500 + 5*0.2500 = 2.5000 手算
+hand_calc note: the toy Eq. (1) energy is not an official TABLE I volume
+
+predeclared_lose: a disclosed no-abduction stand-in whose angular volume is 0 in the toy's down / up poses, in the spirit of official Allegro TABLE I angular 0, 0, 0
+stand-in_disclosure: this no-abduction arm is a toy stand-in, not a reproduction of the official Allegro row or of official TABLE VII
+predeclared_lose toy w_ang no_abduction down=0.0000 up=0.0000: held
+hand_calc toy w_ang no_abduction curled: 0.2000 (non-zero; this stand-in is not official Allegro angular 0, 0, 0)
+code_change_after_first_run None
+official table success rates, official pullout newtons, official 2000 USD / 595g, and official angular velocities: 以论文为准
+real LEAP assembly / teleoperation / VideoDex / sim2real / GPU: 本页未运行
+```
+
+</SimOutput>
+
+### Read the regimes
+
+Official first run: 2026-12-02 02:40:45 Asia/Shanghai. **Code change after the first run.** None. Official `expected/` was not retuned. A rerun is byte-identical.
+
+- Official cost / assembly wordings, official `595g`, official `20 Hz`, and official TABLES I–VII cells print as paper figures, not as 5-seed toy output.
+- 手算 official `w` on the declared 2×2 Jacobians: with-abduction `w_ang` is `0.5000`, `0.4000`, `0.4600` at down, up, and curled. No-abduction `w_ang` is `0.0000`, `0.0000`, `0.2000`. The toy linear volumes (`0.1000`, `0.1000`, `0.1800` and `0.0600`, `0.0700`, `0.1000`) are also declared stand-ins. None of these is an official TABLE I volume.
+- 手算 official Eq. (1) on the declared key vectors: five terms of `0.2500` plus five terms of `0.2500` give `E = 2.5000`. That energy is not an official TABLE I volume.
+- The pre-declared no-abduction lose **held** (`w_ang` `0.0000` at down and at up) and was kept. It is a stand-in, not a reproduction of official Allegro TABLE I or of official TABLE VII.
+
+The page **does not** declare a universal winner among paper hands from this stand-in, and **does not** collapse the official `in 4 hours` / `under 4 hours` / `around 4 hours` wordings. Paper figures 以论文为准. Real LEAP assembly / teleoperation / VideoDex / sim2real / GPU: **本页未运行**.
+
+### Exercises
+
+1. Write the three official “4 hours” wordings and the three official printer-cost wordings, and say why they are not collapsed into one figure. What does official [66] say next to official `Ender 3`?
+2. From the declared toy Jacobians, redo the 手算 of official `w` at the no-abduction “down” pose. Why is the result `0.0000`, and why is that not official Allegro TABLE I?
+3. Redo official Eq. (1) on the declared key vectors and show `E = 2.5000`. Why is this energy not an official TABLE I volume?
+4. What is official TABLE V’s `1” Cube` typography, and what is official TABLE VI’s `{task}×{train, test}` typography?
+5. How does official `20 Hz` sit next to the already-taught 16 DoF and the lesson-defined 12-DoF toy on this page, and what would still have to be shown on a real LEAP assembly / teleoperation / VideoDex / sim2real / GPU run (本页未运行)?
+
+**180-minute work plan:** 30+30+40+50+30=180. 30 min read official cost / assembly wordings, official `595g` / `20 Hz`, the official p. 4 equation, official Eq. (1), and TABLES I–VII captions/cells from rendered pages (not `pdftotext` interleave, and not HTML figure numbers); 30 min redo the official Eq. (1) and official `w` hand calculation on the declared toy inputs and place official TABLE I / III / VII cells beside them as paper numbers; 40 min run the toy and read the regimes; 50 min change disclosed toy dimensions / the lose-arm Jacobian (not the official paper cells) with the declared inputs fixed; 30 min write how the official 16-DoF / 20 Hz contract sits next to the already-taught 16 DoF and the lesson-defined 12-DoF toy, and why the official `4 hours` / `under 4 hours` / `around 4 hours` wordings are taught as official variants rather than collapsed. 本页未运行 / 以论文为准 as they apply.
+
 <Summary>
 
 **Key points**
@@ -1550,6 +2109,7 @@ The page **does not declare a universal winner**. Below `theta_c`, and for a thi
 - Lesson-defined multifinger toy: 4×3 = 12 DoF; LEAP Hand is 16 DoF per its paper (以论文为准). Fingertip IK vs joint copy under link-ratio, limits and a scaled-target variant; report RMSE, limit violations and mean |Δq| — neither arm wins by construction.
 - Form-closure is frictionless immobilization (gap test `ψ(u + du, q) ≥ 0 ⇒ du = 0`; 以论文为准). On a shared square, four cyclically offset contacts immobilize at `μ = 0` (`form = 1.0000±0.0000`) while three contacts and a two-finger grasp escape (paired B−A and B−C `1.0000±0.0000`, **clear**, same sign on all 5 seeds); at `μ = 1` the two-finger grasp **ties** both other arms on force-closure (identical on every seed) but is still not form-closure; four aligned-normal contacts fail form-closure (`0.0000±0.0000`) even though four contacts are necessary. Paper counts: at least 4 frictionless wrenches in 2-D and 7 contact points in 3-D (以论文为准). Not the Ferrari–Canny ε toy; real gripper 本页未运行.
 - Jamming holding force (Brown, Rodenberg, Amend, Mozeika, Steltz, Zakin, Lipson, Jaeger, arXiv 1009.4444 v2; 以论文为准): a bag of grains jams under vacuum; volume changes of less than 0.5 % suffice; friction, membrane-seal suction (not an industrial cup) and interlocking. On a shared sphere, `theta < theta_c` and a thin disk give `F_h = 0.0000+-0.0000` (**lose kept**); in modest envelopment, sealed C leads friction-only B by `11.8387+-8.5333` N, **clear**, 5/5; unjammed A loses at good `theta`. Real bag / pump / Instron 本页未运行.
+- Official LEAP Hand (Shaw, Agarwal, Pathak, arXiv 2309.06440 v1), already cited here: official cost / assembly wordings include `in 4 hours`, `under 4 hours`, and `around 4 hours` at official `2000 USD`, official tight `595g`, official `20 Hz`, official Eq. (1), and official TABLES I–VII cells as paper figures, 以论文为准; the no-abduction toy arm is a stand-in, not a reproduction of official Allegro TABLE I or TABLE VII.
 
 **Common mistakes**
 

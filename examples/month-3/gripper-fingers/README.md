@@ -31,3 +31,10 @@ python3 fingertip_retarget_toy.py
 ```bash
 python3 jamming_gripper_holding_force_toy.py
 ```
+
+`leap_official_tables_toy.py`: official Shaw, Agarwal, Pathak arXiv 2309.06440 v1 cost / assembly wordings, official `595g` and `20 Hz`, official Eq. (1), and official TABLES I–VII cells as paper figures, plus a labelled 手算 of official `w` and Eq. (1) on declared toy inputs. Stdlib; stdout checked by `examples/month-3/check.sh`. Official paper figures 以论文为准; real LEAP assembly / teleoperation / VideoDex / sim2real / GPU 本页未运行.
+官方 Shaw、Agarwal、Pathak arXiv 2309.06440 v1 的成本 / 装配表述、官方 `595g` 与 `20 Hz`、官方式 (1)，以及作为论文数字的官方 TABLES I–VII 单元格，并在已声明的玩具输入上对官方 `w` 与式 (1) 做带标签手算。标准库；输出由 `examples/month-3/check.sh` 核对。官方论文数字以论文为准；真实 LEAP 装配 / 遥操作 / VideoDex / sim2real / GPU 本页未运行。
+
+```bash
+python3 leap_official_tables_toy.py
+```

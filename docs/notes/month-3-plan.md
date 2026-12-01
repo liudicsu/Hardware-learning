@@ -1,5 +1,17 @@
 # Month 3 plan / 第 3 个月计划
 
+Current / 当前：**M3 4410 min**, Batch-42 PR1. Earlier entries below retain their historical totals.
+
+## Batch-42 PR1 — Official LEAP cost / assembly wordings, official 595g / 20 Hz, official Eq. (1), and official TABLES I–VII on gripper-fingers (+180)
+
+Base `671d5d87cc7c5424ac920053f3529fe5f4fe9aac` (batch-41 PR1 #224 squash-merged; site **48060**). PR1 on M3 host: **M3 4230→4410 (+180)**. Site **48060→48240** (48240=48060+180), typography `48 240`, still 71 lessons. Host `gripper-fingers` 750→930. M6 stays 4560; M7 stays 4410; M8 and M11 stay 4710; M9 and M10 stay 4650.
+
+- **H1 / 3.6 gripper-fingers: 750→930 (+180).** Official Shaw, Agarwal, Pathak arXiv 2309.06440 v1 cost / assembly wordings (abstract `in 4 hours at a cost of 2000 USD`; Fig. 1 `under 4 hours for 2000 USD`; intro `under 4 hours at a cost of 2000 USD` / `around 4 hours` on p. 6; official `1/8th of the cost` vs `1/8th the cost`; official `anthropomorhic`; official tight `595g`; official `20 Hz`), official p. 4 `w` typography, official Eq. (1), and official TABLES I–VII cells as paper figures, typography from rendered pages including official TABLE V `1” Cube` (U+201D) and official TABLE VI tight `{task}×{train, test}`. Official PDF sha256 `ac08a57eceab8eb14aae7a322d54507567d2791f482a681b1d64bca74335d8e3` (6075102 B, 11 pages). Toy `leap_official_tables_toy.py`: synthetic 2×2 Jacobian and declared Eq. (1) key-vector stand-in, stdlib only; official tables not wrapped in 5-seed noise. Labelled 手算 toy `w_ang` with abduction `0.5000` / `0.4000` / `0.4600`; official Eq. (1) `E = 2.5000`; those toy numbers are not official TABLE I volumes. Pre-declared lose arm: a disclosed no-abduction stand-in whose angular volume is `0` in the toy's down / up poses, in the spirit of official Allegro TABLE I angular `0`, `0`, `0`, not a reproduction of the official Allegro row or of official TABLE VII. The pre-declared lose **held** (`w_ang` `0.0000` at down and up; curled `0.2000`); kept. Official first run 2026-12-02 02:40:45 Asia/Shanghai; expected sha256 `ce344a583251537513b9e1d99cf12ff39002641209d0f96ede28993d78bf328b` (9922 B, 133 lines); toy sha256 `c2b4a6f113313b713302335c3ee95ecd93f6df328f4c43b0686e45c79532e157`. Official `expected/` was not retuned. Rerun byte-identical. Post-first-run changes: none. Already-taught 16 DoF only cross-referenced; official DexCap TABLES I–IV not folded in; `resources.ts` was not rewritten. Real LEAP assembly / teleoperation / VideoDex / sim2real / GPU 本页未运行.
+
+**Allocation / 安排:** 30+30+40+50+30=180 minutes.
+
+**Site accounting / 全站核算:** **48240=48060+180**; **M3=4410**, **71 lessons**, typography `48 240`.
+
 Current / 当前：**M3 4230 min**, Batch-40 PR1. Earlier entries below retain their historical totals.
 
 ## Batch-40 PR1 — Official Rajkumar Table 1, flexural-test contract, unused Eqs. (2), (3) and (6), and Table 2 cells on fdm-printing (+180)

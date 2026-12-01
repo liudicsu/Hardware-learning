@@ -511,7 +511,7 @@ const month3Lessons: Lesson[] = [
       zh: "用摩擦力算出夹多紧才够，用鳍条结构让手指包住物体，用 TPU 打印并在三种不同形状的物体上测试；再用标准库玩具比较多指指尖重定向（关节角拷贝 vs 指尖 IK），计入杆长比、关节限位与部分不可达目标。再在共享正方形上比较无摩擦形状封闭与两指摩擦的力封闭，并保留力封闭成立但形状封闭失败的那一格。再在共享球上比较 Brown 等人的阻塞保持力模型（未阻塞、仅摩擦、摩擦加膜密封吸力），并保留接触角低于临界角和薄圆盘夹不住的格子。真机灵巧手 / 动捕 / 阻塞袋本页未运行。",
       en: "Work out how hard to squeeze from friction, use a fin-ray structure so fingers wrap around objects, print them in TPU and test them on three objects; then compare multifinger fingertip retargeting on a stdlib toy (joint-angle copy vs fingertip IK) under link-length ratio, joint limits and partially unreachable targets. Then compare frictionless form-closure with a two-finger frictional force-closure grasp on a shared square, keeping the cell where force-closure holds but form-closure fails. Then compare the Brown et al. jamming holding-force model (unjammed vs friction-only vs friction plus membrane-seal suction) on a shared sphere, keeping the cells where the contact angle is below the critical angle and a thin disk lose hold. Real dexterous hands / mocap / jamming bags are not run on this page.",
     },
-    minutes: 750,
+    minutes: 930,
     objectives: [
       { zh: "能用 F = S × m × (g + a) / (2 × μ) 计算最小夹持力（60 g 鸡蛋配 TPU ≈ 1.0 N）。", en: "Calculate minimum squeeze force with F = S × m × (g + a) / (2 × μ) (60 g egg on TPU ≈ 1.0 N)." },
       { zh: "能用倾斜木板法测摩擦系数：物体刚开始滑动时 μ = tan(角度)。", en: "Measure the friction coefficient with a tilted board until the object slides, using μ = tan(angle)." },
@@ -531,6 +531,7 @@ const month3Lessons: Lesson[] = [
       { id: "own-fingers", text: { zh: "基于 SO-101 的 STEP 文件设计你自己的 TPU 手指并装上机械臂", en: "Design your own TPU fingers from the SO-101 STEP files and fit them to the arm" } },
       { id: "three-objects", text: { zh: "在三种不同形状的物体上测试（各 10 次），记录成功率并和原装夹爪对比", en: "Test on three differently shaped objects (10 tries each), log the success rate and compare with the stock gripper" } },
       { id: "fingertip-retarget", text: { zh: "运行 fingertip_retarget_toy.py，记录 raw/scaled 下 joint_copy 与 fingertip_ik 的 RMSE、限位违反与 mean_|dq|", en: "Run fingertip_retarget_toy.py and record RMSE, limit violations and mean_|dq| for joint_copy vs fingertip_ik under raw and scaled targets" } },
+      { id: "leap-official-tables", text: { zh: "运行 leap_official_tables_toy.py，手算官方式 (1) 与官方 w，核对官方成本 / 装配表述、官方 595g、官方 20 Hz，以及官方 TABLES I–VII 的论文数字，并说明无外展替身臂为何不是官方 Allegro 行的复现、事先声明的失败为何成立", en: "Run leap_official_tables_toy.py, work the official Eq. (1) and official w hand calculations, check the official cost / assembly wordings, official 595g, official 20 Hz, and official TABLES I–VII paper figures, and explain why the no-abduction arm is a stand-in rather than a reproduction of the official Allegro row and why the pre-declared lose held" } },
     ],
   },
 ];
