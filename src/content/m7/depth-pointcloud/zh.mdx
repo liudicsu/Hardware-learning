@@ -1280,10 +1280,471 @@ DexVLA / GPU / RealSense / UR5e: 本页未运行; PointVLA paper results 以论�
 4. 运行前先预测 P_OUT = 0.1 时 corrupted_cloud 的 B−A success，再在固定种子下运行。
 5. 在任何真实机器人之前（本页未运行），写下你会怎样检查自己策略里某个块能否跳过，以及你的相机上坏深度图会是什么样子。
 
+## 官方 PointVLA Table 1 单元格、官方 Figure 7 成功率、官方 Figure 8 高度适应性单元格、官方 0.64，以及官方 Table 2 RoboTwin 单元格
+
+本页已经引用 <Resource id="pointvla-paper" />（Chengmeng Li、Junjie Wen、Yan Peng、Yaxin Peng、Feifei Feng、Yichen Zhu，按 arXiv 摘要页作者顺序；arXiv 2503.07511v1），并且已经讲过官方跳块分析、官方 32 个块、官方前 11 个块、官方“最多连续五个块”、官方五个注入块、官方高度适应性与真物-对-照片的*定性*失败方式，以及已经讲过的本站空格写法 `3 mm` / `52 mm`。资源卡片已经写明“3 seeds with 100 tests each”，以及 DexVLA 的 2B Qwen2-VL + 1B ScaleDP / 32 个 DiT 块。这些已经讲过的事实和已经写明的计数，不作为新内容。既有的 PointVLA 一节、它的 180 分钟安排、它的玩具和它的 expected 文件保持原样。
+
+本节补上的是官方 **Table 1** 单元格、官方 **Figure 7** 成功率表 `0/3` 与 `3/3`、官方 **Figure 8** 高度适应性单元格 `0/5` 与 `5/5`、官方正文 **0.64**，以及官方 **Table 2** RoboTwin 单元格，作为**论文数字**，排印来自渲染后的 v1 页面（不用 `pdftotext` 的栏间交错，也不用 HTML 的 `± \pm` 转换垃圾）。DexVLA 权重、GPU、UR5e / AgileX、RealSense 与 RoboTwin，**本页未运行**。
+
+### 官方 Table 1 与官方 0.64
+
+渲染第 7 页上的官方题注排印是 `Table 1.`（数字后面是句点，不是冒号）。官方标题是 `Experimental results for long-horizon task on bimanual UR5e.` 下一句在渲染页上是斜体：`The task is completed in a sequence.` 随后是正体：`The Avg. Len. denotes the average success length of the model.` 题注里的换行连字符 `biman-ual` 只是断行；本页教的是单词 `bimanual`，不是带连字符的拼法。
+
+表头是 `Method`，跨栏标题 `Packing Laundry Detergent` 盖住步骤 `1` `2` `3` `4` `5`，然后是 `Avg. Len.` 官方单元格用紧排分数，例如 `1/11`（U+002F，没有空格）。后面失败的步骤是单独的官方 `0`，不是 `0/11`：
+
+- Octo [34]：`1/11`、`1/11`、`0`、`0`、`0`、`0.27`
+- OpenVLA [24]：`2/11`、`1/11`、`0`、`0`、`0`、`0.36`
+- Diffusion Policy [9]：`2/11`、`1/11`、`0`、`0`、`0`、`0.36`
+- ScaleDP-1B [57]：`4/11`、`2/11`、`0`、`0`、`0`、`0.72`
+- DexVLA [46]：`2/11`、`5/11`、`1/11`、`1/11`、`0`、`1.72`
+- PointVLA：`3/11`、`1/11`、`1/11`、`2/11`、`2/11`、`2.36`
+
+同一跨页上的官方正文是：`As shown in Table 1, PointVLA achieves the highest average length in long-range tasks, surpassing DexVLA, a strong baseline, by 0.64.` 带标签的手算是官方 `2.36 − 1.72 = 0.64`（手算，与该句一致；玩具打印时用 ASCII 减号）。不要另造“差值”。
+
+官方引用编号在全文里**并不**一致，按印刷来教，而不是“改正”：Table 1 写的是 `OpenVLA [24]`；官方 §4.5 写的是 `OpenVLA [25], DP [9], ScaleDP-1B [57], and DexVLA [46]`。
+
+### 官方 Figure 7 成功率
+
+官方题注：`Figure 7. The experimental setup for real-vs-photo discrimination.`（7 后面有句点）。表头 `Model` | `OpenVLA` | `Diffusion Policy` | `ScaleDP-1B` | `DexVLA` | `PointVLA`。官方数据行：`Success Rate` | `0/3` | `0/3` | `0/3` | `0/3` | `3/3`。请对照本页已经讲过的定性句子：OpenVLA 和 DexVLA 会一直去抓照片；那种失败方式不作为新内容。官方 `0/3` 与 `3/3` 才是新内容。
+
+### 官方 Figure 8 高度适应性单元格
+
+官方题注：`Figure 8. Height adaptability for PointVLA.` 8 后面有句点。`PointVLA` 后面也有句点。随后是正体：`Even if the model is trained on a standard height, when PointVLA encounters different table heights at test time, it can adapt to the new height and successfully complete the task. In contrast, conventional 2D vision-based imitation learning methods fail completely.` 题注里的换行连字符 `dif-ferent` 只是断行；本页教的是单词 `different`。
+
+照片标注是紧排的：`3mm` 在 `Train Data Table Height` 之上；`52mm` 在 `Test Data Table Height` 之上。表头是 `Table Height/ Model`（斜线紧跟 `Height`，然后一个空格，再写 `Model`）| `OpenVLA` | `Diffusion Policy` | `ScaleDP-1B` | `DexVLA` | `PointVLA`。与 Figure 7 不同，这里没有印出 `Success Rate` 行名。官方数据只有一行：紧排 `52mm` | `0/5` | `0/5` | `0/5` | `0/5` | `5/5`。官方表里没有第二行训练高度 `3mm`。
+
+第 8 页 §4.5 的官方高度排印是紧排的：`this foam layer was 3mm thick`，以及 `we increased the foam thickness to 52mm`。本页已经讲过的课文和卡片用的是本站空格写法 `3 mm` / `52 mm`。引用官方句子时，本节跟官方紧排，并写明这是官方紧排形式。它不把 3 到 52 的高度事实当作新内容，也不把官方 `0/5` / `5/5` 当作已经讲过。
+
+### 官方第 2 页的 AglieX 与后文官方 AgileX
+
+官方渲染第 2 页印的是 `AglieX arms resembling the Aloha platform.` 这是官方 PDF 排印。官方第 5 / 6 / 9 页印的是 `AgileX`。引用第 2 页那一句时，本页保留印刷的 `AglieX`；命名 §4.1 的本体时，跟官方 `AgileX`。两处都不“改正”。命名这两种本体时可以引用的官方 §4.1 排印还包括：UR5e 采集率的紧排 `15Hz`，AgileX 腕部相机句里的紧排 `30Hz`，官方 `14-dimensional configuration and action space`，官方 `6-DoF AgileX`，以及 RoboTwin 平台上的官方 `14-degree-of-freedom`。
+
+### 官方 Table 2 RoboTwin 单元格与协议
+
+请对照资源卡片里已经写明的 “3 seeds with 100 tests each”；引用官方措辞，而不是另造一套协议。第 8 页的官方协议排印是：`a standard image resolution of 320 × 180`（U+00D7，两边有空格）；`The tests were conducted using datasets of 20 and 50 samples.`；`Following the training setup in RoboTwin, the policy was trained using three random seeds (0, 1, 2) without cherry picking for each experiment. Each policy was then tested 100 times, yielding three success rates.` 官方种子列表 `(0, 1, 2)`、官方措辞 `tested 100 times`，以及官方 `320 × 180`，是这里随 Table 2 一起教的、尚未用过的官方排印。3×100 这个*计数*不作为尚未教过的内容。
+
+第 9 页的官方题注：`Table 2. Experimental results on RoboTwin [32]. Performance comparison across different tasks and demonstrations (results for 20 and 50 demonstrations).` 官方 ± 排印是空格、U+00B1、空格，例如 `47.7 ± 7.4`。表头成对数字是 `Number of Demonstrations` 下的官方 `20` 和 `50`。玩具打印的单元格，包括 Block Hammer Beat 上官方 PointVLA 的 `61.2 ± 4.8` / `84.6 ± 3.9`，都是论文数字，不是一次 RoboTwin 运行。
+
+### 运行标准库玩具
+
+```bash
+cd ~/Hardware-learning/examples/month-7/depth-pointcloud
+python3 pointvla_official_tables_toy.py
+```
+
+<CodeSource path="examples/month-7/depth-pointcloud/pointvla_official_tables_toy.py" />
+
+```python
+#!/usr/bin/env python3
+"""Official PointVLA Table 1, Figure 7, Figure 8, 0.64, and Table 2 cells.
+
+stdlib only. No DexVLA weights, no GPU, no UR5e, no AgileX, no RealSense,
+no RoboTwin. Official Table 1 cells, official Figure 7 Success Rate cells,
+official Figure 8 height-adaptability cells, official 0.64, and official
+Table 2 RoboTwin cells are paper figures, not a robot or simulator run.
+Already-taught skip-block / 32 blocks / five injection blocks and the
+already-taught house-spaced 3 mm / 52 mm height fact are not presented
+as new. Official 0/5 and 5/5, official 0/3 and 3/3, official 0.64, and
+the official Table 1 / Table 2 cells are unused official typography in
+this printout.
+本页未运行. 以论文为准.
+"""
+
+from __future__ import annotations
+
+from decimal import Decimal
+
+WORK_PLAN = "30+30+40+50+30=180"
+TIMES = "\u00d7"  # official U+00D7, with spaces in 320 x 180
+PM = " \u00b1 "  # official U+00B1 with spaces, as in 47.7 ± 7.4
+
+# Official Table 1 cells (rendered p. 7). A failed later step is a lone
+# official 0, not 0/11. Fractions are tight 1/11 (U+002F, no spaces).
+# OpenVLA citation in this table is official [24], as printed.
+TABLE1_CAPTION = (
+    "Table 1. Experimental results for long-horizon task on bimanual UR5e. "
+    "The task is completed in a sequence. The Avg. Len. denotes the average "
+    "success length of the model."
+)
+TABLE1_HEADER = "Method | 1 | 2 | 3 | 4 | 5 | Avg. Len."
+TABLE1_ROWS = (
+    ("Octo [34]", "1/11", "1/11", "0", "0", "0", "0.27"),
+    ("OpenVLA [24]", "2/11", "1/11", "0", "0", "0", "0.36"),
+    ("Diffusion Policy [9]", "2/11", "1/11", "0", "0", "0", "0.36"),
+    ("ScaleDP-1B [57]", "4/11", "2/11", "0", "0", "0", "0.72"),
+    ("DexVLA [46]", "2/11", "5/11", "1/11", "1/11", "0", "1.72"),
+    ("PointVLA", "3/11", "1/11", "1/11", "2/11", "2/11", "2.36"),
+)
+
+# Official Figure 7 bottom table (rendered p. 7). Printed Success Rate row
+# label is official typography here, unlike Figure 8.
+FIG7_CAPTION = "Figure 7. The experimental setup for real-vs-photo discrimination."
+FIG7_HEADER = "Model | OpenVLA | Diffusion Policy | ScaleDP-1B | DexVLA | PointVLA"
+FIG7_ROW = "Success Rate | 0/3 | 0/3 | 0/3 | 0/3 | 3/3"
+
+# Official Figure 8 table (rendered p. 8). Header slash is immediately after
+# Height, then a space, then Model. One official data row. No printed
+# Success Rate row label. No second official row for the training 3mm height.
+FIG8_CAPTION = "Figure 8. Height adaptability for PointVLA."
+FIG8_HEADER = "Table Height/ Model | OpenVLA | Diffusion Policy | ScaleDP-1B | DexVLA | PointVLA"
+FIG8_ROW = "52mm | 0/5 | 0/5 | 0/5 | 0/5 | 5/5"
+FIG8_CALLOUTS = "photo callouts tight 3mm / 52mm (Train Data Table Height / Test Data Table Height)"
+
+# Official Table 2 cells (rendered p. 9). Values are paper figures.
+# Each tuple is (task, method, demos20, demos50).
+TABLE2_CAPTION = (
+    "Table 2. Experimental results on RoboTwin [32]. Performance comparison "
+    "across different tasks and demonstrations (results for 20 and 50 "
+    "demonstrations)."
+)
+TABLE2_HEADER = "Task | Number of Demonstrations 20 | Number of Demonstrations 50"
+TABLE2_CELLS = (
+    ("Block Hammer Beat", "DP3 (Point Cloud)", "47.7", "7.4", "58.3", "6.5"),
+    ("Block Hammer Beat", "DP3 (Point Cloud+RGB)", "44.7", "3.8", "79.0", "2.0"),
+    ("Block Hammer Beat", "DP", "0.0", "0.0", "0.0", "0.0"),
+    ("Block Hammer Beat", "PointVLA", "61.2", "4.8", "84.6", "3.9"),
+    ("Block Handover", "DP3 (Point Cloud)", "82.7", "6.1", "85.0", "15.6"),
+    ("Block Handover", "DP3 (Point Cloud+RGB)", "88.7", "5.0", "94.3", "7.2"),
+    ("Block Handover", "DP", "0.0", "0.0", "0.0", "0.0"),
+    ("Block Handover", "PointVLA", "89.7", "4.3", "96.1", "1.9"),
+    ("Blocks Stack (Easy)", "DP3 (Point Cloud)", "3.3", "3.2", "17.0", "7.0"),
+    ("Blocks Stack (Easy)", "DP3 (Point Cloud+RGB)", "2.7", "1.2", "17.0", "1.0"),
+    ("Blocks Stack (Easy)", "DP", "0.0", "0.0", "0.0", "0.0"),
+    ("Blocks Stack (Easy)", "PointVLA", "10.8", "2.8", "24.3", "4.7"),
+    ("Blocks Stack (Hard)", "DP3 (Point Cloud)", "0.3", "0.6", "1.7", "0.6"),
+    ("Blocks Stack (Hard)", "DP3 (Point Cloud+RGB)", "0.0", "0.0", "2.0", "2.0"),
+    ("Blocks Stack (Hard)", "DP", "0.0", "0.0", "0.0", "0.0"),
+    ("Blocks Stack (Hard)", "PointVLA", "2.3", "0.9", "3.7", "1.4"),
+    ("Bottle Adjust", "DP3 (Point Cloud)", "55.7", "1.5", "70.7", "2.5"),
+    ("Bottle Adjust", "DP3 (Point Cloud+RGB)", "28.3", "12.9", "27.7", "16.5"),
+    ("Bottle Adjust", "DP", "13.0", "11.8", "24.7", "13.8"),
+    ("Bottle Adjust", "PointVLA", "61.2", "2.8", "74.5", "9.7"),
+    ("Container Place", "DP3 (Point Cloud)", "52.7", "4.5", "74.0", "5.6"),
+    ("Container Place", "DP3 (Point Cloud+RGB)", "38.0", "7.9", "58.3", "5.9"),
+    ("Container Place", "DP", "5.3", "4.2", "16.3", "2.5"),
+    ("Container Place", "PointVLA", "58.5", "4.8", "81.3", "3.9"),
+    ("Diverse Bottles Pick", "DP3 (Point Cloud)", "13.3", "5.5", "34.7", "6.7"),
+    ("Diverse Bottles Pick", "DP3 (Point Cloud+RGB)", "0.7", "0.6", "5.3", "2.1"),
+    ("Diverse Bottles Pick", "DP", "0.0", "0.0", "0.3", "0.6"),
+    ("Diverse Bottles Pick", "PointVLA", "21.5", "3.8", "38.7", "5.7"),
+    ("Dual Bottles Pick (Easy)", "DP3 (Point Cloud)", "37.0", "4.6", "60.3", "7.1"),
+    ("Dual Bottles Pick (Easy)", "DP3 (Point Cloud+RGB)", "29.7", "3.5", "67.3", "9.3"),
+    ("Dual Bottles Pick (Easy)", "DP", "1.3", "1.5", "26.7", "3.1"),
+    ("Dual Bottles Pick (Easy)", "PointVLA", "41.2", "3.2", "68.5", "4.8"),
+    ("Dual Bottles Pick (Hard)", "DP3 (Point Cloud)", "33.0", "2.6", "48.0", "5.2"),
+    ("Dual Bottles Pick (Hard)", "DP3 (Point Cloud+RGB)", "23.0", "2.0", "46.3", "7.8"),
+    ("Dual Bottles Pick (Hard)", "DP", "2.0", "1.7", "32.3", "5.9"),
+    ("Dual Bottles Pick (Hard)", "PointVLA", "34.2", "2.7", "51.3", "3.2"),
+    ("Dual Shoes Place", "DP3 (Point Cloud)", "5.7", "0.6", "10.0", "2.6"),
+    ("Dual Shoes Place", "DP3 (Point Cloud+RGB)", "1.7", "2.9", "3.7", "0.6"),
+    ("Dual Shoes Place", "DP", "0.0", "0.0", "3.0", "1.7"),
+    ("Dual Shoes Place", "PointVLA", "7.5", "1.8", "13.1", "2.9"),
+    ("Empty Cup Place", "DP3 (Point Cloud)", "33.0", "6.2", "70.3", "7.2"),
+    ("Empty Cup Place", "DP3 (Point Cloud+RGB)", "26.3", "10.4", "71.3", "4.0"),
+    ("Empty Cup Place", "DP", "0.3", "0.6", "14.7", "6.0"),
+    ("Empty Cup Place", "PointVLA", "41.2", "4.8", "73.5", "4.2"),
+    ("Mug Hanging (Easy)", "DP3 (Point Cloud)", "7.3", "2.9", "14.0", "3.6"),
+    ("Mug Hanging (Easy)", "DP3 (Point Cloud+RGB)", "1.0", "1.0", "2.0", "2.0"),
+    ("Mug Hanging (Easy)", "DP", "0.0", "0.0", "0.0", "0.0"),
+    ("Mug Hanging (Easy)", "PointVLA", "9.3", "1.9", "19.1", "2.8"),
+    ("Mug Hanging (Hard)", "DP3 (Point Cloud)", "12.7", "0.6", "11.0", "6.1"),
+    ("Mug Hanging (Hard)", "DP3 (Point Cloud+RGB)", "0.0", "0.0", "2.0", "2.0"),
+    ("Mug Hanging (Hard)", "DP", "0.0", "0.0", "0.3", "0.6"),
+    ("Mug Hanging (Hard)", "PointVLA", "13.5", "1.7", "16.2", "1.9"),
+    ("Pick Apple Messy", "DP3 (Point Cloud)", "5.7", "4.5", "10.7", "4.0"),
+    ("Pick Apple Messy", "DP3 (Point Cloud+RGB)", "6.7", "2.3", "28.7", "9.5"),
+    ("Pick Apple Messy", "DP", "3.3", "1.5", "6.0", "5.0"),
+    ("Pick Apple Messy", "PointVLA", "9.3", "2.8", "31.5", "4.7"),
+)
+
+
+def pm(mean: str, sd: str) -> str:
+    return f"{mean}{PM}{sd}"
+
+
+def main() -> None:
+    print(f"work_plan {WORK_PLAN}")
+    print(
+        "paper_figures: official Table 1 / Figure 7 / Figure 8 / 0.64 / "
+        "Table 2 cells are paper figures, not a RoboTwin or UR5e reproduction"
+    )
+    print(
+        "already_taught_not_new: official skip-block analysis, official 32 "
+        "blocks, official first 11 / up to five consecutive blocks / five "
+        "injection blocks, official height-adaptability and real-vs-photo "
+        "qualitative failure modes, and the already-taught house-spaced "
+        "3 mm / 52 mm fact"
+    )
+    print(
+        "card_counts_not_new: the resource card already states 3 seeds with "
+        "100 tests each and DexVLA 2B Qwen2-VL + 1B ScaleDP / 32 DiT blocks"
+    )
+    print()
+
+    print(f"official_table1 caption: {TABLE1_CAPTION}")
+    print("official_table1 title typography: Table 1. (period after the number)")
+    print("official_table1 caption break: bimanual (line-break hyphen biman-ual)")
+    print(f"official_table1 header: {TABLE1_HEADER}")
+    print("official_table1 spanning: Packing Laundry Detergent over steps 1 2 3 4 5")
+    for method, s1, s2, s3, s4, s5, avg in TABLE1_ROWS:
+        print(
+            f"official_table1 {method}: {s1} | {s2} | {s3} | {s4} | {s5} | {avg}"
+        )
+    print("official_table1 failed later step typography: lone official 0, not 0/11")
+    print("official_table1 OpenVLA citation: OpenVLA [24]")
+    print()
+
+    avg_point = Decimal("2.36")
+    avg_dex = Decimal("1.72")
+    margin = avg_point - avg_dex
+    # Official prose "by 0.64". Toy uses ASCII minus; official numbers kept
+    # at official precision. This labelled 手算 matches 2.36 - 1.72 = 0.64.
+    print(
+        "official_p7 prose: As shown in Table 1, PointVLA achieves the "
+        "highest average length in long-range tasks, surpassing DexVLA, "
+        "a strong baseline, by 0.64."
+    )
+    print(f"hand_calc official Avg. Len. margin: 2.36 - 1.72 = {margin} 手算")
+    print("hand_calc note: 2.36 and 1.72 are official Table 1 Avg. Len. cells")
+    print()
+
+    print(f"official_figure7 caption: {FIG7_CAPTION}")
+    print(f"official_figure7 header: {FIG7_HEADER}")
+    print(f"official_figure7 row: {FIG7_ROW}")
+    print(
+        "official_figure7 note: qualitative real-vs-photo failure of "
+        "OpenVLA and DexVLA is already taught; official 0/3 vs 3/3 is new"
+    )
+    print()
+
+    print(f"official_figure8 caption: {FIG8_CAPTION}")
+    print(
+        "official_figure8 caption roman: Even if the model is trained on a "
+        "standard height, when PointVLA encounters different table heights "
+        "at test time, it can adapt to the new height and successfully "
+        "complete the task. In contrast, conventional 2D vision-based "
+        "imitation learning methods fail completely."
+    )
+    print("official_figure8 caption break: different (line-break hyphen dif-ferent)")
+    print(f"official_figure8 {FIG8_CALLOUTS}")
+    print(f"official_figure8 header: {FIG8_HEADER}")
+    print(f"official_figure8 row: {FIG8_ROW}")
+    print(
+        "official_figure8 typography: no printed Success Rate row label; "
+        "no official training-height 3mm table row"
+    )
+    print(
+        "official_s45 height typography: this foam layer was 3mm thick; "
+        "we increased the foam thickness to 52mm"
+    )
+    print(
+        "official_s45 citations as printed: OpenVLA [25], DP [9], "
+        "ScaleDP-1B [57], and DexVLA [46]"
+    )
+    print(
+        "official_figure8 note: the 3-to-52 height fact is already taught "
+        "in house-spaced 3 mm / 52 mm; official 0/5 vs 5/5 is new; official "
+        "tight 3mm / 52mm is official typography when quoting the official "
+        "height sentences"
+    )
+    print()
+
+    print("official_p2 typography: AglieX arms resembling the Aloha platform.")
+    print(
+        "official_s41 embodiment: Bimanual AgileX. Two 6-DoF AgileX arms, "
+        "each with a wrist-mounted camera and a base camera."
+    )
+    print("official_s41 typography: keep as-printed AglieX on p. 2; later AgileX")
+    print("official_s41 UR5e collection rate: tight 15Hz")
+    print("official_s41 AgileX wrist-camera sentence: tight 30Hz")
+    print("official_s41 UR5e space: 14-dimensional configuration and action space")
+    print("official_s41 RoboTwin platform: 14-degree-of-freedom")
+    print()
+
+    print(
+        "official_table2 protocol: In all experiments, we use a standard "
+        f"image resolution of 320 {TIMES} 180 for camera input, including "
+        "the L515 and the top camera."
+    )
+    print(
+        "official_table2 protocol: The tests were conducted using datasets "
+        "of 20 and 50 samples."
+    )
+    print(
+        "official_table2 protocol: Following the training setup in RoboTwin, "
+        "the policy was trained using three random seeds (0, 1, 2) without "
+        "cherry picking for each experiment. Each policy was then tested "
+        "100 times, yielding three success rates."
+    )
+    print("official_table2 protocol typography: 320 \u00d7 180 (U+00D7 with spaces)")
+    print("official_table2 seeds typography: (0, 1, 2); wording tested 100 times")
+    print()
+
+    print(f"official_table2 caption: {TABLE2_CAPTION}")
+    print(f"official_table2 header: {TABLE2_HEADER}")
+    print("official_table2 plus-minus typography: space, U+00B1, space")
+    for task, method, m20, s20, m50, s50 in TABLE2_CELLS:
+        print(
+            f"official_table2 {task} / {method}: {pm(m20, s20)} / {pm(m50, s50)}"
+        )
+    print()
+
+    print("code_change_after_first_run None")
+    print(
+        "official Table 1 / Figure 7 / Figure 8 / 0.64 / Table 2 cells: 以论文为准"
+    )
+    print(
+        "DexVLA weights, GPU, UR5e / AgileX, RealSense, and RoboTwin: 本页未运行"
+    )
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<SimOutput source="model">
+
+```text
+work_plan 30+30+40+50+30=180
+paper_figures: official Table 1 / Figure 7 / Figure 8 / 0.64 / Table 2 cells are paper figures, not a RoboTwin or UR5e reproduction
+already_taught_not_new: official skip-block analysis, official 32 blocks, official first 11 / up to five consecutive blocks / five injection blocks, official height-adaptability and real-vs-photo qualitative failure modes, and the already-taught house-spaced 3 mm / 52 mm fact
+card_counts_not_new: the resource card already states 3 seeds with 100 tests each and DexVLA 2B Qwen2-VL + 1B ScaleDP / 32 DiT blocks
+
+official_table1 caption: Table 1. Experimental results for long-horizon task on bimanual UR5e. The task is completed in a sequence. The Avg. Len. denotes the average success length of the model.
+official_table1 title typography: Table 1. (period after the number)
+official_table1 caption break: bimanual (line-break hyphen biman-ual)
+official_table1 header: Method | 1 | 2 | 3 | 4 | 5 | Avg. Len.
+official_table1 spanning: Packing Laundry Detergent over steps 1 2 3 4 5
+official_table1 Octo [34]: 1/11 | 1/11 | 0 | 0 | 0 | 0.27
+official_table1 OpenVLA [24]: 2/11 | 1/11 | 0 | 0 | 0 | 0.36
+official_table1 Diffusion Policy [9]: 2/11 | 1/11 | 0 | 0 | 0 | 0.36
+official_table1 ScaleDP-1B [57]: 4/11 | 2/11 | 0 | 0 | 0 | 0.72
+official_table1 DexVLA [46]: 2/11 | 5/11 | 1/11 | 1/11 | 0 | 1.72
+official_table1 PointVLA: 3/11 | 1/11 | 1/11 | 2/11 | 2/11 | 2.36
+official_table1 failed later step typography: lone official 0, not 0/11
+official_table1 OpenVLA citation: OpenVLA [24]
+
+official_p7 prose: As shown in Table 1, PointVLA achieves the highest average length in long-range tasks, surpassing DexVLA, a strong baseline, by 0.64.
+hand_calc official Avg. Len. margin: 2.36 - 1.72 = 0.64 手算
+hand_calc note: 2.36 and 1.72 are official Table 1 Avg. Len. cells
+
+official_figure7 caption: Figure 7. The experimental setup for real-vs-photo discrimination.
+official_figure7 header: Model | OpenVLA | Diffusion Policy | ScaleDP-1B | DexVLA | PointVLA
+official_figure7 row: Success Rate | 0/3 | 0/3 | 0/3 | 0/3 | 3/3
+official_figure7 note: qualitative real-vs-photo failure of OpenVLA and DexVLA is already taught; official 0/3 vs 3/3 is new
+
+official_figure8 caption: Figure 8. Height adaptability for PointVLA.
+official_figure8 caption roman: Even if the model is trained on a standard height, when PointVLA encounters different table heights at test time, it can adapt to the new height and successfully complete the task. In contrast, conventional 2D vision-based imitation learning methods fail completely.
+official_figure8 caption break: different (line-break hyphen dif-ferent)
+official_figure8 photo callouts tight 3mm / 52mm (Train Data Table Height / Test Data Table Height)
+official_figure8 header: Table Height/ Model | OpenVLA | Diffusion Policy | ScaleDP-1B | DexVLA | PointVLA
+official_figure8 row: 52mm | 0/5 | 0/5 | 0/5 | 0/5 | 5/5
+official_figure8 typography: no printed Success Rate row label; no official training-height 3mm table row
+official_s45 height typography: this foam layer was 3mm thick; we increased the foam thickness to 52mm
+official_s45 citations as printed: OpenVLA [25], DP [9], ScaleDP-1B [57], and DexVLA [46]
+official_figure8 note: the 3-to-52 height fact is already taught in house-spaced 3 mm / 52 mm; official 0/5 vs 5/5 is new; official tight 3mm / 52mm is official typography when quoting the official height sentences
+
+official_p2 typography: AglieX arms resembling the Aloha platform.
+official_s41 embodiment: Bimanual AgileX. Two 6-DoF AgileX arms, each with a wrist-mounted camera and a base camera.
+official_s41 typography: keep as-printed AglieX on p. 2; later AgileX
+official_s41 UR5e collection rate: tight 15Hz
+official_s41 AgileX wrist-camera sentence: tight 30Hz
+official_s41 UR5e space: 14-dimensional configuration and action space
+official_s41 RoboTwin platform: 14-degree-of-freedom
+
+official_table2 protocol: In all experiments, we use a standard image resolution of 320 × 180 for camera input, including the L515 and the top camera.
+official_table2 protocol: The tests were conducted using datasets of 20 and 50 samples.
+official_table2 protocol: Following the training setup in RoboTwin, the policy was trained using three random seeds (0, 1, 2) without cherry picking for each experiment. Each policy was then tested 100 times, yielding three success rates.
+official_table2 protocol typography: 320 × 180 (U+00D7 with spaces)
+official_table2 seeds typography: (0, 1, 2); wording tested 100 times
+
+official_table2 caption: Table 2. Experimental results on RoboTwin [32]. Performance comparison across different tasks and demonstrations (results for 20 and 50 demonstrations).
+official_table2 header: Task | Number of Demonstrations 20 | Number of Demonstrations 50
+official_table2 plus-minus typography: space, U+00B1, space
+official_table2 Block Hammer Beat / DP3 (Point Cloud): 47.7 ± 7.4 / 58.3 ± 6.5
+official_table2 Block Hammer Beat / DP3 (Point Cloud+RGB): 44.7 ± 3.8 / 79.0 ± 2.0
+official_table2 Block Hammer Beat / DP: 0.0 ± 0.0 / 0.0 ± 0.0
+official_table2 Block Hammer Beat / PointVLA: 61.2 ± 4.8 / 84.6 ± 3.9
+official_table2 Block Handover / DP3 (Point Cloud): 82.7 ± 6.1 / 85.0 ± 15.6
+official_table2 Block Handover / DP3 (Point Cloud+RGB): 88.7 ± 5.0 / 94.3 ± 7.2
+official_table2 Block Handover / DP: 0.0 ± 0.0 / 0.0 ± 0.0
+official_table2 Block Handover / PointVLA: 89.7 ± 4.3 / 96.1 ± 1.9
+official_table2 Blocks Stack (Easy) / DP3 (Point Cloud): 3.3 ± 3.2 / 17.0 ± 7.0
+official_table2 Blocks Stack (Easy) / DP3 (Point Cloud+RGB): 2.7 ± 1.2 / 17.0 ± 1.0
+official_table2 Blocks Stack (Easy) / DP: 0.0 ± 0.0 / 0.0 ± 0.0
+official_table2 Blocks Stack (Easy) / PointVLA: 10.8 ± 2.8 / 24.3 ± 4.7
+official_table2 Blocks Stack (Hard) / DP3 (Point Cloud): 0.3 ± 0.6 / 1.7 ± 0.6
+official_table2 Blocks Stack (Hard) / DP3 (Point Cloud+RGB): 0.0 ± 0.0 / 2.0 ± 2.0
+official_table2 Blocks Stack (Hard) / DP: 0.0 ± 0.0 / 0.0 ± 0.0
+official_table2 Blocks Stack (Hard) / PointVLA: 2.3 ± 0.9 / 3.7 ± 1.4
+official_table2 Bottle Adjust / DP3 (Point Cloud): 55.7 ± 1.5 / 70.7 ± 2.5
+official_table2 Bottle Adjust / DP3 (Point Cloud+RGB): 28.3 ± 12.9 / 27.7 ± 16.5
+official_table2 Bottle Adjust / DP: 13.0 ± 11.8 / 24.7 ± 13.8
+official_table2 Bottle Adjust / PointVLA: 61.2 ± 2.8 / 74.5 ± 9.7
+official_table2 Container Place / DP3 (Point Cloud): 52.7 ± 4.5 / 74.0 ± 5.6
+official_table2 Container Place / DP3 (Point Cloud+RGB): 38.0 ± 7.9 / 58.3 ± 5.9
+official_table2 Container Place / DP: 5.3 ± 4.2 / 16.3 ± 2.5
+official_table2 Container Place / PointVLA: 58.5 ± 4.8 / 81.3 ± 3.9
+official_table2 Diverse Bottles Pick / DP3 (Point Cloud): 13.3 ± 5.5 / 34.7 ± 6.7
+official_table2 Diverse Bottles Pick / DP3 (Point Cloud+RGB): 0.7 ± 0.6 / 5.3 ± 2.1
+official_table2 Diverse Bottles Pick / DP: 0.0 ± 0.0 / 0.3 ± 0.6
+official_table2 Diverse Bottles Pick / PointVLA: 21.5 ± 3.8 / 38.7 ± 5.7
+official_table2 Dual Bottles Pick (Easy) / DP3 (Point Cloud): 37.0 ± 4.6 / 60.3 ± 7.1
+official_table2 Dual Bottles Pick (Easy) / DP3 (Point Cloud+RGB): 29.7 ± 3.5 / 67.3 ± 9.3
+official_table2 Dual Bottles Pick (Easy) / DP: 1.3 ± 1.5 / 26.7 ± 3.1
+official_table2 Dual Bottles Pick (Easy) / PointVLA: 41.2 ± 3.2 / 68.5 ± 4.8
+official_table2 Dual Bottles Pick (Hard) / DP3 (Point Cloud): 33.0 ± 2.6 / 48.0 ± 5.2
+official_table2 Dual Bottles Pick (Hard) / DP3 (Point Cloud+RGB): 23.0 ± 2.0 / 46.3 ± 7.8
+official_table2 Dual Bottles Pick (Hard) / DP: 2.0 ± 1.7 / 32.3 ± 5.9
+official_table2 Dual Bottles Pick (Hard) / PointVLA: 34.2 ± 2.7 / 51.3 ± 3.2
+official_table2 Dual Shoes Place / DP3 (Point Cloud): 5.7 ± 0.6 / 10.0 ± 2.6
+official_table2 Dual Shoes Place / DP3 (Point Cloud+RGB): 1.7 ± 2.9 / 3.7 ± 0.6
+official_table2 Dual Shoes Place / DP: 0.0 ± 0.0 / 3.0 ± 1.7
+official_table2 Dual Shoes Place / PointVLA: 7.5 ± 1.8 / 13.1 ± 2.9
+official_table2 Empty Cup Place / DP3 (Point Cloud): 33.0 ± 6.2 / 70.3 ± 7.2
+official_table2 Empty Cup Place / DP3 (Point Cloud+RGB): 26.3 ± 10.4 / 71.3 ± 4.0
+official_table2 Empty Cup Place / DP: 0.3 ± 0.6 / 14.7 ± 6.0
+official_table2 Empty Cup Place / PointVLA: 41.2 ± 4.8 / 73.5 ± 4.2
+official_table2 Mug Hanging (Easy) / DP3 (Point Cloud): 7.3 ± 2.9 / 14.0 ± 3.6
+official_table2 Mug Hanging (Easy) / DP3 (Point Cloud+RGB): 1.0 ± 1.0 / 2.0 ± 2.0
+official_table2 Mug Hanging (Easy) / DP: 0.0 ± 0.0 / 0.0 ± 0.0
+official_table2 Mug Hanging (Easy) / PointVLA: 9.3 ± 1.9 / 19.1 ± 2.8
+official_table2 Mug Hanging (Hard) / DP3 (Point Cloud): 12.7 ± 0.6 / 11.0 ± 6.1
+official_table2 Mug Hanging (Hard) / DP3 (Point Cloud+RGB): 0.0 ± 0.0 / 2.0 ± 2.0
+official_table2 Mug Hanging (Hard) / DP: 0.0 ± 0.0 / 0.3 ± 0.6
+official_table2 Mug Hanging (Hard) / PointVLA: 13.5 ± 1.7 / 16.2 ± 1.9
+official_table2 Pick Apple Messy / DP3 (Point Cloud): 5.7 ± 4.5 / 10.7 ± 4.0
+official_table2 Pick Apple Messy / DP3 (Point Cloud+RGB): 6.7 ± 2.3 / 28.7 ± 9.5
+official_table2 Pick Apple Messy / DP: 3.3 ± 1.5 / 6.0 ± 5.0
+official_table2 Pick Apple Messy / PointVLA: 9.3 ± 2.8 / 31.5 ± 4.7
+
+code_change_after_first_run None
+official Table 1 / Figure 7 / Figure 8 / 0.64 / Table 2 cells: 以论文为准
+DexVLA weights, GPU, UR5e / AgileX, RealSense, and RoboTwin: 本页未运行
+```
+
+</SimOutput>
+
+打印出来的数字是**论文数字**。这个玩具没有合成对照臂，也没有替身。带标签的 `2.36 − 1.72 = 0.64` 手算重印的是官方 Table 1 的 `Avg. Len.` 单元格；打印结果里用的是 ASCII 减号。
+
+**首次运行后的代码改动**。没有。
+
+**180 分钟安排:** 30+30+40+50+30=180。30 分钟阅读渲染页上的官方 Table 1、官方 Figure 7 成功率、官方 Figure 8 高度适应性表、官方 0.64 与官方 Table 2 排印；30 分钟重做带标签的 `2.36 − 1.72 = 0.64` 手算，并对几个官方 Table 2 与 Figure 8 单元格核对打印结果；40 分钟运行玩具并把官方单元格当作论文数字来读；50 分钟在种子固定下，把官方紧排 `3mm` / `52mm`、官方 Figure 8 的 `0/5` / `5/5`，以及官方 `Table 1.` / `OpenVLA [24]` 与 `[25]` 的排印，与已经讲过的本站写法对照，不重调；30 分钟做练习。
+
+### 练习
+
+1. 根据打印的手算，确认官方 `2.36 − 1.72 = 0.64`，并指出它所使用的官方 Table 1 `Avg. Len.` 单元格。
+2. 引用官方 Figure 8 的表头 `Table Height/ Model`，以及官方 `52mm` 行的 `0/5` 与 `5/5`。说明为什么没有印出 `Success Rate` 行名，也没有训练高度那一行。
+3. 引用官方 Table 1 的 `OpenVLA [24]` 和官方 §4.5 的 `OpenVLA [25]`。说明本页为什么两处都不“改正”，以及为什么引用第 2 页那一句时保留官方 `AglieX`、命名 §4.1 本体时却用后文官方 `AgileX`。
+4. 从打印结果抄下官方 `320 × 180`、官方种子 `(0, 1, 2)` 和官方措辞 `tested 100 times`。对照资源卡片里已经写明的 “3 seeds with 100 tests each”；不要把这个计数当作新内容。
+5. 在任何 DexVLA 权重、GPU、UR5e / AgileX、RealSense 或 RoboTwin 运行之前（本页未运行），写下若要用真实 RoboTwin 协议核对官方 Table 2 单元格、而又不改调论文数字，还需要出示什么。
+
 <Summary>
 
 深度加上内参得到点云；体素下采样、RANSAC 去平面与 DBSCAN 质心把桌面场景变成抓取种子。标准库玩具把三个盒子中心恢复到 1 cm 内；Open3D 对应同名步骤。位姿要用米制深度，并按检查点大小阅读 Depth Anything V2 的许可证。 阈值化高斯椭球碰撞检测用独立距离真值，对比包围 AABB 与有限 s 椭球测试，不训练 3DGS。PCA 法向：k 近邻协方差的最小特征向量再朝视点翻转，在曲面上胜过单一全局平面；但在低噪声平桌面上全局平面的夹角更小，在细波纹上 `k = 4` 胜过 `k = 20`——邻域大小在平均噪声与抹平曲率之间取舍，平面残差也可能与夹角结论相反；这是合成模型，不是真实传感器实验。
 
 PointVLA 冻结二维策略，通过小适配器把点云特征加进靠后的块；在合成玩具里，干净点云注入靠后的块时在升高桌面和照片上胜出、在训练高度上近似平局，注入靠前的块或平均进损坏点云则输给冻结的二维策略；论文结果以论文为准，DexVLA 和真实相机本页未运行。
+
+本页已经引用 PointVLA，并且已经讲过跳块分析和高度 / 照片的定性失败；官方 Table 1 单元格、官方 Figure 7 成功率 `0/3` 与 `3/3`、官方 Figure 8 高度适应性单元格 `0/5` 与 `5/5`、官方 `0.64`，以及官方 Table 2 RoboTwin 单元格是论文数字，以论文为准，不是玩具或 RoboTwin / UR5e 复现。
 
 </Summary>

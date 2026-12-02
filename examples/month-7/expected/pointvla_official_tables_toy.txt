@@ -1,0 +1,116 @@
+work_plan 30+30+40+50+30=180
+paper_figures: official Table 1 / Figure 7 / Figure 8 / 0.64 / Table 2 cells are paper figures, not a RoboTwin or UR5e reproduction
+already_taught_not_new: official skip-block analysis, official 32 blocks, official first 11 / up to five consecutive blocks / five injection blocks, official height-adaptability and real-vs-photo qualitative failure modes, and the already-taught house-spaced 3 mm / 52 mm fact
+card_counts_not_new: the resource card already states 3 seeds with 100 tests each and DexVLA 2B Qwen2-VL + 1B ScaleDP / 32 DiT blocks
+
+official_table1 caption: Table 1. Experimental results for long-horizon task on bimanual UR5e. The task is completed in a sequence. The Avg. Len. denotes the average success length of the model.
+official_table1 title typography: Table 1. (period after the number)
+official_table1 caption break: bimanual (line-break hyphen biman-ual)
+official_table1 header: Method | 1 | 2 | 3 | 4 | 5 | Avg. Len.
+official_table1 spanning: Packing Laundry Detergent over steps 1 2 3 4 5
+official_table1 Octo [34]: 1/11 | 1/11 | 0 | 0 | 0 | 0.27
+official_table1 OpenVLA [24]: 2/11 | 1/11 | 0 | 0 | 0 | 0.36
+official_table1 Diffusion Policy [9]: 2/11 | 1/11 | 0 | 0 | 0 | 0.36
+official_table1 ScaleDP-1B [57]: 4/11 | 2/11 | 0 | 0 | 0 | 0.72
+official_table1 DexVLA [46]: 2/11 | 5/11 | 1/11 | 1/11 | 0 | 1.72
+official_table1 PointVLA: 3/11 | 1/11 | 1/11 | 2/11 | 2/11 | 2.36
+official_table1 failed later step typography: lone official 0, not 0/11
+official_table1 OpenVLA citation: OpenVLA [24]
+
+official_p7 prose: As shown in Table 1, PointVLA achieves the highest average length in long-range tasks, surpassing DexVLA, a strong baseline, by 0.64.
+hand_calc official Avg. Len. margin: 2.36 - 1.72 = 0.64 手算
+hand_calc note: 2.36 and 1.72 are official Table 1 Avg. Len. cells
+
+official_figure7 caption: Figure 7. The experimental setup for real-vs-photo discrimination.
+official_figure7 header: Model | OpenVLA | Diffusion Policy | ScaleDP-1B | DexVLA | PointVLA
+official_figure7 row: Success Rate | 0/3 | 0/3 | 0/3 | 0/3 | 3/3
+official_figure7 note: qualitative real-vs-photo failure of OpenVLA and DexVLA is already taught; official 0/3 vs 3/3 is new
+
+official_figure8 caption: Figure 8. Height adaptability for PointVLA.
+official_figure8 caption roman: Even if the model is trained on a standard height, when PointVLA encounters different table heights at test time, it can adapt to the new height and successfully complete the task. In contrast, conventional 2D vision-based imitation learning methods fail completely.
+official_figure8 caption break: different (line-break hyphen dif-ferent)
+official_figure8 photo callouts tight 3mm / 52mm (Train Data Table Height / Test Data Table Height)
+official_figure8 header: Table Height/ Model | OpenVLA | Diffusion Policy | ScaleDP-1B | DexVLA | PointVLA
+official_figure8 row: 52mm | 0/5 | 0/5 | 0/5 | 0/5 | 5/5
+official_figure8 typography: no printed Success Rate row label; no official training-height 3mm table row
+official_s45 height typography: this foam layer was 3mm thick; we increased the foam thickness to 52mm
+official_s45 citations as printed: OpenVLA [25], DP [9], ScaleDP-1B [57], and DexVLA [46]
+official_figure8 note: the 3-to-52 height fact is already taught in house-spaced 3 mm / 52 mm; official 0/5 vs 5/5 is new; official tight 3mm / 52mm is official typography when quoting the official height sentences
+
+official_p2 typography: AglieX arms resembling the Aloha platform.
+official_s41 embodiment: Bimanual AgileX. Two 6-DoF AgileX arms, each with a wrist-mounted camera and a base camera.
+official_s41 typography: keep as-printed AglieX on p. 2; later AgileX
+official_s41 UR5e collection rate: tight 15Hz
+official_s41 AgileX wrist-camera sentence: tight 30Hz
+official_s41 UR5e space: 14-dimensional configuration and action space
+official_s41 RoboTwin platform: 14-degree-of-freedom
+
+official_table2 protocol: In all experiments, we use a standard image resolution of 320 × 180 for camera input, including the L515 and the top camera.
+official_table2 protocol: The tests were conducted using datasets of 20 and 50 samples.
+official_table2 protocol: Following the training setup in RoboTwin, the policy was trained using three random seeds (0, 1, 2) without cherry picking for each experiment. Each policy was then tested 100 times, yielding three success rates.
+official_table2 protocol typography: 320 × 180 (U+00D7 with spaces)
+official_table2 seeds typography: (0, 1, 2); wording tested 100 times
+
+official_table2 caption: Table 2. Experimental results on RoboTwin [32]. Performance comparison across different tasks and demonstrations (results for 20 and 50 demonstrations).
+official_table2 header: Task | Number of Demonstrations 20 | Number of Demonstrations 50
+official_table2 plus-minus typography: space, U+00B1, space
+official_table2 Block Hammer Beat / DP3 (Point Cloud): 47.7 ± 7.4 / 58.3 ± 6.5
+official_table2 Block Hammer Beat / DP3 (Point Cloud+RGB): 44.7 ± 3.8 / 79.0 ± 2.0
+official_table2 Block Hammer Beat / DP: 0.0 ± 0.0 / 0.0 ± 0.0
+official_table2 Block Hammer Beat / PointVLA: 61.2 ± 4.8 / 84.6 ± 3.9
+official_table2 Block Handover / DP3 (Point Cloud): 82.7 ± 6.1 / 85.0 ± 15.6
+official_table2 Block Handover / DP3 (Point Cloud+RGB): 88.7 ± 5.0 / 94.3 ± 7.2
+official_table2 Block Handover / DP: 0.0 ± 0.0 / 0.0 ± 0.0
+official_table2 Block Handover / PointVLA: 89.7 ± 4.3 / 96.1 ± 1.9
+official_table2 Blocks Stack (Easy) / DP3 (Point Cloud): 3.3 ± 3.2 / 17.0 ± 7.0
+official_table2 Blocks Stack (Easy) / DP3 (Point Cloud+RGB): 2.7 ± 1.2 / 17.0 ± 1.0
+official_table2 Blocks Stack (Easy) / DP: 0.0 ± 0.0 / 0.0 ± 0.0
+official_table2 Blocks Stack (Easy) / PointVLA: 10.8 ± 2.8 / 24.3 ± 4.7
+official_table2 Blocks Stack (Hard) / DP3 (Point Cloud): 0.3 ± 0.6 / 1.7 ± 0.6
+official_table2 Blocks Stack (Hard) / DP3 (Point Cloud+RGB): 0.0 ± 0.0 / 2.0 ± 2.0
+official_table2 Blocks Stack (Hard) / DP: 0.0 ± 0.0 / 0.0 ± 0.0
+official_table2 Blocks Stack (Hard) / PointVLA: 2.3 ± 0.9 / 3.7 ± 1.4
+official_table2 Bottle Adjust / DP3 (Point Cloud): 55.7 ± 1.5 / 70.7 ± 2.5
+official_table2 Bottle Adjust / DP3 (Point Cloud+RGB): 28.3 ± 12.9 / 27.7 ± 16.5
+official_table2 Bottle Adjust / DP: 13.0 ± 11.8 / 24.7 ± 13.8
+official_table2 Bottle Adjust / PointVLA: 61.2 ± 2.8 / 74.5 ± 9.7
+official_table2 Container Place / DP3 (Point Cloud): 52.7 ± 4.5 / 74.0 ± 5.6
+official_table2 Container Place / DP3 (Point Cloud+RGB): 38.0 ± 7.9 / 58.3 ± 5.9
+official_table2 Container Place / DP: 5.3 ± 4.2 / 16.3 ± 2.5
+official_table2 Container Place / PointVLA: 58.5 ± 4.8 / 81.3 ± 3.9
+official_table2 Diverse Bottles Pick / DP3 (Point Cloud): 13.3 ± 5.5 / 34.7 ± 6.7
+official_table2 Diverse Bottles Pick / DP3 (Point Cloud+RGB): 0.7 ± 0.6 / 5.3 ± 2.1
+official_table2 Diverse Bottles Pick / DP: 0.0 ± 0.0 / 0.3 ± 0.6
+official_table2 Diverse Bottles Pick / PointVLA: 21.5 ± 3.8 / 38.7 ± 5.7
+official_table2 Dual Bottles Pick (Easy) / DP3 (Point Cloud): 37.0 ± 4.6 / 60.3 ± 7.1
+official_table2 Dual Bottles Pick (Easy) / DP3 (Point Cloud+RGB): 29.7 ± 3.5 / 67.3 ± 9.3
+official_table2 Dual Bottles Pick (Easy) / DP: 1.3 ± 1.5 / 26.7 ± 3.1
+official_table2 Dual Bottles Pick (Easy) / PointVLA: 41.2 ± 3.2 / 68.5 ± 4.8
+official_table2 Dual Bottles Pick (Hard) / DP3 (Point Cloud): 33.0 ± 2.6 / 48.0 ± 5.2
+official_table2 Dual Bottles Pick (Hard) / DP3 (Point Cloud+RGB): 23.0 ± 2.0 / 46.3 ± 7.8
+official_table2 Dual Bottles Pick (Hard) / DP: 2.0 ± 1.7 / 32.3 ± 5.9
+official_table2 Dual Bottles Pick (Hard) / PointVLA: 34.2 ± 2.7 / 51.3 ± 3.2
+official_table2 Dual Shoes Place / DP3 (Point Cloud): 5.7 ± 0.6 / 10.0 ± 2.6
+official_table2 Dual Shoes Place / DP3 (Point Cloud+RGB): 1.7 ± 2.9 / 3.7 ± 0.6
+official_table2 Dual Shoes Place / DP: 0.0 ± 0.0 / 3.0 ± 1.7
+official_table2 Dual Shoes Place / PointVLA: 7.5 ± 1.8 / 13.1 ± 2.9
+official_table2 Empty Cup Place / DP3 (Point Cloud): 33.0 ± 6.2 / 70.3 ± 7.2
+official_table2 Empty Cup Place / DP3 (Point Cloud+RGB): 26.3 ± 10.4 / 71.3 ± 4.0
+official_table2 Empty Cup Place / DP: 0.3 ± 0.6 / 14.7 ± 6.0
+official_table2 Empty Cup Place / PointVLA: 41.2 ± 4.8 / 73.5 ± 4.2
+official_table2 Mug Hanging (Easy) / DP3 (Point Cloud): 7.3 ± 2.9 / 14.0 ± 3.6
+official_table2 Mug Hanging (Easy) / DP3 (Point Cloud+RGB): 1.0 ± 1.0 / 2.0 ± 2.0
+official_table2 Mug Hanging (Easy) / DP: 0.0 ± 0.0 / 0.0 ± 0.0
+official_table2 Mug Hanging (Easy) / PointVLA: 9.3 ± 1.9 / 19.1 ± 2.8
+official_table2 Mug Hanging (Hard) / DP3 (Point Cloud): 12.7 ± 0.6 / 11.0 ± 6.1
+official_table2 Mug Hanging (Hard) / DP3 (Point Cloud+RGB): 0.0 ± 0.0 / 2.0 ± 2.0
+official_table2 Mug Hanging (Hard) / DP: 0.0 ± 0.0 / 0.3 ± 0.6
+official_table2 Mug Hanging (Hard) / PointVLA: 13.5 ± 1.7 / 16.2 ± 1.9
+official_table2 Pick Apple Messy / DP3 (Point Cloud): 5.7 ± 4.5 / 10.7 ± 4.0
+official_table2 Pick Apple Messy / DP3 (Point Cloud+RGB): 6.7 ± 2.3 / 28.7 ± 9.5
+official_table2 Pick Apple Messy / DP: 3.3 ± 1.5 / 6.0 ± 5.0
+official_table2 Pick Apple Messy / PointVLA: 9.3 ± 2.8 / 31.5 ± 4.7
+
+code_change_after_first_run None
+official Table 1 / Figure 7 / Figure 8 / 0.64 / Table 2 cells: 以论文为准
+DexVLA weights, GPU, UR5e / AgileX, RealSense, and RoboTwin: 本页未运行
