@@ -3196,10 +3196,235 @@ Real robot / Nav2 AMCL / live ROS wiki: 本页未运行; Wikipedia and archived 
 4. 运行前先预测：把走廊加长到 20 m、光束上限仍为 8 m 时走廊工况的结果，再在固定种子下运行。
 5. 在真实机器人上调 AMCL 之前（本页未运行），写下你会先改存档参数表里的哪三个参数，以及在 RViz 里看什么来判断每一个。
 
+## 官方 Macenski 等 Table 1 Blind Turning 单元格、官方 Table 2 狭窄走廊单元格，以及官方路径跟踪 / Blind Turning / 走廊结果叙述
+
+本页已经引用 <Resource id="macenski-rpp-2023" />（Steve Macenski、Shrijit Singh、Francisco Martín、Jonatan Ginés；arXiv 2305.20026v1），并且已经讲过官方 Pure Pursuit 曲率的本站写法（`κ = 2·y / L²`，即本课对官方 Eq. 3 的读法）、曲率 / 接近启发式的*思路*、已经披露的论文措辞（取两个启发式的**最大值**，对照本课 / Nav2 更保守的**最小值**读法），以及合成的 Regulated Pure Pursuit 与动态窗口法对比玩具。这些已经讲过的内容不作为新内容。原有的 RPP 一节、它的 180 分钟安排、玩具与 expected 文件保持原样。
+
+本节补上的是官方 **Table 1** Blind Turning 单元格、官方 **Table 2** 狭窄走廊单元格，以及官方 §5 路径跟踪 / Blind Turning / 走廊结果叙述，作为**论文数字**，排印来自渲染后的 v1 页面（不是 `pdftotext` 双栏串行，也不是 HTML）。Tiago、Turtlebot3 与 Nav2 论文表复现：本页未运行。
+
+### 用来框住 §5 的官方设置数字（不是第二课）
+
+官方 p. 6 硬件 / 前视形式是紧挨的，数字与单位之间无空格：`v_max = 0.8m/s`、`a_max = 0.2m/s²`、`ω_max = 3.2rad/s²`，前视距离在 `0.25m` 与 `1.2m` 之间，前视时间 `1.0s`。标签是 “maximum angular speed” `ω_max`；印刷单位是 `rad/s²`。不要改成 rad/s。交叉引用即可；不要把本课合成玩具里 `0.8 m/s` 的 narrow_gap 行当成这些论文设置。
+
+### 官方 Eqs. (5)–(7) 作为论文原文（思路已经讲过）
+
+官方 Eq. (5) 曲率启发式，按印刷的分段：当 `κ > T_κ` 时 `v_t′ = v_t`，当 `κ ≤ T_κ` 时 `v_t′ = v_t / (r_min κ)`。官方 Eq. (6) 接近启发式：当 `d_O ≤ d_prox` 时 `v_t′ = v_t · (α · d_O / d_prox)`，当 `d_O > d_prox` 时 `v_t′ = v_t`，并有官方要求 `α ≤ 1.0`。官方 Eq. (7)：`ω_t = v_t′ κ`（由*调节后的*线速度得到角速度）。交叉引用已经讲过的启发式思路、max-vs-min 披露，以及合成的 RPP-vs-DWA 对比。不要给 `T_κ` / `r_min` / `α` / `d_prox` 编造数值默认。
+
+### 官方路径跟踪结果叙述
+
+官方仿真期望线速度 `1.0m/s`，曲率启发式最小半径 `1.5m`（紧挨）。Regulated Pure Pursuit 的平均跟踪误差 `0.03m`；Adaptive Pure Pursuit `0.10m`；Pure Pursuit `0.19m`（紧挨的 `m`，无空格）。把 `r_min` 从 `1.0m` 提到 `1.5m`，平均跟踪误差从 `0.8m` 降到 `0.3m`（紧挨）。交叉引用已经讲过的合成玩具数字；不要把玩具里的 `R_MIN = 0.9` 当成论文默认。
+
+### 官方 Table 1 Blind Turning 单元格
+
+官方题注排印（渲染 p. 8）是 `Table 1 Result of the Blind Turning Experiment.`（`1` 后有空格、无冒号；句末有句点）。表头 `PP` | `APP` | `RPP`。一行官方数据：
+
+- `Avg Stopped Distance (m)` | `0.15` | `0.16` | `0.24`
+
+同一跨页的官方 Blind Turning 叙述：在三个方法上都套用 RPP 碰撞检测时，没有任何方法碰撞；没有 RPP 碰撞检测时，几乎每次都碰撞；相对 APP，RPP 官方紧挨的平均停下距离增幅百分号见下方围栏论文原句（数字后直接跟符号、无空格）；以及 `8cm` 的增加。标注手算是官方 `0.24 − 0.16 = 0.08`（手算，对应该 `8cm` 句；玩具用 ASCII 减号打印）。不要用这些单元格算出的小学 `50 %`（`0.24` 对 `0.16`）去替换该官方紧挨百分号。本页别处出现的 `0.15` / `0.16` / `0.24` 是足迹、ICP 或 AMCL 数字，不是这些 Table 1 单元格。
+
+### 官方 Table 2 狭窄走廊单元格
+
+官方题注：`Table 2 Result of the confined corridor experiment.`（小写 `confined`；`2` 后有空格；句末有句点）。表头 `PP` | `APP` | `RPP`。官方单元格（论文数字，不是走廊复现）：
+
+- `Time (s)` | `13.0` | `12.7` | `13.3`
+- `Distance (m)` | `9.04` | `9.54` | `9.63`
+- `Collisions` | `0` | `0` | `0`
+- `Average Speed (m/s)` | `0.679` | `0.736` | `0.682`
+- `Average Distance Obstacle (m)` | `0.662` | `0.681` | `0.683`
+- `Average Distance to Path (m)` | `0.100` | `0.059` | `0.052`
+
+官方走廊叙述：走廊宽度 `1.5 meters`；障碍物大约 `0.7 m`；每种算法测五次；相对 APP，RPP 官方紧挨的路径跟踪误差更少百分号见下方围栏论文原句（数字后直接跟符号、无空格）。渲染页上 Fig. 6 图例印刷为 `Adaptative Pure Pursuit`（按原样拼写）；引用该图例时保留 `Adaptative`，在正文里称呼 APP 时跟论文惯用的 `Adaptive Pure Pursuit`。两处都不要“改正”。本页别处的 `0.052` / 子串 `0.03m` / `0.100` 不是这些 Table 2 单元格。
+
+官方 Blind Turning / 走廊百分号原句（渲染 p. 8；紧挨百分号，数字后直接跟符号、无空格）。放进围栏引用，好让本站百分号扫描仍保留官方排印：
+
+```text
+The RPP algorithm displayed a 33% increase in average stopped distance relative to APP.
+RPP’s proximity and curvature heuristics contributed in this location and resulted in a reduced speed and 14% less path tracking error than APP.
+```
+
+
+### 运行官方表玩具
+
+`rpp_official_tables_toy.py` **只用标准库**。它打印官方 Table 1 / Table 2 单元格、官方路径跟踪 `0.03m` / `0.10m` / `0.19m` 一行，以及标注手算，作为**论文数字**。没有会改写论文单元格的合成胜负臂。
+
+```bash
+cd ~/Hardware-learning/examples/month-4/slam-nav
+python3 rpp_official_tables_toy.py
+```
+
+<CodeSource path="examples/month-4/slam-nav/rpp_official_tables_toy.py" />
+
+```python
+#!/usr/bin/env python3
+"""Official Macenski et al. Table 1 / Table 2 cells and official §5 result prose.
+
+stdlib only. No Tiago, no Turtlebot3, no Nav2 paper-table run.
+Official Table 1 Blind Turning cells, official Table 2 confined-corridor
+cells, the official path-tracking 0.03m / 0.10m / 0.19m line, and the
+labelled 0.24 - 0.16 = 0.08 (= official 8cm) hand calculation are paper
+figures, not a robot or simulator run.
+Already-taught κ / curvature and proximity heuristic ideas, the
+max-vs-min disclosure, and the synthetic RPP-vs-DWA comparison are not
+presented as new and are not these tables.
+本页未运行. 以论文为准.
+"""
+
+from __future__ import annotations
+
+WORK_PLAN = "30+30+40+50+30=180"
+
+# Official first-run stamp (Asia/Shanghai). Do not retune after this run.
+FIRST_RUN = "2026-12-05 02:39:12 Asia/Shanghai"
+
+# Official Table 1 (rendered p. 8). Caption has no colon after 1.
+TABLE1_CAPTION = "Table 1 Result of the Blind Turning Experiment."
+TABLE1_HEADER = "PP | APP | RPP"
+TABLE1_ROW = ("Avg Stopped Distance (m)", "0.15", "0.16", "0.24")
+
+# Official Table 2 (rendered p. 8). Caption uses lowercase confined.
+TABLE2_CAPTION = "Table 2 Result of the confined corridor experiment."
+TABLE2_HEADER = "PP | APP | RPP"
+TABLE2_ROWS = (
+    ("Time (s)", "13.0", "12.7", "13.3"),
+    ("Distance (m)", "9.04", "9.54", "9.63"),
+    ("Collisions", "0", "0", "0"),
+    ("Average Speed (m/s)", "0.679", "0.736", "0.682"),
+    ("Average Distance Obstacle (m)", "0.662", "0.681", "0.683"),
+    ("Average Distance to Path (m)", "0.100", "0.059", "0.052"),
+)
+
+# Official path-tracking prose (rendered p. 7), tight units.
+PATH_TRACKING = "mean tracking error RPP 0.03m / APP 0.10m / PP 0.19m"
+
+# Official Blind Turning prose numbers.
+OFFICIAL_33 = "33%"
+OFFICIAL_8CM = "8cm"
+# Labelled hand calculation matching official 8cm. ASCII minus in the toy.
+HAND_CALC = "0.24 - 0.16 = 0.08"
+
+
+def main() -> None:
+    print(f"work_plan {WORK_PLAN}")
+    print(f"official_first_run {FIRST_RUN}")
+    print(
+        "paper_figures: official Table 1 / Table 2 cells and official "
+        "path-tracking / Blind Turning / corridor result prose are paper "
+        "figures, not a Tiago / Turtlebot3 / Nav2 reproduction"
+    )
+    print(
+        "already_taught_not_new: official Eq. 3 curvature in house form, "
+        "curvature/proximity heuristic ideas, the max-vs-min disclosure, "
+        "and the synthetic RPP-vs-DWA comparison"
+    )
+    print(
+        "setup_not_second_unit: official p.6 tight 0.8m/s / 0.2m/s² / "
+        "3.2rad/s² / 0.25m / 1.2m / 1.0s may frame §5; omega_max label "
+        "is maximum angular speed with unit rad/s² as printed"
+    )
+    print()
+    print(f"official_table1 caption: {TABLE1_CAPTION}")
+    print(f"official_table1 header: {TABLE1_HEADER}")
+    print(
+        f"official_table1 row: {TABLE1_ROW[0]} | "
+        f"{TABLE1_ROW[1]} | {TABLE1_ROW[2]} | {TABLE1_ROW[3]}"
+    )
+    print()
+    print(f"official_table2 caption: {TABLE2_CAPTION}")
+    print(f"official_table2 header: {TABLE2_HEADER}")
+    for name, pp, app, rpp in TABLE2_ROWS:
+        print(f"official_table2 row: {name} | {pp} | {app} | {rpp}")
+    print()
+    print(f"official_path_tracking: {PATH_TRACKING}")
+    print(
+        "official_path_tracking_setup: simulation 1.0m/s; "
+        "curvature-heuristic minimum radius 1.5m; from 1.0m to 1.5m "
+        "decreasing mean tracking error from 0.8m to 0.3m"
+    )
+    print(
+        f"official_blind_turning_prose: {OFFICIAL_33} increase relative "
+        f"to APP; {OFFICIAL_8CM} increase"
+    )
+    print(
+        f"hand_calc 手算: {HAND_CALC} (= official {OFFICIAL_8CM}); "
+        "ASCII minus in this printout; do not replace official 33% with "
+        "the elementary 50% from 0.24 vs 0.16"
+    )
+    print(
+        "official_corridor_prose: width 1.5 meters; obstacles roughly "
+        "0.7 m; each algorithm tested five times; 14% less path tracking "
+        "error than APP"
+    )
+    print(
+        "fig6_legend_as_printed: Adaptative Pure Pursuit; prose name "
+        "Adaptive Pure Pursuit; do not correct either"
+    )
+    print(
+        "code_change_after_first_run print-only: ASCII caret m/s^2 / rad/s^2 "
+        "-> superscript m/s² / rad/s²; table cells and hand calc unchanged"
+    )
+    print("以论文为准")
+    print("本页未运行")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<SimOutput source="model">
+
+```text
+work_plan 30+30+40+50+30=180
+official_first_run 2026-12-05 02:39:12 Asia/Shanghai
+paper_figures: official Table 1 / Table 2 cells and official path-tracking / Blind Turning / corridor result prose are paper figures, not a Tiago / Turtlebot3 / Nav2 reproduction
+already_taught_not_new: official Eq. 3 curvature in house form, curvature/proximity heuristic ideas, the max-vs-min disclosure, and the synthetic RPP-vs-DWA comparison
+setup_not_second_unit: official p.6 tight 0.8m/s / 0.2m/s² / 3.2rad/s² / 0.25m / 1.2m / 1.0s may frame §5; omega_max label is maximum angular speed with unit rad/s² as printed
+
+official_table1 caption: Table 1 Result of the Blind Turning Experiment.
+official_table1 header: PP | APP | RPP
+official_table1 row: Avg Stopped Distance (m) | 0.15 | 0.16 | 0.24
+
+official_table2 caption: Table 2 Result of the confined corridor experiment.
+official_table2 header: PP | APP | RPP
+official_table2 row: Time (s) | 13.0 | 12.7 | 13.3
+official_table2 row: Distance (m) | 9.04 | 9.54 | 9.63
+official_table2 row: Collisions | 0 | 0 | 0
+official_table2 row: Average Speed (m/s) | 0.679 | 0.736 | 0.682
+official_table2 row: Average Distance Obstacle (m) | 0.662 | 0.681 | 0.683
+official_table2 row: Average Distance to Path (m) | 0.100 | 0.059 | 0.052
+
+official_path_tracking: mean tracking error RPP 0.03m / APP 0.10m / PP 0.19m
+official_path_tracking_setup: simulation 1.0m/s; curvature-heuristic minimum radius 1.5m; from 1.0m to 1.5m decreasing mean tracking error from 0.8m to 0.3m
+official_blind_turning_prose: 33% increase relative to APP; 8cm increase
+hand_calc 手算: 0.24 - 0.16 = 0.08 (= official 8cm); ASCII minus in this printout; do not replace official 33% with the elementary 50% from 0.24 vs 0.16
+official_corridor_prose: width 1.5 meters; obstacles roughly 0.7 m; each algorithm tested five times; 14% less path tracking error than APP
+fig6_legend_as_printed: Adaptative Pure Pursuit; prose name Adaptive Pure Pursuit; do not correct either
+code_change_after_first_run print-only: ASCII caret m/s^2 / rad/s^2 -> superscript m/s² / rad/s²; table cells and hand calc unchanged
+以论文为准
+本页未运行
+```
+
+</SimOutput>
+
+打印出来的数字是**论文数字**。这个玩具没有合成对比臂，也没有替身。标注的 `0.24 − 0.16 = 0.08` 手算重印官方 Table 1 的 `Avg Stopped Distance` 单元格；打印用 ASCII 减号。
+
+**首次运行后的代码改动**。仅打印：首次运行之后，设置那一行从 ASCII 脱字符 `m/s^2` / `rad/s^2` 改为按印刷的上标 `m/s²` / `rad/s²`。没有改写表单元格、手算或其他论文数字。
+
+**180 分钟安排:** 30+30+40+50+30=180。30 分钟从渲染页阅读官方 Table 1、Table 2 与官方 §5 结果叙述；30 分钟重做标注的 `0.24 − 0.16 = 0.08`（= `8cm`）手算，并对照打印核对若干官方 Table 2 单元格；40 分钟运行玩具，把官方单元格当论文数字读；50 分钟在种子固定下，把官方紧挨的 `0.03m` / `1.0m/s` / `Adaptative` 图例拼写与已经讲过的本站写法和合成玩具对照，不改写；30 分钟做练习。
+
+### 练习
+
+1. 从打印的手算确认官方 `0.24 − 0.16 = 0.08`（= `8cm`），并指出它用的官方 Table 1 `Avg Stopped Distance` 单元格。从上方围栏论文原句引用官方 Blind Turning 句；说明本页为什么不用小学 `50 %` 去替换该紧挨百分号。
+2. 引用官方 Table 2 题注 `Table 2 Result of the confined corridor experiment.` 以及 `Average Distance to Path (m)` 行 `0.100` / `0.059` / `0.052`。从同一围栏论文原句引用官方走廊句。
+3. 引用官方路径跟踪 `0.03m` / `0.10m` / `0.19m` 与官方设置 `1.0m/s` / `1.5m`。交叉引用已经讲过的合成玩具；不要把玩具里的 `R_MIN = 0.9` 当成论文默认。
+4. 引用 Fig. 6 图例 `Adaptative Pure Pursuit` 与正文名称 `Adaptive Pure Pursuit`。引用官方 `ω_max = 3.2rad/s²` 以及标签 “maximum angular speed”。说明本页为什么既不改正拼写也不改正单位。
+5. 在做任何 Tiago / Turtlebot3 / Nav2 论文表运行之前（本页未运行），写下你会如何对照真实走廊协议核对官方 Table 1 / Table 2 单元格，并且不改写论文数字。
+
 <Summary>
 
 SLAM Toolbox 通过 map→odom 修正里程计而 odom→base 保持平滑；建图前先用雷达转圈核对轮距。巡房并保存位姿图与 PGM，再用 Nav2 定位导航；先诊断 TF/时钟、扫描新鲜度、命令消息类型及代价地图足迹/膨胀，不可只信 SUCCEEDED，要核对最终目标距离。共享扫描的二维 ICP 实验补充五种子旋转收敛域 / RMSE / 迭代对照，并区分走廊物理沿墙零方向与冻结对应的假满秩。合成的局部控制对比加入 Regulated Pure Pursuit 与动态窗口法：在共享地图上，全局规划不知道的障碍物前 RPP 会停住（clutter_slow）或碰撞（clutter_fast，0.8000 的试验对 0.1333），DWA 能绕过去；但在 1.0 m/s 的弯曲走廊里 RPP 每次都到达，按 Fox 原文可容许检查的 DWA 每次都碰撞，算上控制周期的版本只到达一半——这是模型，不是 Nav2 运行。 合成的体素对比随后在共享多视角距离上加入八叉树占据与 TSDF，对照二维地面栅格：B、C 在悬空召回上明显领先 A（B 每个种子都是 0.9861，C 为 0.9833±0.0062），事先声明的单帧占用交并比接近打平并不成立（B−S 为 0.0316±0.0000，小而稳定），在 sdf_trunc=0.25 m 时 TSDF 在带噪声表面 MAE 上胜过原始击中栅格（-0.0322±0.0024，明显），而首次运行的 0.50 m 截断做不到——这是模型，不是雷达或 Open3D 运行。
 
 - AMCL 用粒子数按 KLD 式规则变化的粒子滤波在已知地图上跟踪位姿；在合成玩具里，起点未知时滤波明显胜过航位推算（配对 err −2.9468±1.1879 m，5/5），已知起点短距离移动时声明的近似平局没有成立（−0.0157±0.0066，5/5），被绑架后没有恢复的 30 个粒子明显输（4.4777±1.9964，5/5）——模型，不是 Nav2 运行；Wikipedia 与存档 ROS wiki 以原文为准，真实机器人本页未运行。
+
+本页已经引用 Macenski 等，并且已经讲过 κ / 启发式思路 / max-vs-min 披露 / 合成的 RPP-vs-DWA 对比；官方 Table 1 / Table 2 单元格以及官方 Blind Turning / 走廊 / 路径跟踪结果叙述是论文数字，以论文为准，不是那些已经讲过的内容，也不是 Tiago / Turtlebot3 / Nav2 论文表复现。
 
 </Summary>
