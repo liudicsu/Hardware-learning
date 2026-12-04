@@ -49,3 +49,8 @@ examples/month-4/check.sh             # with ROS 2 Jazzy sourced, or: cd example
 ## slam-nav/ — AMCL: particle-filter localization on a known map / AMCL：在已知地图上做粒子滤波定位
 
 `slam-nav/amcl_particle_filter_localization_toy.py`: standard-library synthetic 2-D rooms with four axis-aligned beams (dead reckoning vs a KLD-style adaptive particle filter with recovery vs a 30-particle filter without recovery; unknown start, short known-start move, kidnapped robot, corridor) on shared true path, odometry and beam noise; no ROS; expected output in `expected/amcl_particle_filter_localization_toy.txt`, included in `check.sh`. Wikipedia and archived ROS wiki text 以原文为准; real robot / Nav2 AMCL 本页未运行. / 标准库合成的二维房间和四束轴向光束（航位推算、带恢复的 KLD 式自适应粒子滤波、不恢复的 30 粒子滤波；起点未知、已知起点短距离、被绑架、走廊），共用真实路径、里程计和光束噪声，不是 ROS 运行，输出由 `check.sh` 核对。
+
+## slam-nav/ — Official Macenski et al. Table 1 / Table 2 cells / 官方 Macenski 等 Table 1 / Table 2 单元格
+
+`slam-nav/rpp_official_tables_toy.py` prints official Table 1 Blind Turning cells, official Table 2 confined-corridor cells, the official path-tracking `0.03m` / `0.10m` / `0.19m` line, and the labelled `0.24 - 0.16 = 0.08` (= official `8cm`) hand calculation as paper figures. Stdlib only. No Tiago / Turtlebot3 / Nav2 paper-table run.
+
