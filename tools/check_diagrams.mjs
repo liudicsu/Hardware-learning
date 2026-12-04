@@ -13376,7 +13376,7 @@ print("protocol pass")
     "8cm",
     "14%",
     "Adaptative Pure Pursuit",
-    "code_change_after_first_run None",
+    "code_change_after_first_run print-only: ASCII caret m/s^2 / rad/s^2 -> superscript m/s² / rad/s²; table cells and hand calc unchanged",
     "以论文为准",
     "本页未运行",
   ]) ok(expected.includes(x),`b44p1 rpp_official_tables_toy: printed line ${x}`);
@@ -13384,8 +13384,8 @@ print("protocol pass")
   ok(!/^\s*(import|from)\s+(numpy|scipy|torch|pandas|control|lerobot)/m.test(py),"b44p1 rpp_official_tables_toy: stdlib only");
   ok(py.includes("WORK_PLAN")&&py.includes("手算")&&py.includes("本页未运行")&&py.includes("以论文为准"),"b44p1 rpp_official_tables_toy: work plan, 手算, 本页未运行, 以论文为准");
   ok(py.includes("already_taught_not_new"),"b44p1 rpp_official_tables_toy: already-taught wording in source");
-  ok(sha(expected)==="154b7122de17301d6d7e3f76e66bfa936d2edb1ac83ac2cdfd0ab1ecb5994235","b44p1 official expected sha256");
-  ok(sha(py)==="a43cc98faadf5e2accd12694b966a4fa05a84431e89fd07bdff6d60e5eed1962","b44p1 official toy sha256");
+  ok(sha(expected)==="9301eaaab02146c0eb4e3c82996c200de056c4b40dbb6b27556f440ceb9cf37a","b44p1 official expected sha256");
+  ok(sha(py)==="ddb88cf5a4c2e99f276595f2638217ad0acc04a6dddad5ccd9e637413b80129b","b44p1 official toy sha256");
   const harness=read("examples/month-4/check.sh");
   ok(harness.includes("slam-nav/rpp_official_tables_toy.py")&&harness.includes("rpp_official_tables_toy.txt"),"b44p1 rpp_official_tables_toy: month harness compares expected");
   ok(harness.indexOf("amcl_particle_filter_localization_toy")<harness.indexOf("rpp_official_tables_toy")&&harness.indexOf("rpp_official_tables_toy")<harness.indexOf("exit $fail"),"b44p1 hook with other Python toys before exit $fail");
@@ -13414,10 +13414,10 @@ print("protocol pass")
     ok((prose.match(/30\+30\+40\+50\+30=180/g)||[]).length===1,"b44p1 "+mdPath+": work plan split written once in prose");
     ok(!/：\*\*|\*\*：/.test(sec),"b44p1 "+mdPath+": no ** glued to a full-width colon");
     ok((lang==="en"?prose.includes("already cites")&&prose.includes("not presented as new"):prose.includes("本页已经引用")&&prose.includes("不作为新内容")),"b44p1 "+mdPath+": already-taught facts only cross-referenced");
-    ok(prose.includes("0.03m")&&prose.includes("0.10m")&&prose.includes("0.19m")&&prose.includes("8cm")&&prose.includes("Adaptative")&&prose.includes("3.2rad/s²")&&prose.includes("Table 1 Result of the Blind Turning Experiment.")&&prose.includes("Table 2 Result of the confined corridor experiment.")&&prose.includes("0.24 \u2212 0.16 = 0.08")&&(sec.includes("33%")&&sec.includes("14%")),"b44p1 "+mdPath+": official typography in prose (tight percents in fenced toy output)");
+    ok(prose.includes("0.03m")&&prose.includes("0.10m")&&prose.includes("0.19m")&&prose.includes("8cm")&&prose.includes("Adaptative")&&prose.includes("3.2rad/s²")&&prose.includes("Table 1 Result of the Blind Turning Experiment.")&&prose.includes("Table 2 Result of the confined corridor experiment.")&&prose.includes("0.24 \u2212 0.16 = 0.08")&&sec.includes("The RPP algorithm displayed a 33% increase in average stopped distance relative to APP.")&&sec.includes("14% less path tracking error than APP.")&&!prose.includes("not rewritten here")&&!prose.includes("不在正文重写"),"b44p1 "+mdPath+": official typography; tight percents in fenced paper quotation");
     ok(prose.includes("0.24 \u2212 0.16 = 0.08"),"b44p1 "+mdPath+": official minus in the labelled 8cm 手算");
     ok(!/GraspVLA|QuickGrasp|DexCap|PointVLA Figure 6|Madgwick Table 1|Pinecil|soldering HTML/.test(prose),"b44p1 "+mdPath+": deferred leftovers not folded in");
-    ok((lang==="en"?/\*\*Code change after the first run\.\*\* None\./:/\*\*首次运行后的代码改动\*\*。没有。/).test(sec),"b44p1 "+mdPath+": no post-first-run code change, stated");
+    ok((lang==="en"?/\*\*Code change after the first run\.\*\* Print-only:/.test(sec)&&sec.includes("superscript")&&sec.includes("m/s²"):/\*\*首次运行后的代码改动\*\*。仅打印：/.test(sec)&&sec.includes("上标")&&sec.includes("m/s²")),"b44p1 "+mdPath+": post-first-run print-only superscript disclosure");
     const prefix=md.split("\n").slice(0,3198).join("\n")+"\n";
     ok(sha(prefix)===prefixSha[lang],"b44p1 "+mdPath+": exact prefix through L3198");
     ok(md.includes(lang==="en"?"This page already cited Macenski et al.":"本页已经引用 Macenski 等"),"b44p1 "+mdPath+": one new Summary sentence");

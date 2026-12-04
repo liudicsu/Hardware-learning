@@ -2,7 +2,7 @@ work_plan 30+30+40+50+30=180
 official_first_run 2026-12-05 02:39:12 Asia/Shanghai
 paper_figures: official Table 1 / Table 2 cells and official path-tracking / Blind Turning / corridor result prose are paper figures, not a Tiago / Turtlebot3 / Nav2 reproduction
 already_taught_not_new: official Eq. 3 curvature in house form, curvature/proximity heuristic ideas, the max-vs-min disclosure, and the synthetic RPP-vs-DWA comparison
-setup_not_second_unit: official p.6 tight 0.8m/s / 0.2m/s^2 / 3.2rad/s^2 / 0.25m / 1.2m / 1.0s may frame §5; omega_max label is maximum angular speed with unit rad/s^2 as printed
+setup_not_second_unit: official p.6 tight 0.8m/s / 0.2m/s² / 3.2rad/s² / 0.25m / 1.2m / 1.0s may frame §5; omega_max label is maximum angular speed with unit rad/s² as printed
 
 official_table1 caption: Table 1 Result of the Blind Turning Experiment.
 official_table1 header: PP | APP | RPP
@@ -23,6 +23,6 @@ official_blind_turning_prose: 33% increase relative to APP; 8cm increase
 hand_calc 手算: 0.24 - 0.16 = 0.08 (= official 8cm); ASCII minus in this printout; do not replace official 33% with the elementary 50% from 0.24 vs 0.16
 official_corridor_prose: width 1.5 meters; obstacles roughly 0.7 m; each algorithm tested five times; 14% less path tracking error than APP
 fig6_legend_as_printed: Adaptative Pure Pursuit; prose name Adaptive Pure Pursuit; do not correct either
-code_change_after_first_run None
+code_change_after_first_run print-only: ASCII caret m/s^2 / rad/s^2 -> superscript m/s² / rad/s²; table cells and hand calc unchanged
 以论文为准
 本页未运行

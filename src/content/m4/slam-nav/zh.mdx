@@ -3220,7 +3220,7 @@ Real robot / Nav2 AMCL / live ROS wiki: 本页未运行; Wikipedia and archived 
 
 - `Avg Stopped Distance (m)` | `0.15` | `0.16` | `0.24`
 
-同一跨页的官方 Blind Turning 叙述：在三个方法上都套用 RPP 碰撞检测时，没有任何方法碰撞；没有 RPP 碰撞检测时，几乎每次都碰撞；相对 APP，RPP 的平均停下距离有一段增加，渲染页上印成紧挨的百分号（数字后直接跟符号、无空格——从玩具 `official_blind_turning_prose` 行引用，不在正文重写）；以及 `8cm` 的增加。标注手算是官方 `0.24 − 0.16 = 0.08`（手算，对应该 `8cm` 句；玩具用 ASCII 减号打印）。不要用这些单元格算出的小学 `50 %`（`0.24` 对 `0.16`）去替换该官方紧挨百分号。本页别处出现的 `0.15` / `0.16` / `0.24` 是足迹、ICP 或 AMCL 数字，不是这些 Table 1 单元格。
+同一跨页的官方 Blind Turning 叙述：在三个方法上都套用 RPP 碰撞检测时，没有任何方法碰撞；没有 RPP 碰撞检测时，几乎每次都碰撞；相对 APP，RPP 官方紧挨的平均停下距离增幅百分号见下方围栏论文原句（数字后直接跟符号、无空格）；以及 `8cm` 的增加。标注手算是官方 `0.24 − 0.16 = 0.08`（手算，对应该 `8cm` 句；玩具用 ASCII 减号打印）。不要用这些单元格算出的小学 `50 %`（`0.24` 对 `0.16`）去替换该官方紧挨百分号。本页别处出现的 `0.15` / `0.16` / `0.24` 是足迹、ICP 或 AMCL 数字，不是这些 Table 1 单元格。
 
 ### 官方 Table 2 狭窄走廊单元格
 
@@ -3233,7 +3233,15 @@ Real robot / Nav2 AMCL / live ROS wiki: 本页未运行; Wikipedia and archived 
 - `Average Distance Obstacle (m)` | `0.662` | `0.681` | `0.683`
 - `Average Distance to Path (m)` | `0.100` | `0.059` | `0.052`
 
-官方走廊叙述：走廊宽度 `1.5 meters`；障碍物大约 `0.7 m`；每种算法测五次；相对 APP，RPP 的路径跟踪误差更少，渲染页上印成紧挨的百分号（数字后直接跟符号、无空格——从玩具 `official_corridor_prose` 行引用，不在正文重写）。渲染页上 Fig. 6 图例印刷为 `Adaptative Pure Pursuit`（按原样拼写）；引用该图例时保留 `Adaptative`，在正文里称呼 APP 时跟论文惯用的 `Adaptive Pure Pursuit`。两处都不要“改正”。本页别处的 `0.052` / 子串 `0.03m` / `0.100` 不是这些 Table 2 单元格。
+官方走廊叙述：走廊宽度 `1.5 meters`；障碍物大约 `0.7 m`；每种算法测五次；相对 APP，RPP 官方紧挨的路径跟踪误差更少百分号见下方围栏论文原句（数字后直接跟符号、无空格）。渲染页上 Fig. 6 图例印刷为 `Adaptative Pure Pursuit`（按原样拼写）；引用该图例时保留 `Adaptative`，在正文里称呼 APP 时跟论文惯用的 `Adaptive Pure Pursuit`。两处都不要“改正”。本页别处的 `0.052` / 子串 `0.03m` / `0.100` 不是这些 Table 2 单元格。
+
+官方 Blind Turning / 走廊百分号原句（渲染 p. 8；紧挨百分号，数字后直接跟符号、无空格）。放进围栏引用，好让本站百分号扫描仍保留官方排印：
+
+```text
+The RPP algorithm displayed a 33% increase in average stopped distance relative to APP.
+RPP's proximity and curvature heuristics contributed in this location and resulted in a reduced speed and 14% less path tracking error than APP.
+```
+
 
 ### 运行官方表玩具
 
@@ -3309,9 +3317,9 @@ def main() -> None:
         "and the synthetic RPP-vs-DWA comparison"
     )
     print(
-        "setup_not_second_unit: official p.6 tight 0.8m/s / 0.2m/s^2 / "
-        "3.2rad/s^2 / 0.25m / 1.2m / 1.0s may frame §5; omega_max label "
-        "is maximum angular speed with unit rad/s^2 as printed"
+        "setup_not_second_unit: official p.6 tight 0.8m/s / 0.2m/s² / "
+        "3.2rad/s² / 0.25m / 1.2m / 1.0s may frame §5; omega_max label "
+        "is maximum angular speed with unit rad/s² as printed"
     )
     print()
     print(f"official_table1 caption: {TABLE1_CAPTION}")
@@ -3350,7 +3358,10 @@ def main() -> None:
         "fig6_legend_as_printed: Adaptative Pure Pursuit; prose name "
         "Adaptive Pure Pursuit; do not correct either"
     )
-    print("code_change_after_first_run None")
+    print(
+        "code_change_after_first_run print-only: ASCII caret m/s^2 / rad/s^2 "
+        "-> superscript m/s² / rad/s²; table cells and hand calc unchanged"
+    )
     print("以论文为准")
     print("本页未运行")
 
@@ -3366,7 +3377,7 @@ work_plan 30+30+40+50+30=180
 official_first_run 2026-12-05 02:39:12 Asia/Shanghai
 paper_figures: official Table 1 / Table 2 cells and official path-tracking / Blind Turning / corridor result prose are paper figures, not a Tiago / Turtlebot3 / Nav2 reproduction
 already_taught_not_new: official Eq. 3 curvature in house form, curvature/proximity heuristic ideas, the max-vs-min disclosure, and the synthetic RPP-vs-DWA comparison
-setup_not_second_unit: official p.6 tight 0.8m/s / 0.2m/s^2 / 3.2rad/s^2 / 0.25m / 1.2m / 1.0s may frame §5; omega_max label is maximum angular speed with unit rad/s^2 as printed
+setup_not_second_unit: official p.6 tight 0.8m/s / 0.2m/s² / 3.2rad/s² / 0.25m / 1.2m / 1.0s may frame §5; omega_max label is maximum angular speed with unit rad/s² as printed
 
 official_table1 caption: Table 1 Result of the Blind Turning Experiment.
 official_table1 header: PP | APP | RPP
@@ -3387,7 +3398,7 @@ official_blind_turning_prose: 33% increase relative to APP; 8cm increase
 hand_calc 手算: 0.24 - 0.16 = 0.08 (= official 8cm); ASCII minus in this printout; do not replace official 33% with the elementary 50% from 0.24 vs 0.16
 official_corridor_prose: width 1.5 meters; obstacles roughly 0.7 m; each algorithm tested five times; 14% less path tracking error than APP
 fig6_legend_as_printed: Adaptative Pure Pursuit; prose name Adaptive Pure Pursuit; do not correct either
-code_change_after_first_run None
+code_change_after_first_run print-only: ASCII caret m/s^2 / rad/s^2 -> superscript m/s² / rad/s²; table cells and hand calc unchanged
 以论文为准
 本页未运行
 ```
@@ -3396,14 +3407,14 @@ code_change_after_first_run None
 
 打印出来的数字是**论文数字**。这个玩具没有合成对比臂，也没有替身。标注的 `0.24 − 0.16 = 0.08` 手算重印官方 Table 1 的 `Avg Stopped Distance` 单元格；打印用 ASCII 减号。
 
-**首次运行后的代码改动**。没有。
+**首次运行后的代码改动**。仅打印：首次运行之后，设置那一行从 ASCII 脱字符 `m/s^2` / `rad/s^2` 改为按印刷的上标 `m/s²` / `rad/s²`。没有改写表单元格、手算或其他论文数字。
 
 **180 分钟安排:** 30+30+40+50+30=180。30 分钟从渲染页阅读官方 Table 1、Table 2 与官方 §5 结果叙述；30 分钟重做标注的 `0.24 − 0.16 = 0.08`（= `8cm`）手算，并对照打印核对若干官方 Table 2 单元格；40 分钟运行玩具，把官方单元格当论文数字读；50 分钟在种子固定下，把官方紧挨的 `0.03m` / `1.0m/s` / `Adaptative` 图例拼写与已经讲过的本站写法和合成玩具对照，不改写；30 分钟做练习。
 
 ### 练习
 
-1. 从打印的手算确认官方 `0.24 − 0.16 = 0.08`（= `8cm`），并指出它用的官方 Table 1 `Avg Stopped Distance` 单元格。从玩具打印引用官方紧挨的 Blind Turning 百分号；说明本页为什么不用小学 `50 %` 去替换它。
-2. 引用官方 Table 2 题注 `Table 2 Result of the confined corridor experiment.` 以及 `Average Distance to Path (m)` 行 `0.100` / `0.059` / `0.052`。指出玩具打印里的官方紧挨走廊百分号。
+1. 从打印的手算确认官方 `0.24 − 0.16 = 0.08`（= `8cm`），并指出它用的官方 Table 1 `Avg Stopped Distance` 单元格。从上方围栏论文原句引用官方 Blind Turning 句；说明本页为什么不用小学 `50 %` 去替换该紧挨百分号。
+2. 引用官方 Table 2 题注 `Table 2 Result of the confined corridor experiment.` 以及 `Average Distance to Path (m)` 行 `0.100` / `0.059` / `0.052`。从同一围栏论文原句引用官方走廊句。
 3. 引用官方路径跟踪 `0.03m` / `0.10m` / `0.19m` 与官方设置 `1.0m/s` / `1.5m`。交叉引用已经讲过的合成玩具；不要把玩具里的 `R_MIN = 0.9` 当成论文默认。
 4. 引用 Fig. 6 图例 `Adaptative Pure Pursuit` 与正文名称 `Adaptive Pure Pursuit`。引用官方 `ω_max = 3.2rad/s²` 以及标签 “maximum angular speed”。说明本页为什么既不改正拼写也不改正单位。
 5. 在做任何 Tiago / Turtlebot3 / Nav2 论文表运行之前（本页未运行），写下你会如何对照真实走廊协议核对官方 Table 1 / Table 2 单元格，并且不改写论文数字。

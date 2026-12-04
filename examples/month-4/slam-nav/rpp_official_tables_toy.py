@@ -60,9 +60,9 @@ def main() -> None:
         "and the synthetic RPP-vs-DWA comparison"
     )
     print(
-        "setup_not_second_unit: official p.6 tight 0.8m/s / 0.2m/s^2 / "
-        "3.2rad/s^2 / 0.25m / 1.2m / 1.0s may frame §5; omega_max label "
-        "is maximum angular speed with unit rad/s^2 as printed"
+        "setup_not_second_unit: official p.6 tight 0.8m/s / 0.2m/s² / "
+        "3.2rad/s² / 0.25m / 1.2m / 1.0s may frame §5; omega_max label "
+        "is maximum angular speed with unit rad/s² as printed"
     )
     print()
     print(f"official_table1 caption: {TABLE1_CAPTION}")
@@ -101,7 +101,10 @@ def main() -> None:
         "fig6_legend_as_printed: Adaptative Pure Pursuit; prose name "
         "Adaptive Pure Pursuit; do not correct either"
     )
-    print("code_change_after_first_run None")
+    print(
+        "code_change_after_first_run print-only: ASCII caret m/s^2 / rad/s^2 "
+        "-> superscript m/s² / rad/s²; table cells and hand calc unchanged"
+    )
     print("以论文为准")
     print("本页未运行")
 
