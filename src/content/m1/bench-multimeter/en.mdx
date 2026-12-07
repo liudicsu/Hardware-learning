@@ -1298,6 +1298,478 @@ No arm is declared a universal winner: Type A `u` of the mean follows official e
 
 **180-minute work plan:** 30 min read the official NIST Type A page and the opened eq (4) / eq (5) GIFs; 25 min write the sample-mean and `u`-of-the-mean contract and contrast it with the already-taught `L/√3` conversion; 50 min run the toy and read the three regimes; 40 min redo the 手算 `s/√n` and `C/A = √n` checks against the printed hand-calc block; 35 min write down when a Type A evaluation of a series is the right move and when a Type-B spec-limit term is (`30+25+50+40+35=180`).
 
+## Official Keysight out-of-band crest-factor errors (Table 1)
+
+The earlier true-RMS section already cites <Resource id="keysight-ac-errors" /> for the AC-coupled versus AC+DC true-RMS distinction (with Fluke), and the synthetic `true_rms_vs_average_responding_toy` already compares a true-RMS estimator, a sine-calibrated average-responding meter and a peak/√2 sine assumption on shared waveforms. Those already-taught contracts, and that toy's declared parameters `CF_CAP = 3.0`, duty `0.0625` crest factor `4`, and `FS = 10000` / `10 kHz` sampling rate, are **not** Keysight Table 1 lookups and are **not** the official current-bandwidth validity limit. This section adds the unused official leftover contracts from the same already-cited Keysight application note AN 5988-5513 (PDF sha256 `f3ddd013…`, 629447 B): Table 1 out-of-band crest-factor error cells, the displayed crest-factor identity, `f1 = 1/t_p` and `f1 = (CF²)(prf)`, the official CF=3 / 111 μs / 1000 Hz worked example, the CF ≤ 10 / 300 kHz / 10 kHz validity note, and sibling Table 2 input-resistance rows. Official typography comes from rendered pages 5–6. 以原文为准. Real Keysight 34461A / Truevolt bench: 本页未运行.
+
+<Resource id="keysight-ac-errors" />
+
+### Displayed crest-factor identity and `f1`
+
+Official displayed print on rendered p.5 is the equality
+
+<Formula label="Official displayed crest-factor identity, rendered p.5">{"CF = 1/√d = 1/√(t_p/T) = 1/√(prf × t_p)"}</Formula>
+
+Surrounding prose says crest factor is "approximately equal" to the square root of the inverse of the duty cycle. House prose may write `CF ≈ 1/√d` **only as a disclosed stand-in**, not as official print. Official print also includes
+
+<Formula label="Official f1 from pulse width">{"f1 = 1/t_p"}</Formula>
+
+and
+
+<Formula label="Official f1 from crest factor and prf">{"f1 = (CF²)(prf)"}</Formula>
+
+Do **not** teach `pdftotext`'s missing-superscript `CF2` artefact (no ²) as official print. The note stresses that crest factor alone is not enough to characterize the frequency content of a signal — that is the pre-declared lose for an arm that ignores `prf`.
+
+### Official Table 1
+
+Official title: `Table 1. Typical error for various pulse waveforms as a function of input pulse frequency.` Official cells are **tight** percents. A student-visible quotation may keep those tight cells inside a fenced block; house prose spaces the percent sign (`0.18 %`) only as a disclosed stand-in and does not present a house-spaced percent as official Keysight print.
+
+```text
+Table 1. Typical error for various pulse waveforms as a function of input pulse frequency.
+prf      square    triangle   CF=3     CF=5     CF=10
+200      -0.02%    0.00%      -0.04%   -0.09%   -0.34%
+1000     -0.07%    0.00%      -0.18%   -0.44%   -1.71%
+2000     -0.14%    0.00%      -0.34%   -0.88%   -3.52%
+5000     -0.34%    0.00%      -0.84%   -2.29%   -8.34%
+10000    -0.68%    0.00%      -1.75%   -4.94%   -26.0%
+20000    -1.28%    0.00%      -3.07%   -8.20%   -45.7%
+50000    -3.41%    -0.04%     -6.75%   -32.0%   -65.3%
+100000   -5.10%    -0.12%     -21.8%   -50.6%   -75.4%
+```
+
+This is an additional error for each waveform, to be added to the datasheet accuracy table. Disclose the sign: a negative cell means the reading is low; the prose magnitude for the worked example is `0.18 %` as a house-spaced stand-in for the official tight CF=3 @ 1000 cell in the Table 1 fence above.
+
+### Official worked example
+
+A pulse train with level 1 Vrms on the 1 V range, pulse height 3 V (CF = 3), duration **111 μs**. Official `prf = 1/(CF² × t_p) = 1000 Hz`. Exact `1/(9 × 111×10⁻⁶) ≈ 1001.001 Hz`; **follow the official 1000 Hz**, do not "correct" the note. From Table 1 the additional error is the prose magnitude `0.18 %` (house stand-in); the matching official tight cell is in the Table 1 fence above and the 手算 quotation below. Labelled 手算 (also printed by the toy):
+
+- `prf = 1/(CF² × t_p) = 1/(9 × 111×10⁻⁶) = 1001.001001 Hz` → follow official **1000 Hz**
+- `f1 = (CF²)(prf) = (9)(1000) = 9000 Hz`; `f1 = 1/t_p = 1/(111×10⁻⁶) = 9009.009009 Hz`
+- Table 1 CF=3 @ `prf = 1000` and the other-cell checks, in official tight typography:
+
+```text
+cell -0.18%; other-cell checks: CF=5 @ 2000 → -0.88%; square @ 10000 → -0.68%
+```
+
+### Validity and Truevolt context
+
+Specs are valid for **CF ≤ 10** when insignificant energy above **300 kHz** (voltage) or **10 kHz** (current); not specified for **CF > 10** or significant out-of-band content. The Truevolt Series note that crest-factor derating tables are unnecessary for its algorithm is cross-referenced as context only, not as a second headline contract.
+
+### Official Table 2 (input resistance)
+
+Pack the sibling Table 2 into this same section. On rendered p.6, Table 2 cells and the preceding body sentence use a **W-like ohm glyph** (`1 MW`, `850 kW`, `160 kW`, `16 kW`, body `1MW`). Official meaning is ohm, not watt. The low-frequency `Error(%)` formula on the same page prints **`1MΩ`**. House prose may write `1 MΩ` / `850 kΩ` / `160 kΩ` / `16 kΩ` as disclosed stand-ins. Do not teach `pdftotext`'s `W` as watts, and do not claim the Table 2 cells themselves literally print typographic `Ω` if the rendered table shows the W-like glyph.
+
+```text
+Table 2. Input resistance
+Input Frequency   Input Resistance (rendered)   house stand-in
+100 Hz            1 MW                          1 MΩ
+1 kHz             850 kW                        850 kΩ
+10 kHz            160 kW                        160 kΩ
+100 kHz           16 kW                         16 kΩ
+```
+
+Same-page low-frequency loading contract (typographic ohm in the formula):
+
+<Formula label="Official low-frequency AC-loading Error(%), rendered p.6">{"Error(%) = −100 × Rs / (Rs + 1MΩ)"}</Formula>
+
+### Fair setup
+
+`keysight_ac_out_of_band_error_toy.py` is **synthetic** and stdlib only. It prints the official Table 1 / `f1` / worked-example / validity / Table 2 contracts and labelled 手算. **Model assumptions:** official cells are looked up, not measured; no real Keysight 34461A / Truevolt acquisition. Arms were written before the first run:
+
+| Arm | Role |
+| --- | --- |
+| A_table1_lookup | official Table 1 cell at (waveform, prf) |
+| B_crest_only | treats crest factor alone as enough (ignores prf) — **pre-declared lose** |
+| C_cf_gt_10 | applies Table 1 at CF > 10 — **outside official validity** |
+
+There is **no integration step**. Real Keysight 34461A / Truevolt bench: 本页未运行.
+
+```bash
+cd ~/Hardware-learning/examples/month-1/bench-multimeter
+python3 keysight_ac_out_of_band_error_toy.py
+```
+
+<CodeSource path="examples/month-1/bench-multimeter/keysight_ac_out_of_band_error_toy.py" />
+
+```python
+#!/usr/bin/env python3
+"""Official Keysight AN 5988-5513 Table 1 out-of-band crest-factor errors.
+
+stdlib only. Synthetic CPU toy: prints official Table 1 cells, the displayed
+crest-factor identity, f1 = 1/t_p and f1 = (CF^2)(prf), the official CF=3 /
+111 us / 1000 Hz worked example, the CF<=10 / 300 kHz / 10 kHz validity note,
+and sibling Table 2 input-resistance rows. Not a real Keysight 34461A /
+Truevolt bench run. Official figures 以原文为准. Real DMM: 本页未运行.
+
+Already-taught AC-coupled vs AC+DC true-RMS (with Fluke) and the synthetic
+true_rms_vs_average_responding_toy (CF_CAP=3.0, duty 0.0625 crest factor 4,
+FS=10000) are declared toy / already-taught parameters, not Keysight Table 1
+lookups or the official current-bandwidth validity limit. Do not present them
+as these leftover contracts.
+
+Arms (declared before the first run; keep the lose):
+  A_table1_lookup : official Table 1 cell at (waveform, prf)
+  B_crest_only    : treats crest factor alone as enough (ignores prf) — loses
+  C_cf_gt_10      : applies a Table 1-style lookup at CF > 10 — outside validity
+"""
+
+from __future__ import annotations
+
+WORK_PLAN = "30+30+40+50+30=180"
+
+# Official first-run stamp (Asia/Shanghai). Do not retune after this run.
+FIRST_RUN = "2026-12-07 13:07:48 Asia/Shanghai"
+
+# 手算 labels (comment-only after first run; stdout unchanged):
+#   prf = 1/(CF² × t_p) at CF=3, t_p=111 μs → follow official 1000 Hz
+#   f1 = (CF²)(prf) = 9 × 1000 = 9000 Hz
+#   Table 1 CF=3 @ 1000 → cell -0.18%; CF=5 @ 2000 → -0.88%; square @ 10000 → -0.68%
+
+# Official displayed crest-factor identity (rendered p.5 equality).
+# House CF ≈ 1/√d is a disclosed stand-in only; not official print.
+CF_IDENTITY = "CF = 1/√d = 1/√(t_p/T) = 1/√(prf × t_p)"
+CF_PROSE_APPROX = (
+    "crest factor is approximately equal to the square root of the inverse "
+    "of the duty cycle"
+)
+
+# Official f1 identities. Do not teach pdftotext's CF2 artefact as official print.
+F1_FROM_TP = "f1 = 1/t_p"
+F1_FROM_CF_PRF = "f1 = (CF²)(prf)"
+
+# Official Table 1. Typical error for various pulse waveforms as a function
+# of input pulse frequency. Cells are tight percents (official Keysight print).
+TABLE1_TITLE = (
+    "Table 1. Typical error for various pulse waveforms as a function of "
+    "input pulse frequency."
+)
+PRF_HZ = (200, 1000, 2000, 5000, 10000, 20000, 50000, 100000)
+# Row key -> tuple of tight percent strings matching official cells.
+TABLE1 = {
+    "square": (
+        "-0.02%",
+        "-0.07%",
+        "-0.14%",
+        "-0.34%",
+        "-0.68%",
+        "-1.28%",
+        "-3.41%",
+        "-5.10%",
+    ),
+    "triangle": (
+        "0.00%",
+        "0.00%",
+        "0.00%",
+        "0.00%",
+        "0.00%",
+        "0.00%",
+        "-0.04%",
+        "-0.12%",
+    ),
+    "CF=3": (
+        "-0.04%",
+        "-0.18%",
+        "-0.34%",
+        "-0.84%",
+        "-1.75%",
+        "-3.07%",
+        "-6.75%",
+        "-21.8%",
+    ),
+    "CF=5": (
+        "-0.09%",
+        "-0.44%",
+        "-0.88%",
+        "-2.29%",
+        "-4.94%",
+        "-8.20%",
+        "-32.0%",
+        "-50.6%",
+    ),
+    "CF=10": (
+        "-0.34%",
+        "-1.71%",
+        "-3.52%",
+        "-8.34%",
+        "-26.0%",
+        "-45.7%",
+        "-65.3%",
+        "-75.4%",
+    ),
+}
+
+# Official worked example (rendered p.5). Follow official prf = 1000 Hz;
+# do not "correct" to exact 1/(9 × 111e-6) ≈ 1001.001 Hz.
+WORKED_CF = 3
+WORKED_TP_US = 111  # μs
+WORKED_TP_S = 111e-6
+WORKED_PRF_OFFICIAL_HZ = 1000
+WORKED_CELL = "-0.18%"  # Table 1 CF=3 @ 1000 Hz
+WORKED_PROSE_ADDITIONAL = "0.18%"  # prose "0.18% additional error" (tight)
+# House-spaced stand-in for the same magnitude when not quoting official print.
+WORKED_HOUSE_MAG = "0.18 %"
+
+# Validity note (rendered p.5).
+VALIDITY = (
+    "specs valid for CF ≤ 10 when insignificant energy above 300 kHz "
+    "(voltage) or 10 kHz (current); not specified for CF > 10 or significant "
+    "out-of-band content"
+)
+
+# Official Table 2 input-resistance rows (rendered p.6). Cells use a W-like
+# ohm glyph (1 MW, 850 kW, …); meaning is ohm, not watt. House MΩ/kΩ below
+# are disclosed stand-ins.
+TABLE2_TITLE = "Table 2. Input resistance"
+TABLE2_RENDERED = (
+    ("100 Hz", "1 MW", "1 MΩ"),
+    ("1 kHz", "850 kW", "850 kΩ"),
+    ("10 kHz", "160 kW", "160 kΩ"),
+    ("100 kHz", "16 kW", "16 kΩ"),
+)
+
+# Low-frequency Error(%) formula on the same page prints 1MΩ (typographic ohm).
+AC_LOADING_LOW_F = "Error(%) = -100 × Rs / (Rs + 1MΩ)"
+
+
+def table1_lookup(row: str, prf_hz: int) -> str:
+    """Official Table 1 cell at (row, prf). Raises if prf is not a table column."""
+    idx = PRF_HZ.index(prf_hz)
+    return TABLE1[row][idx]
+
+
+def pct_to_float(cell: str) -> float:
+    """Parse a tight official percent cell to a float (ASCII minus)."""
+    return float(cell.replace("%", ""))
+
+
+def main() -> None:
+    print(f"work_plan {WORK_PLAN}")
+    print(f"official_first_run {FIRST_RUN}")
+    print(
+        "paper_figures: official Keysight AN 5988-5513 Table 1 / f1 / worked "
+        "example / CF–bandwidth validity / Table 2 are application-note "
+        "figures, not a real Keysight 34461A / Truevolt bench run"
+    )
+    print(
+        "already_taught_not_new: AC-coupled vs AC+DC true-RMS (keysight-ac-errors "
+        "+ Fluke) and true_rms_vs_average_responding_toy "
+        "(CF_CAP=3.0, duty 0.0625 crest factor 4, FS=10000) are not these "
+        "Table 1 leftover contracts"
+    )
+    print(f"official_displayed_CF_identity: {CF_IDENTITY}")
+    print(f"official_surrounding_prose: {CF_PROSE_APPROX}")
+    print("house_stand_in_only: CF ≈ 1/√d (disclosed stand-in, not official print)")
+    print(f"official_f1: {F1_FROM_TP}; {F1_FROM_CF_PRF}")
+    print("do_not_teach: pdftotext artefact f1=(CF2)(prf) as official print")
+    print()
+    print(f"official_table1 title: {TABLE1_TITLE}")
+    print("official_table1 header: prf | square wave | triangle | CF=3 | CF=5 | CF=10")
+    for i, prf in enumerate(PRF_HZ):
+        print(
+            f"official_table1 row prf={prf}: "
+            f"{TABLE1['square'][i]} | {TABLE1['triangle'][i]} | "
+            f"{TABLE1['CF=3'][i]} | {TABLE1['CF=5'][i]} | {TABLE1['CF=10'][i]}"
+        )
+    print(
+        "house_percent_stand_in: prose may space the percent sign (0.18 %) only "
+        "as a disclosed stand-in; do not present a house-spaced percent as "
+        "official Keysight print"
+    )
+    print()
+    # Worked example hand calcs (手算 labels).
+    exact_prf = 1.0 / (WORKED_CF ** 2 * WORKED_TP_S)
+    f1_from_tp = 1.0 / WORKED_TP_S
+    f1_from_cf_prf = (WORKED_CF ** 2) * WORKED_PRF_OFFICIAL_HZ
+    cell = table1_lookup("CF=3", WORKED_PRF_OFFICIAL_HZ)
+    assert cell == WORKED_CELL
+    print(
+        f"hand_calc 手算 worked_example: CF={WORKED_CF}, t_p={WORKED_TP_US} μs, "
+        f"prf = 1/(CF² × t_p) = 1/({WORKED_CF ** 2} × {WORKED_TP_US}e-6) = "
+        f"{exact_prf:.6f} Hz ≈ {exact_prf:.3f} Hz; follow official "
+        f"prf = {WORKED_PRF_OFFICIAL_HZ} Hz (do not correct the note)"
+    )
+    print(
+        f"hand_calc 手算 f1 = (CF²)(prf) = ({WORKED_CF ** 2})"
+        f"({WORKED_PRF_OFFICIAL_HZ}) = {f1_from_cf_prf:.0f} Hz; "
+        f"f1 = 1/t_p = 1/({WORKED_TP_US}e-6) = {f1_from_tp:.6f} Hz"
+    )
+    print(
+        f"hand_calc 手算 Table1 CF=3 @ prf={WORKED_PRF_OFFICIAL_HZ}: "
+        f"cell {cell}; prose additional error {WORKED_PROSE_ADDITIONAL}; "
+        f"sign disclosed: negative cell = reading low / magnitude "
+        f"{WORKED_HOUSE_MAG} (house-spaced stand-in)"
+    )
+    # At least one other Table 1 cell check.
+    other_cell = table1_lookup("CF=5", 2000)
+    print(
+        f"hand_calc 手算 Table1 CF=5 @ prf=2000: cell {other_cell} "
+        f"(other-cell check; not the worked example)"
+    )
+    other2 = table1_lookup("square", 10000)
+    print(
+        f"hand_calc 手算 Table1 square @ prf=10000: cell {other2} "
+        f"(other-cell check)"
+    )
+    print(f"official_validity: {VALIDITY}")
+    print()
+    print(f"official_table2 title: {TABLE2_TITLE}")
+    print(
+        "official_table2 note: rendered cells use a W-like ohm glyph "
+        "(1 MW, 850 kW, 160 kW, 16 kW); meaning is ohm, not watt; "
+        "house MΩ/kΩ are disclosed stand-ins; low-frequency Error(%) "
+        "formula on the same page prints 1MΩ"
+    )
+    for freq, rendered, house in TABLE2_RENDERED:
+        print(
+            f"official_table2 row: {freq} → rendered {rendered} "
+            f"(house stand-in {house})"
+        )
+    print(f"official_ac_loading_low_f: {AC_LOADING_LOW_F}")
+    print()
+    # Pre-declared lose arms (written before the first run; keep).
+    print(
+        "Arm B lose mode, declared before the first run: treat crest factor "
+        "alone as sufficient to read out-of-band error (no prf) — loses to "
+        "the official Table 1 lookup / f1=(CF²)(prf) path"
+    )
+    print(
+        "Arm C lose mode, declared before the first run: apply Table 1 at "
+        "CF > 10 — disclosed as outside the official validity note "
+        "(CF ≤ 10 / 300 kHz V / 10 kHz I)"
+    )
+    # Worked-example regime: A vs B.
+    a_err = pct_to_float(cell)  # -0.18
+    # Crest-only: pick the CF=3 cell at the lowest tabulated prf (200 Hz),
+    # ignoring the actual prf — declared wrong path.
+    b_err = pct_to_float(table1_lookup("CF=3", 200))  # -0.04
+    print(
+        f"regime worked_example CF={WORKED_CF} prf={WORKED_PRF_OFFICIAL_HZ}: "
+        f"A_table1_lookup error_pct={a_err:.2f} "
+        f"(cell {cell}); "
+        f"B_crest_only error_pct={b_err:.2f} "
+        f"(CF=3 @ prf=200 cell, prf ignored)"
+    )
+    print(
+        f"paired A-B error_pct: {a_err - b_err:+.2f} "
+        f"(B loses: crest factor alone is not enough; official note)"
+    )
+    # Same CF=3 at a different prf shows crest-only cannot track Table 1.
+    a_hi = pct_to_float(table1_lookup("CF=3", 100000))  # -21.8
+    print(
+        f"regime same_CF_high_prf CF=3 prf=100000: "
+        f"A_table1_lookup error_pct={a_hi:.1f} (cell -21.8%); "
+        f"B_crest_only still error_pct={b_err:.2f} (unchanged, prf ignored)"
+    )
+    print(
+        f"paired A-B error_pct at prf=100000: {a_hi - b_err:+.2f} "
+        f"(B loses harder; crest-only cannot track Table 1 across prf)"
+    )
+    # CF > 10 validity arm.
+    print(
+        "regime cf_gt_10: CF=20 requested; Table 1 has no CF=20 row; "
+        "C_cf_gt_10 is outside official validity (CF ≤ 10); "
+        "no Table 1 cell is applied"
+    )
+    print(
+        "C_cf_gt_10 disclosure: DMM performance is not specified for CF > 10, "
+        "or when significant out-of-band signal content is present"
+    )
+    print(
+        "Truevolt_context_only: Truevolt Series note that crest-factor "
+        "derating tables are unnecessary for its algorithm is cross-referenced "
+        "as context, not a second headline contract"
+    )
+    print("code_change_after_first_run: comment-only")
+    print("以原文为准")
+    print("本页未运行")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<SimOutput source="model">
+
+```text
+work_plan 30+30+40+50+30=180
+official_first_run 2026-12-07 13:07:48 Asia/Shanghai
+paper_figures: official Keysight AN 5988-5513 Table 1 / f1 / worked example / CF–bandwidth validity / Table 2 are application-note figures, not a real Keysight 34461A / Truevolt bench run
+already_taught_not_new: AC-coupled vs AC+DC true-RMS (keysight-ac-errors + Fluke) and true_rms_vs_average_responding_toy (CF_CAP=3.0, duty 0.0625 crest factor 4, FS=10000) are not these Table 1 leftover contracts
+official_displayed_CF_identity: CF = 1/√d = 1/√(t_p/T) = 1/√(prf × t_p)
+official_surrounding_prose: crest factor is approximately equal to the square root of the inverse of the duty cycle
+house_stand_in_only: CF ≈ 1/√d (disclosed stand-in, not official print)
+official_f1: f1 = 1/t_p; f1 = (CF²)(prf)
+do_not_teach: pdftotext artefact f1=(CF2)(prf) as official print
+
+official_table1 title: Table 1. Typical error for various pulse waveforms as a function of input pulse frequency.
+official_table1 header: prf | square wave | triangle | CF=3 | CF=5 | CF=10
+official_table1 row prf=200: -0.02% | 0.00% | -0.04% | -0.09% | -0.34%
+official_table1 row prf=1000: -0.07% | 0.00% | -0.18% | -0.44% | -1.71%
+official_table1 row prf=2000: -0.14% | 0.00% | -0.34% | -0.88% | -3.52%
+official_table1 row prf=5000: -0.34% | 0.00% | -0.84% | -2.29% | -8.34%
+official_table1 row prf=10000: -0.68% | 0.00% | -1.75% | -4.94% | -26.0%
+official_table1 row prf=20000: -1.28% | 0.00% | -3.07% | -8.20% | -45.7%
+official_table1 row prf=50000: -3.41% | -0.04% | -6.75% | -32.0% | -65.3%
+official_table1 row prf=100000: -5.10% | -0.12% | -21.8% | -50.6% | -75.4%
+house_percent_stand_in: prose may space the percent sign (0.18 %) only as a disclosed stand-in; do not present a house-spaced percent as official Keysight print
+
+hand_calc 手算 worked_example: CF=3, t_p=111 μs, prf = 1/(CF² × t_p) = 1/(9 × 111e-6) = 1001.001001 Hz ≈ 1001.001 Hz; follow official prf = 1000 Hz (do not correct the note)
+hand_calc 手算 f1 = (CF²)(prf) = (9)(1000) = 9000 Hz; f1 = 1/t_p = 1/(111e-6) = 9009.009009 Hz
+hand_calc 手算 Table1 CF=3 @ prf=1000: cell -0.18%; prose additional error 0.18%; sign disclosed: negative cell = reading low / magnitude 0.18 % (house-spaced stand-in)
+hand_calc 手算 Table1 CF=5 @ prf=2000: cell -0.88% (other-cell check; not the worked example)
+hand_calc 手算 Table1 square @ prf=10000: cell -0.68% (other-cell check)
+official_validity: specs valid for CF ≤ 10 when insignificant energy above 300 kHz (voltage) or 10 kHz (current); not specified for CF > 10 or significant out-of-band content
+
+official_table2 title: Table 2. Input resistance
+official_table2 note: rendered cells use a W-like ohm glyph (1 MW, 850 kW, 160 kW, 16 kW); meaning is ohm, not watt; house MΩ/kΩ are disclosed stand-ins; low-frequency Error(%) formula on the same page prints 1MΩ
+official_table2 row: 100 Hz → rendered 1 MW (house stand-in 1 MΩ)
+official_table2 row: 1 kHz → rendered 850 kW (house stand-in 850 kΩ)
+official_table2 row: 10 kHz → rendered 160 kW (house stand-in 160 kΩ)
+official_table2 row: 100 kHz → rendered 16 kW (house stand-in 16 kΩ)
+official_ac_loading_low_f: Error(%) = -100 × Rs / (Rs + 1MΩ)
+
+Arm B lose mode, declared before the first run: treat crest factor alone as sufficient to read out-of-band error (no prf) — loses to the official Table 1 lookup / f1=(CF²)(prf) path
+Arm C lose mode, declared before the first run: apply Table 1 at CF > 10 — disclosed as outside the official validity note (CF ≤ 10 / 300 kHz V / 10 kHz I)
+regime worked_example CF=3 prf=1000: A_table1_lookup error_pct=-0.18 (cell -0.18%); B_crest_only error_pct=-0.04 (CF=3 @ prf=200 cell, prf ignored)
+paired A-B error_pct: -0.14 (B loses: crest factor alone is not enough; official note)
+regime same_CF_high_prf CF=3 prf=100000: A_table1_lookup error_pct=-21.8 (cell -21.8%); B_crest_only still error_pct=-0.04 (unchanged, prf ignored)
+paired A-B error_pct at prf=100000: -21.76 (B loses harder; crest-only cannot track Table 1 across prf)
+regime cf_gt_10: CF=20 requested; Table 1 has no CF=20 row; C_cf_gt_10 is outside official validity (CF ≤ 10); no Table 1 cell is applied
+C_cf_gt_10 disclosure: DMM performance is not specified for CF > 10, or when significant out-of-band signal content is present
+Truevolt_context_only: Truevolt Series note that crest-factor derating tables are unnecessary for its algorithm is cross-referenced as context, not a second headline contract
+code_change_after_first_run: comment-only
+以原文为准
+本页未运行
+```
+
+</SimOutput>
+
+### Read the regimes
+
+On the worked example (`CF = 3`, official `prf = 1000 Hz`), Arm A returns the official Table 1 cell
+
+```text
+-0.18%
+```
+
+(`error_pct = -0.18`). Arm B ignores `prf` and reuses the CF=3 cell at `prf = 200` (`error_pct = -0.04`); the paired A−B gap is `-0.14`, so **B loses** — crest factor alone is not enough, matching the official note. At the same CF=3 and `prf = 100000`, Arm A moves to `-21.8` while B stays at `-0.04` (paired gap `-21.76`), so B loses harder. Arm C at `CF = 20` is disclosed as outside the official validity note (`CF ≤ 10`); no Table 1 cell is applied. Setup parameters and every lesson number appear in the expected printout or a labelled 手算.
+
+**Code change after the first run.** One comment-only addition of `手算` labels after the first-run stamp; stdout byte-identical. Official first-run timestamp: `2026-12-07 13:07:48 Asia/Shanghai`.
+
+**Choices made after seeing results.** None. The lose arms, official cells, and worked-example follow-the-note `1000 Hz` were written before the first run. Official table cells were not retuned to chase a toy win.
+
+No arm is declared a universal winner: the official Table 1 lookup / `f1 = (CF²)(prf)` path is the contract; crest-only loses; CF > 10 is outside validity. Real Keysight 34461A / Truevolt bench: 本页未运行. Official AN 5988-5513 statements 以原文为准.
+
+### Exercises
+
+1. From the displayed identity, write `CF = 1/√d = 1/√(t_p/T) = 1/√(prf × t_p)`, and state that house `CF ≈ 1/√d` is only a disclosed stand-in.
+2. Work `prf = 1/(CF² × t_p)` at CF=3, `t_p = 111 μs`, show the exact ≈ 1001.001 Hz, and explain why this page follows the official **1000 Hz**.
+3. Compute `f1 = (CF²)(prf) = 9000 Hz` and `f1 = 1/t_p ≈ 9009.009 Hz`, and look up the official tight Table 1 CF=3 @ 1000 cell in the Table 1 fence and the 手算 fence above, with the sign disclosed.
+4. Why does Arm B (crest-only, no `prf`) lose to Arm A on the worked example and lose harder at `prf = 100000`?
+5. Before any real Keysight 34461A / Truevolt run (本页未运行), explain why applying Table 1 at CF > 10 is outside the official validity note (300 kHz V / 10 kHz I), and why Table 2's rendered `MW`/`kW` glyphs mean ohm, not watt.
+
+**180-minute work plan:** 30 min read the official Keysight AN 5988-5513 rendered p.5–6 (Table 1, CF identity, `f1`, worked example, validity, Table 2); 30 min write the displayed identity / `f1` / house-stand-in disclosures and cross-reference the already-taught true-RMS section; 40 min run the toy and read the crest-only / CF>10 lose regimes; 50 min redo the 手算 `prf = 1/(CF² × t_p)`, `f1 = (CF²)(prf)`, and at least one other Table 1 cell check against the printed hand-calc block; 30 min write down when Table 1 applies (CF ≤ 10, in-band) and what Table 2's input-resistance rows mean (`30+30+40+50+30=180`).
+
 <Summary>
 
 The synthetic DMM V/R budget divides rectangular spec limits by √3, then contrasts sensitivity-weighted RSS standard uncertainty with worst-case limits.
@@ -1313,6 +1785,8 @@ The synthetic DMM V/R budget divides rectangular spec limits by √3, then contr
 - True RMS versus average-responding: on shared waveforms a sampled sine is a **near-tie** (B−A -6.112e-06±1.805e-05, 2 of 5 opposite sign), not a numerical zero; a square is over-read by 0.1107 V (11.0721 %, small but consistent, 5/5) and a high-crest PWM is a **clear** miss (-0.1793±0.0024, 5/5) — a synthetic model, not a real DMM.
 
 - Official Type A: on shared synthetic repeats the standard uncertainty of the mean follows opened eq (5) and is a **tie** with the 手算 `s/√n` (`0.0000+-0.0000`, identical on every seed); it shrinks from `0.0046+-0.0007` V at n=16 to `0.0025+-0.0003` V at n=64 (paired `-0.0020+-0.0006`, clear, same sign on all 5 seeds) while a Type-B `L/√3` term stays at `0.0289+-0.0000` V, and treating the observation sample sd s as if it were u of the mean **loses** by `√n` (C/A is a tie with `4.0000000000` at n=16) — a synthetic model, not a real DMM or calibration laboratory.
+
+- Official Keysight out-of-band crest-factor errors: this page already cited `keysight-ac-errors` for AC-coupled vs AC+DC true-RMS and already taught the synthetic true-RMS toy; those are **not** these leftover contracts. The page now also states official Table 1 tight cells (worked example CF=3 / 111 μs / official prf 1000 Hz → official tight CF=3 @ 1000 cell and official prose magnitude, typography as in the Table 1 fence), displayed `CF = 1/√d = 1/√(t_p/T) = 1/√(prf × t_p)` (house `≈` only as a disclosed stand-in), `f1 = 1/t_p` and `f1 = (CF²)(prf)`, CF ≤ 10 with 300 kHz V / 10 kHz I, and Table 2 input-resistance rows (rendered W-like ohm glyph; house MΩ/kΩ stand-ins) — application-note figures, not a real Keysight 34461A / Truevolt bench run.
 
 **Used next**
 
