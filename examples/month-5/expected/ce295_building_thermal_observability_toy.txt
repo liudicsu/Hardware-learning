@@ -1,0 +1,71 @@
+work_plan 30+30+40+50+30=180
+official_first_run 2026-12-07 17:02:15 Asia/Shanghai
+paper_figures: official CE295 Ch. 2 Table 1 / Eq. (28) / eig(A) / Remark 3.2 / Algorithm 5.1 are chapter figures, not a real building / MATLAB obsv / continuous LQG plant run
+already_taught_not_new: CE295 as Luenberger/observability structure pointer (Ackermann poles 0.85/0.80 on the lesson mass-damper) and discrete LQG from wiki-lqg (lqg_kalman_lqr_separation_toy 0.0807±0.0444 is a toy statistic, not Eq. (28) −0.0444) are not these leftover contracts
+以原文为准
+本页未运行
+typography: official minus is Unicode − (U+2212); official infinity is ∞; official Remark 3.2 prose is ASCII 2-10 times (U+002D); house 2–10× / R1∞ / C1 / O / rank(O) only as disclosed stand-ins; do not teach pdftotext U+F8F0/U+F8FB brackets or ASCII R1inf / ASCII -0.0444 as official print
+code_change_after_first_run: comment-only
+
+official_table1 title: Table 1: Parameters for Building Thermal Estimation Example
+official_table1 R1∞ (official R_{1∞}; house stand-in R1∞): Thermal resistance btw zone 1 and outside = 5 [deg C/kW]
+official_table1 R12 (official R_{12}; house stand-in R12): Thermal resistance btw zones 1 and 2 = 3 [deg C/kW]
+official_table1 R23 (official R_{23}; house stand-in R23): Thermal resistance btw zones 2 and 3 = 3 [deg C/kW]
+official_table1 R3∞ (official R_{3∞}; house stand-in R3∞): Thermal resistance btw zone 3 and outside = 5 [deg C/kW]
+official_table1 C1 (official C_1; house stand-in C1): Thermal capacitance of zone 1 = 24 [kWh/deg C]
+official_table1 C2 (official C_2; house stand-in C2): Thermal capacitance of zone 2 = 15 [kWh/deg C]
+official_table1 C3 (official C_3; house stand-in C3): Thermal capacitance of zone 3 = 48 [kWh/deg C]
+official_table1 P (official P; house stand-in P): Thermal power of boiler = 8 [kW]
+house_symbol_stand_in: R1∞ / C1 / O / rank(O) are disclosed stand-ins for official subscripted R_{1∞} / C_1 / script 𝒪 / rank(𝒪); not official print
+
+derived_A from Eq. (26) + Table 1 (rounded, for CA check):
+  A row 0: [−0.022222, 0.013889, 0.000000]
+  A row 1: [0.022222, −0.044444, 0.022222]
+  A row 2: [0.000000, 0.006944, −0.011111]
+derived_𝒪 rows from C=[0,1,0], CA, CA² (rounded):
+  derived row 0: [0.0, 1.0000, 0.0]
+  derived row 1: [0.0222, −0.0444, 0.0222]
+  derived row 2: [−0.0015, 0.0024, −0.0012]
+official_eq28 𝒪 = [C; CA; CA²] (script 𝒪; Unicode minus):
+  official row 0: [0, 1.0, 0]
+  official row 1: [0.0222, −0.0444, 0.0222]
+  official row 2: [−0.0015, 0.0024, −0.0012]
+official_eq28 rank(𝒪) = 3 (house rank(O) stand-in only)
+check rank(official 𝒪) = 3
+check rank(derived 𝒪) = 3
+hand_calc 手算 Eq. (28) CA literal: derived CA [0.0222, −0.0444, 0.0222] matches official [0.0222, −0.0444, 0.0222] at printed precision
+official T(0) = [21, 17, 25]ᵀ deg C (same example; not a plant run)
+same-page exercise note: recompute with C_3 = 24 kWh/deg C (house C3 stand-in); not executed as a retune here
+
+official_eig(A) = {−0.0568, −0.0167, −0.0044} (all Re < 0 ⇒ asymptotically stable)
+hand_calc 手算 λ*_A = slowest stable mode = −0.0044 (max Re among stable eig(A))
+
+official_remark_3_2 prose: observer eigenvalues should be placed 2-10 times faster than the slowest stable eigenvalue of the energy system itself
+house_stand_in_only: 2–10× (disclosed stand-in, not official CE295 print)
+official_eq19: −∞ < 10 · Re[λ*_A] ≤ Re[λ_{A−LC,i}] ≤ 2 · Re[λ*_A] < 0  for all i
+hand_calc 手算 Remark 3.2 band for λ*_A = −0.0044: Re ∈ [−0.044, −0.0088]
+
+official_algorithm_5_1 Extended Kalman Filter (same PDF p.18–19):
+  step: F(t) = ∂f/∂x (x̂(t), u(t));  H(t) = ∂h/∂x (x̂(t), u(t))
+  step: x̂̇ = f(x̂, u) + L(t)(y_m − h(x̂, u)),  x̂(0) = x0
+  step: L(t) = Σ(t) Hᵀ(t) N⁻¹
+  step: Σ̇ = Σ Fᵀ + F Σ + W − Σ Hᵀ N⁻¹ H Σ,  Σ(0) = Σ0  (Riccati differential equation; Eqs. 57–60)
+official_remark_5_1: EKF in general is NOT an optimal estimator; none of Theorem 4.1's KF properties are guaranteed; may diverge if IC far or model inaccurate
+cross_ref: existing lqg_kalman_lqr_separation_toy is linear discrete KF+LQR, not EKF
+
+wiki_lqg_continuous (raw tip lastrevid 1337444202; no HTML pin):
+  forward Riccati for P/L (LQE / Kalman): Ṗ = A P + P Aᵀ − P Cᵀ W⁻¹ C P + V;  L = P Cᵀ W⁻¹
+  backward Riccati for S/K (LQR): −Ṡ = Aᵀ S + S A − S B R⁻¹ Bᵀ S + Q;  K = R⁻¹ Bᵀ S
+  official contracts: duality (forward vs backward Riccati similarity); LQG separable into LQE + LQR
+  cross_ref: discrete LQG already taught on this page; continuous duality is the unused leftover; no continuous plant run
+
+Arm B lose mode, declared before the first run: treat "measure more data" as fixing unobservability — loses to the official observability test (rank(𝒪)=3 / Theorem 2.1; observability is a structural (A,C) property, independent of I/O record length)
+Arm C lose mode, declared before the first run: treat EKF as inheriting linear KF optimality — loses to Remark 5.1 ("in general is NOT an optimal estimator")
+Arm D lose mode, declared before the first run: place observer poles slower than the plant's slowest stable mode (Re > −0.0088, outside the official 2-10 times band) — disclosed as outside Remark 3.2 / Eq. (19)
+
+regime building_thermal Table1 / Eq28:
+  A_official_observability: rank(𝒪)=3 (full rank ⇒ (A,C) observable by Theorem 2.1)
+  B_more_data_unobs_fix: claims longer y-record restores observability when rank(𝒪)<n — B loses (observability ≠ sample size)
+  C_ekf_as_optimal: claims EKF inherits Theorem 4.1 KF optimality — C loses (Remark 5.1)
+  D_too_slow_poles: place Re[λ_{A−LC}]=−0.002; in_official_band=False — outside official validity (band [−0.044, −0.0088])
+  verdict: A holds; B loses to rank(𝒪)/Theorem 2.1; C loses to Remark 5.1; D outside official validity

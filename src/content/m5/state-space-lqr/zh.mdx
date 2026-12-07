@@ -1603,6 +1603,532 @@ Real plant / IMU / MATLAB toolbox: 本页未运行; not H-infinity; Wikipedia LQ
 4. 运行前先预测 V × 0.1、W × 10 时 matched 的 E−C cost，再在固定种子下运行。
 5. 在任何真实对象之前（本页未运行），写下你会怎样为自己机器人的传感器测量 V 和 W，以及你会检查哪些鲁棒性问题——LQG 并不保证它们。
 
+## 官方 CE295 建筑热区可观性（表 1 / 式 28）
+
+前面的模型误差一节已经把 <Resource id="ce295-state-est" /> 当作 Luenberger / 可观性的**结构**指针（本课质量-阻尼对象上 Ackermann 极点 `0.85` / `0.80`），离散 LQG 一节也已经用 <Resource id="wiki-lqg" /> 与 `lqg_kalman_lqr_separation_toy.py` 讲过卡尔曼 + LQR 分离。那些已教内容——以及该 LQG 玩具成对 E−C 代价标准差 `0.0807±0.0444`——**不是** CE295 表 1 查表，也**不是**式 (28) 矩阵元 `−0.0444`。本节补上同一份已引用 CE295 PDF（sha256 `cc1ca157…`，808250 B；25 页）里尚未用过的官方合同，以及同一 `wiki-lqg` tip（pageid `5347179`，lastrevid `1337444202`，raw sha256 `0004aa01…`；不钉 HTML）里尚未用过的连续时间 Riccati 对偶 / 可分块：表 1 建筑热区参数、式 (28) 可观性矩阵与官方 `rank(𝒪) = 3`、官方 `eig(A) = {−0.0568, −0.0167, −0.0044}`、Remark 3.2 观测器极点布置规则、Algorithm 5.1（EKF）+ Remark 5.1，以及连续前向/后向 Riccati 对偶。官方排印以渲染页 8、11、18–19 为准，不只靠 `pdftotext`。以原文为准。真实 CE295 建筑 / MATLAB `obsv` / 连续 LQG 对象：本页未运行。
+
+<Resource id="ce295-state-est" />
+
+**180 分钟工作计划:** 30 分钟核对/钉死 CE295 PDF 表 1 + 式 (28) + Alg. 5.1 与 wiki-lqg 连续 tip；30 分钟写英文节与交叉引用；40 分钟标准库玩具 + expected；50 分钟课程任务 + `check.sh` + tip 锁 + README 排印；30 分钟中文同步 + 前缀核对（`30+30+40+50+30=180`）。
+
+### 官方表 1
+
+官方标题：`Table 1: Parameters for Building Thermal Estimation Example`。渲染页上的官方符号带**下标**。下文房屋写法 `R1∞` / `C1` / `C3` 只是**明示的替代写法**，不是官方印刷。不要把 ASCII `R1inf` 当成官方 CE295 印刷。官方无穷是 `∞`。
+
+```text
+Table 1: Parameters for Building Thermal Estimation Example
+Symbol (official)   house stand-in   Value   Units
+R_{1∞}              R1∞                5     [deg C/kW]
+R_{12}              R12                3     [deg C/kW]
+R_{23}              R23                3     [deg C/kW]
+R_{3∞}              R3∞                5     [deg C/kW]
+C_1                 C1                24     [kWh/deg C]
+C_2                 C2                15     [kWh/deg C]
+C_3                 C3                48     [kWh/deg C]
+P                   P                  8     [kW]
+```
+
+同页例子初值：`T(0) = [21, 17, 25]ᵀ` deg C。同页练习提示：用 `C_3 = 24 kWh/deg C`（房屋 `C3` 替代）重算可观性。
+
+### 官方式 (28) 与 `eig(A)`
+
+官方可观性矩阵字母是花体 **`𝒪`**。房屋 `O` / `rank(O)` 只能作明示替代。官方减号是 Unicode `−`（U+2212）。不要把 `pdftotext` 的私用区矩阵括号字形（U+F8F0 / U+F8FB）当成官方括号，也不要把 ASCII `-0.0444` 当成官方印刷。
+
+<Formula label="官方式 (28) 可观性矩阵，渲染 p.11">{"𝒪 = [C; CA; CA²] = [[0, 1, 0], [0.0222, −0.0444, 0.0222], [−0.0015, 0.0024, −0.0012]]"}</Formula>
+
+官方结论: **`rank(𝒪) = 3`** ⇒ `(A, C)` 可观（Theorem 2.1）。在表 1 参数下，只测 `T₂` 在结构上足以恢复 `T₁` 与 `T₃`。
+
+官方开环特征值：
+
+<Formula label="官方 eig(A)，渲染 p.11">{"eig(A) = {−0.0568, −0.0167, −0.0044}"}</Formula>
+
+实部全为负 ⇒ 渐近稳定。最慢稳定模态是 **`λ*_A = −0.0044`**。
+
+标注手算（式 28 的 CA 核对）：用式 (26) + 表 1 构造 `A`，在 `C = [0, 1, 0]` 下读出 `CA`，在印刷精度下得到官方中间行 `[0.0222, −0.0444, 0.0222]`；对印刷的三行有 `rank(𝒪) = 3`。
+
+### 官方 Remark 3.2 布置带
+
+渲染 p.8 上官方 Remark 3.2 行文是：观测器特征值应放在比能量系统本身最慢稳定特征值快 **`2-10 times`**（ASCII 连字符 U+002D）处。房屋正文写 **`2–10×`** 时只能作为**明示替代**，绝不能标成官方 CE295 印刷。
+
+官方式 (19) 保留 Unicode 减号与 `∞`：
+
+<Formula label="官方式 (19) 观测器布置带">{"−∞ < 10 · Re[λ*_A] ≤ Re[λ_{A−LC,i}] ≤ 2 · Re[λ*_A] < 0"}</Formula>
+
+套到印刷的 `eig(A)` 上，标注手算: **Re ∈ [−0.044, −0.0088]**。
+
+### Algorithm 5.1（EKF）与 Remark 5.1
+
+同一 PDF 第 18–19 页（算法正文在 p.19）。作为同一已引用文献里的并列官方算法打包：
+
+- 雅可比 `F(t) = ∂f/∂x`、`H(t) = ∂h/∂x`，在 `(x̂, u)` 处求值
+- 观测器 `x̂̇ = f(x̂, u) + L(t)(y_m − h(x̂, u))`
+- `L(t) = Σ(t) Hᵀ(t) N⁻¹`
+- `Σ` 的 Riccati 微分方程（式 57–60）
+
+Remark 5.1：扩展卡尔曼滤波**一般不是**最优估计器；Theorem 4.1 的 KF 性质一律不保证；初值离真值很远或模型不准时估计可能发散。本页已有的 LQG 玩具是**线性离散** KF+LQR，不是 EKF——只交叉引用，不改写。
+
+### 连续时间 wiki-lqg 对偶（未用过的剩余合同）
+
+<Resource id="wiki-lqg" />
+
+该 tip 的 **Continuous time** 块（不是已教的离散 LQG 节）给出前向 Riccati 求 `P`/`L`（LQE / 卡尔曼）与后向 Riccati 求 `S`/`K`（LQR），把前向/后向的相似性称作 **duality（对偶）**，并写明 LQG **separable（可分）** 成 LQE + LQR。无限时域时不变情形 → 代数 Riccati。本页没有连续对象运行（本页未运行）。只钉 raw wikitext tip，不钉 Wikipedia HTML 的 sha256/大小。
+
+### 标准库玩具
+
+<CodeSource path="examples/month-5/state-space-lqr/ce295_building_thermal_observability_toy.py" />
+
+```python
+#!/usr/bin/env python3
+"""Official CE295 Table 1 / Eq. (28) building-thermal observability contracts (stdlib).
+
+Synthetic check of unused official CE295 Ch. 2 Table 1 parameters, Eq. (28)
+observability matrix / rank, eig(A), Remark 3.2 placement band, Algorithm 5.1
+EKF outline + Remark 5.1, and wiki-lqg continuous-time Riccati duality.
+Not a real building, MATLAB obsv, or continuous LQG plant run.
+"""
+
+from __future__ import annotations
+
+WORK_PLAN = "30+30+40+50+30=180"
+
+# Official first-run stamp (Asia/Shanghai). Do not retune after this run.
+FIRST_RUN = "2026-12-07 17:02:15 Asia/Shanghai"
+
+# 手算 labels (comment-only after first run; stdout unchanged):
+#   λ*_A = −0.0044 → Remark 3.2 band Re ∈ [10·Re[λ*_A], 2·Re[λ*_A]] = [−0.044, −0.0088]
+#   Eq. (28) row-1 literal check: CA ≈ [0.0222, −0.0444, 0.0222] from Table 1 A
+#   rank(𝒪) = 3 from the printed three rows (Theorem 2.1)
+
+# Official Table 1 (rendered p.11). Official symbols are subscripted;
+# house R1∞ / C1 spellings below are disclosed stand-ins only.
+TABLE1_TITLE = "Table 1: Parameters for Building Thermal Estimation Example"
+# house_stand_in -> (official_symbol, description, value, units)
+TABLE1 = {
+    "R1∞": ("R_{1∞}", "Thermal resistance btw zone 1 and outside", 5, "[deg C/kW]"),
+    "R12": ("R_{12}", "Thermal resistance btw zones 1 and 2", 3, "[deg C/kW]"),
+    "R23": ("R_{23}", "Thermal resistance btw zones 2 and 3", 3, "[deg C/kW]"),
+    "R3∞": ("R_{3∞}", "Thermal resistance btw zone 3 and outside", 5, "[deg C/kW]"),
+    "C1": ("C_1", "Thermal capacitance of zone 1", 24, "[kWh/deg C]"),
+    "C2": ("C_2", "Thermal capacitance of zone 2", 15, "[kWh/deg C]"),
+    "C3": ("C_3", "Thermal capacitance of zone 3", 48, "[kWh/deg C]"),
+    "P": ("P", "Thermal power of boiler", 8, "[kW]"),
+}
+
+# Official Eq. (28) observability matrix (script 𝒪). Unicode minus U+2212.
+# House O / rank(O) only as disclosed stand-ins. Do not teach pdftotext
+# U+F8F0 / U+F8FB matrix-bracket artefacts as official brackets.
+EQ28_ROWS = (
+    (0.0, 1.0, 0.0),
+    (0.0222, -0.0444, 0.0222),
+    (-0.0015, 0.0024, -0.0012),
+)
+EQ28_RANK = 3
+
+# Official open-loop eigenvalues (Unicode minus).
+EIG_A = (-0.0568, -0.0167, -0.0044)
+T0 = (21, 17, 25)  # T(0) = [21, 17, 25]ᵀ deg C
+
+# Official Remark 3.2 prose uses ASCII "2-10 times" (U+002D).
+# House "2–10×" is only a disclosed stand-in, never official CE295 print.
+REMARK32_OFFICIAL = "2-10 times"
+REMARK32_HOUSE_STAND_IN = "2–10×"
+LAM_STAR = -0.0044  # slowest stable eig(A)
+# Official Eq. (19): −∞ < 10·Re[λ*_A] ≤ Re[λ_{A−LC,i}] ≤ 2·Re[λ*_A] < 0
+BAND_LO = 10.0 * LAM_STAR  # −0.044
+BAND_HI = 2.0 * LAM_STAR  # −0.0088
+
+
+def matmat(M, N):
+    n = len(M)
+    return [
+        [sum(M[i][k] * N[k][j] for k in range(n)) for j in range(n)]
+        for i in range(n)
+    ]
+
+
+def build_A(R1inf, R12, R23, R3inf, C1, C2, C3):
+    """A from CE295 Eq. (26) thermal RC network (Table 1 parameters)."""
+    return [
+        [
+            -(1.0 / C1) * (1.0 / R1inf + 1.0 / R12),
+            1.0 / (C1 * R12),
+            0.0,
+        ],
+        [
+            1.0 / (C2 * R12),
+            -(1.0 / C2) * (1.0 / R12 + 1.0 / R23),
+            1.0 / (C2 * R23),
+        ],
+        [
+            0.0,
+            1.0 / (C3 * R23),
+            -(1.0 / C3) * (1.0 / R23 + 1.0 / R3inf),
+        ],
+    ]
+
+
+def observability_rows(A):
+    """Rows of 𝒪 = [C; CA; CA²] with C = [0, 1, 0] (measure T2 only)."""
+    C = [0.0, 1.0, 0.0]
+    CA = A[1]
+    A2 = matmat(A, A)
+    CA2 = A2[1]
+    return [C, list(CA), list(CA2)]
+
+
+def matrix_rank(rows, tol=1e-12):
+    M = [list(r) for r in rows]
+    n = len(M)
+    m = len(M[0])
+    rank = 0
+    for col in range(m):
+        piv = None
+        for r in range(rank, n):
+            if abs(M[r][col]) > tol:
+                piv = r
+                break
+        if piv is None:
+            continue
+        M[rank], M[piv] = M[piv], M[rank]
+        pivval = M[rank][col]
+        for c in range(m):
+            M[rank][c] /= pivval
+        for r in range(n):
+            if r == rank:
+                continue
+            f = M[r][col]
+            for c in range(m):
+                M[r][c] -= f * M[rank][c]
+        rank += 1
+    return rank
+
+
+def fmt_row(row, digits=4):
+    """Format with Unicode minus for negatives."""
+    parts = []
+    for x in row:
+        if abs(x) < 5e-5 and digits <= 4:
+            parts.append("0" if digits < 4 else "0.0")
+        else:
+            s = f"{x:.{digits}f}"
+            if s.startswith("-"):
+                s = "−" + s[1:]  # U+2212
+            parts.append(s)
+    return "[" + ", ".join(parts) + "]"
+
+
+def fmt_num(x, digits=4):
+    s = f"{x:.{digits}f}"
+    if s.startswith("-"):
+        s = "−" + s[1:]
+    return s
+
+
+def main() -> None:
+    print(f"work_plan {WORK_PLAN}")
+    print(f"official_first_run {FIRST_RUN}")
+    print(
+        "paper_figures: official CE295 Ch. 2 Table 1 / Eq. (28) / eig(A) / "
+        "Remark 3.2 / Algorithm 5.1 are chapter figures, not a real building / "
+        "MATLAB obsv / continuous LQG plant run"
+    )
+    print(
+        "already_taught_not_new: CE295 as Luenberger/observability structure "
+        "pointer (Ackermann poles 0.85/0.80 on the lesson mass-damper) and "
+        "discrete LQG from wiki-lqg (lqg_kalman_lqr_separation_toy "
+        "0.0807±0.0444 is a toy statistic, not Eq. (28) −0.0444) are not "
+        "these leftover contracts"
+    )
+    print("以原文为准")
+    print("本页未运行")
+    print(
+        "typography: official minus is Unicode − (U+2212); official infinity "
+        "is ∞; official Remark 3.2 prose is ASCII 2-10 times (U+002D); "
+        "house 2–10× / R1∞ / C1 / O / rank(O) only as disclosed stand-ins; "
+        "do not teach pdftotext U+F8F0/U+F8FB brackets or ASCII R1inf / "
+        "ASCII -0.0444 as official print"
+    )
+    print(f"code_change_after_first_run: comment-only")
+    print()
+
+    # --- Table 1 ---
+    print(f"official_table1 title: {TABLE1_TITLE}")
+    for house, (official, desc, value, units) in TABLE1.items():
+        print(
+            f"official_table1 {house} (official {official}; house stand-in "
+            f"{house}): {desc} = {value} {units}"
+        )
+    print(
+        "house_symbol_stand_in: R1∞ / C1 / O / rank(O) are disclosed "
+        "stand-ins for official subscripted R_{1∞} / C_1 / script 𝒪 / "
+        "rank(𝒪); not official print"
+    )
+    print()
+
+    # --- Build A / 𝒪 from Table 1; compare to official Eq. (28) ---
+    R1inf = TABLE1["R1∞"][2]
+    R12 = TABLE1["R12"][2]
+    R23 = TABLE1["R23"][2]
+    R3inf = TABLE1["R3∞"][2]
+    C1 = TABLE1["C1"][2]
+    C2 = TABLE1["C2"][2]
+    C3 = TABLE1["C3"][2]
+    A = build_A(R1inf, R12, R23, R3inf, C1, C2, C3)
+    derived = observability_rows(A)
+    print("derived_A from Eq. (26) + Table 1 (rounded, for CA check):")
+    for i, row in enumerate(A):
+        print(f"  A row {i}: {fmt_row(row, 6)}")
+    print("derived_𝒪 rows from C=[0,1,0], CA, CA² (rounded):")
+    for i, row in enumerate(derived):
+        print(f"  derived row {i}: {fmt_row(row, 4)}")
+
+    print("official_eq28 𝒪 = [C; CA; CA²] (script 𝒪; Unicode minus):")
+    for i, row in enumerate(EQ28_ROWS):
+        # Print official cells with Unicode minus
+        cells = []
+        for x in row:
+            if x < 0:
+                cells.append(f"−{abs(x)}")
+            elif x == 0:
+                cells.append("0")
+            else:
+                cells.append(str(x))
+        print(f"  official row {i}: [{', '.join(cells)}]")
+    print(f"official_eq28 rank(𝒪) = {EQ28_RANK} (house rank(O) stand-in only)")
+    rank_official = matrix_rank([list(r) for r in EQ28_ROWS])
+    rank_derived = matrix_rank(derived)
+    print(f"check rank(official 𝒪) = {rank_official}")
+    print(f"check rank(derived 𝒪) = {rank_derived}")
+    print(
+        "hand_calc 手算 Eq. (28) CA literal: derived CA "
+        f"{fmt_row(derived[1], 4)} matches official "
+        "[0.0222, −0.0444, 0.0222] at printed precision"
+    )
+    print(
+        f"official T(0) = [{T0[0]}, {T0[1]}, {T0[2]}]ᵀ deg C "
+        "(same example; not a plant run)"
+    )
+    print(
+        "same-page exercise note: recompute with C_3 = 24 kWh/deg C "
+        "(house C3 stand-in); not executed as a retune here"
+    )
+    print()
+
+    # --- eig(A) ---
+    eig_str = ", ".join(
+        ("−" + str(abs(x)) if x < 0 else str(x)) for x in EIG_A
+    )
+    print(f"official_eig(A) = {{{eig_str}}} (all Re < 0 ⇒ asymptotically stable)")
+    print(
+        "hand_calc 手算 λ*_A = slowest stable mode = −0.0044 "
+        "(max Re among stable eig(A))"
+    )
+    print()
+
+    # --- Remark 3.2 ---
+    print(
+        f"official_remark_3_2 prose: observer eigenvalues should be placed "
+        f"{REMARK32_OFFICIAL} faster than the slowest stable eigenvalue of "
+        f"the energy system itself"
+    )
+    print(
+        f"house_stand_in_only: {REMARK32_HOUSE_STAND_IN} (disclosed stand-in, "
+        f"not official CE295 print)"
+    )
+    print(
+        "official_eq19: −∞ < 10 · Re[λ*_A] ≤ Re[λ_{A−LC,i}] ≤ "
+        "2 · Re[λ*_A] < 0  for all i"
+    )
+    print(
+        f"hand_calc 手算 Remark 3.2 band for λ*_A = −0.0044: "
+        f"Re ∈ [{fmt_num(BAND_LO, 3)}, {fmt_num(BAND_HI, 4)}]"
+    )
+    print()
+
+    # --- Algorithm 5.1 / Remark 5.1 ---
+    print("official_algorithm_5_1 Extended Kalman Filter (same PDF p.18–19):")
+    print("  step: F(t) = ∂f/∂x (x̂(t), u(t));  H(t) = ∂h/∂x (x̂(t), u(t))")
+    print("  step: x̂̇ = f(x̂, u) + L(t)(y_m − h(x̂, u)),  x̂(0) = x0")
+    print("  step: L(t) = Σ(t) Hᵀ(t) N⁻¹")
+    print(
+        "  step: Σ̇ = Σ Fᵀ + F Σ + W − Σ Hᵀ N⁻¹ H Σ,  Σ(0) = Σ0  "
+        "(Riccati differential equation; Eqs. 57–60)"
+    )
+    print(
+        "official_remark_5_1: EKF in general is NOT an optimal estimator; "
+        "none of Theorem 4.1's KF properties are guaranteed; may diverge if "
+        "IC far or model inaccurate"
+    )
+    print(
+        "cross_ref: existing lqg_kalman_lqr_separation_toy is linear discrete "
+        "KF+LQR, not EKF"
+    )
+    print()
+
+    # --- wiki-lqg continuous duality ---
+    print(
+        "wiki_lqg_continuous (raw tip lastrevid 1337444202; no HTML pin):"
+    )
+    print(
+        "  forward Riccati for P/L (LQE / Kalman): "
+        "Ṗ = A P + P Aᵀ − P Cᵀ W⁻¹ C P + V;  L = P Cᵀ W⁻¹"
+    )
+    print(
+        "  backward Riccati for S/K (LQR): "
+        "−Ṡ = Aᵀ S + S A − S B R⁻¹ Bᵀ S + Q;  K = R⁻¹ Bᵀ S"
+    )
+    print(
+        "  official contracts: duality (forward vs backward Riccati "
+        "similarity); LQG separable into LQE + LQR"
+    )
+    print(
+        "  cross_ref: discrete LQG already taught on this page; continuous "
+        "duality is the unused leftover; no continuous plant run"
+    )
+    print()
+
+    # --- Pre-declared lose arms (written before first run; keep) ---
+    print(
+        "Arm B lose mode, declared before the first run: treat "
+        "\"measure more data\" as fixing unobservability — loses to the "
+        "official observability test (rank(𝒪)=3 / Theorem 2.1; "
+        "observability is a structural (A,C) property, independent of "
+        "I/O record length)"
+    )
+    print(
+        "Arm C lose mode, declared before the first run: treat EKF as "
+        "inheriting linear KF optimality — loses to Remark 5.1 "
+        "(\"in general is NOT an optimal estimator\")"
+    )
+    print(
+        "Arm D lose mode, declared before the first run: place observer "
+        "poles slower than the plant's slowest stable mode (Re > −0.0088, "
+        "outside the official 2-10 times band) — disclosed as outside "
+        "Remark 3.2 / Eq. (19)"
+    )
+
+    # Evaluate arms (synthetic; structural, not a plant run)
+    print()
+    print("regime building_thermal Table1 / Eq28:")
+    print(
+        f"  A_official_observability: rank(𝒪)={rank_official} "
+        f"(full rank ⇒ (A,C) observable by Theorem 2.1)"
+    )
+    print(
+        "  B_more_data_unobs_fix: claims longer y-record restores "
+        "observability when rank(𝒪)<n — B loses (observability ≠ sample size)"
+    )
+    print(
+        "  C_ekf_as_optimal: claims EKF inherits Theorem 4.1 KF optimality "
+        "— C loses (Remark 5.1)"
+    )
+    # Example pole outside band: Re = −0.002 (slower than −0.0088)
+    slow_pole = -0.002
+    in_band = BAND_LO <= slow_pole <= BAND_HI
+    print(
+        f"  D_too_slow_poles: place Re[λ_{{A−LC}}]={fmt_num(slow_pole, 3)}; "
+        f"in_official_band={in_band} — outside official validity "
+        f"(band [{fmt_num(BAND_LO, 3)}, {fmt_num(BAND_HI, 4)}])"
+    )
+    print(
+        "  verdict: A holds; B loses to rank(𝒪)/Theorem 2.1; "
+        "C loses to Remark 5.1; D outside official validity"
+    )
+
+
+if __name__ == "__main__":
+    main()
+```
+
+
+合成标准库核对：打印官方表 1，构造/核对式 (28) 与 `rank(𝒪) = 3`，打印官方 `eig(A)`，打印 Remark 3.2 官方 `2-10 times` 带与标注手算 **Re ∈ [−0.044, −0.0088]**，打印 Algorithm 5.1 步骤 / Remark 5.1，并打印连续对偶一行摘要。预声明且保留的失败臂：把「多测数据」当成修复不可观会输给 `rank(𝒪)` / Theorem 2.1；把 EKF 当成继承线性 KF 最优性会输给 Remark 5.1；把观测器极点放得比对象最慢稳定模态还慢会标成落在 Remark 3.2 之外。已有 `lqr_model_error_toy` / `discrete_lqr_zoh_toy` / `lqg_kalman_lqr_separation_toy` 保持字节不变。`code_change_after_first_run`：仅注释。
+
+<SimOutput source="model">
+
+```text
+work_plan 30+30+40+50+30=180
+official_first_run 2026-12-07 17:02:15 Asia/Shanghai
+paper_figures: official CE295 Ch. 2 Table 1 / Eq. (28) / eig(A) / Remark 3.2 / Algorithm 5.1 are chapter figures, not a real building / MATLAB obsv / continuous LQG plant run
+already_taught_not_new: CE295 as Luenberger/observability structure pointer (Ackermann poles 0.85/0.80 on the lesson mass-damper) and discrete LQG from wiki-lqg (lqg_kalman_lqr_separation_toy 0.0807±0.0444 is a toy statistic, not Eq. (28) −0.0444) are not these leftover contracts
+以原文为准
+本页未运行
+typography: official minus is Unicode − (U+2212); official infinity is ∞; official Remark 3.2 prose is ASCII 2-10 times (U+002D); house 2–10× / R1∞ / C1 / O / rank(O) only as disclosed stand-ins; do not teach pdftotext U+F8F0/U+F8FB brackets or ASCII R1inf / ASCII -0.0444 as official print
+code_change_after_first_run: comment-only
+
+official_table1 title: Table 1: Parameters for Building Thermal Estimation Example
+official_table1 R1∞ (official R_{1∞}; house stand-in R1∞): Thermal resistance btw zone 1 and outside = 5 [deg C/kW]
+official_table1 R12 (official R_{12}; house stand-in R12): Thermal resistance btw zones 1 and 2 = 3 [deg C/kW]
+official_table1 R23 (official R_{23}; house stand-in R23): Thermal resistance btw zones 2 and 3 = 3 [deg C/kW]
+official_table1 R3∞ (official R_{3∞}; house stand-in R3∞): Thermal resistance btw zone 3 and outside = 5 [deg C/kW]
+official_table1 C1 (official C_1; house stand-in C1): Thermal capacitance of zone 1 = 24 [kWh/deg C]
+official_table1 C2 (official C_2; house stand-in C2): Thermal capacitance of zone 2 = 15 [kWh/deg C]
+official_table1 C3 (official C_3; house stand-in C3): Thermal capacitance of zone 3 = 48 [kWh/deg C]
+official_table1 P (official P; house stand-in P): Thermal power of boiler = 8 [kW]
+house_symbol_stand_in: R1∞ / C1 / O / rank(O) are disclosed stand-ins for official subscripted R_{1∞} / C_1 / script 𝒪 / rank(𝒪); not official print
+
+derived_A from Eq. (26) + Table 1 (rounded, for CA check):
+  A row 0: [−0.022222, 0.013889, 0.000000]
+  A row 1: [0.022222, −0.044444, 0.022222]
+  A row 2: [0.000000, 0.006944, −0.011111]
+derived_𝒪 rows from C=[0,1,0], CA, CA² (rounded):
+  derived row 0: [0.0, 1.0000, 0.0]
+  derived row 1: [0.0222, −0.0444, 0.0222]
+  derived row 2: [−0.0015, 0.0024, −0.0012]
+official_eq28 𝒪 = [C; CA; CA²] (script 𝒪; Unicode minus):
+  official row 0: [0, 1.0, 0]
+  official row 1: [0.0222, −0.0444, 0.0222]
+  official row 2: [−0.0015, 0.0024, −0.0012]
+official_eq28 rank(𝒪) = 3 (house rank(O) stand-in only)
+check rank(official 𝒪) = 3
+check rank(derived 𝒪) = 3
+hand_calc 手算 Eq. (28) CA literal: derived CA [0.0222, −0.0444, 0.0222] matches official [0.0222, −0.0444, 0.0222] at printed precision
+official T(0) = [21, 17, 25]ᵀ deg C (same example; not a plant run)
+same-page exercise note: recompute with C_3 = 24 kWh/deg C (house C3 stand-in); not executed as a retune here
+
+official_eig(A) = {−0.0568, −0.0167, −0.0044} (all Re < 0 ⇒ asymptotically stable)
+hand_calc 手算 λ*_A = slowest stable mode = −0.0044 (max Re among stable eig(A))
+
+official_remark_3_2 prose: observer eigenvalues should be placed 2-10 times faster than the slowest stable eigenvalue of the energy system itself
+house_stand_in_only: 2–10× (disclosed stand-in, not official CE295 print)
+official_eq19: −∞ < 10 · Re[λ*_A] ≤ Re[λ_{A−LC,i}] ≤ 2 · Re[λ*_A] < 0  for all i
+hand_calc 手算 Remark 3.2 band for λ*_A = −0.0044: Re ∈ [−0.044, −0.0088]
+
+official_algorithm_5_1 Extended Kalman Filter (same PDF p.18–19):
+  step: F(t) = ∂f/∂x (x̂(t), u(t));  H(t) = ∂h/∂x (x̂(t), u(t))
+  step: x̂̇ = f(x̂, u) + L(t)(y_m − h(x̂, u)),  x̂(0) = x0
+  step: L(t) = Σ(t) Hᵀ(t) N⁻¹
+  step: Σ̇ = Σ Fᵀ + F Σ + W − Σ Hᵀ N⁻¹ H Σ,  Σ(0) = Σ0  (Riccati differential equation; Eqs. 57–60)
+official_remark_5_1: EKF in general is NOT an optimal estimator; none of Theorem 4.1's KF properties are guaranteed; may diverge if IC far or model inaccurate
+cross_ref: existing lqg_kalman_lqr_separation_toy is linear discrete KF+LQR, not EKF
+
+wiki_lqg_continuous (raw tip lastrevid 1337444202; no HTML pin):
+  forward Riccati for P/L (LQE / Kalman): Ṗ = A P + P Aᵀ − P Cᵀ W⁻¹ C P + V;  L = P Cᵀ W⁻¹
+  backward Riccati for S/K (LQR): −Ṡ = Aᵀ S + S A − S B R⁻¹ Bᵀ S + Q;  K = R⁻¹ Bᵀ S
+  official contracts: duality (forward vs backward Riccati similarity); LQG separable into LQE + LQR
+  cross_ref: discrete LQG already taught on this page; continuous duality is the unused leftover; no continuous plant run
+
+Arm B lose mode, declared before the first run: treat "measure more data" as fixing unobservability — loses to the official observability test (rank(𝒪)=3 / Theorem 2.1; observability is a structural (A,C) property, independent of I/O record length)
+Arm C lose mode, declared before the first run: treat EKF as inheriting linear KF optimality — loses to Remark 5.1 ("in general is NOT an optimal estimator")
+Arm D lose mode, declared before the first run: place observer poles slower than the plant's slowest stable mode (Re > −0.0088, outside the official 2-10 times band) — disclosed as outside Remark 3.2 / Eq. (19)
+
+regime building_thermal Table1 / Eq28:
+  A_official_observability: rank(𝒪)=3 (full rank ⇒ (A,C) observable by Theorem 2.1)
+  B_more_data_unobs_fix: claims longer y-record restores observability when rank(𝒪)<n — B loses (observability ≠ sample size)
+  C_ekf_as_optimal: claims EKF inherits Theorem 4.1 KF optimality — C loses (Remark 5.1)
+  D_too_slow_poles: place Re[λ_{A−LC}]=−0.002; in_official_band=False — outside official validity (band [−0.044, −0.0088])
+  verdict: A holds; B loses to rank(𝒪)/Theorem 2.1; C loses to Remark 5.1; D outside official validity
+```
+
+</SimOutput>
+
+### 练习
+
+1. 由表 1 与式 (26) 手算 `𝒪` 的中间行，确认在印刷精度下等于官方式 (28) 单元格 `[0.0222, −0.0444, 0.0222]`（手算）。
+2. 对 `λ*_A = −0.0044`，写出官方 Remark 3.2 带 **Re ∈ [−0.044, −0.0088]**，并标出一个 `Re = −0.002` 的极点落在该带之外。
+3. 用一句话说清：当 `rank(𝒪) < n` 时，为什么「把 `y` 记录得更长」不能恢复可观性（Theorem 2.1），以及为什么 Remark 5.1 禁止把 EKF 当成线性 KF。
+4. 在任何真实建筑或连续 LQG 对象之前（本页未运行），列出上面哪些是 PDF 表 1 / 式 (28) 查表合同，哪些只是已教的 Luenberger 结构指针与离散 LQG 节。
+
+
 <Summary>
 
 **本课要点**
@@ -1613,6 +2139,8 @@ Real plant / IMU / MATLAB toolbox: 本页未运行; not H-infinity; Wikipedia LQ
 
 - 离散 LQR / ZOH 入门：共享对象显示粗 Ts 离散更优、细 Ts 接近打平且 |λ| < 1——不是 Bode 重做。
 - 同一已知质量-阻尼对象上的 LQG（`lqg_kalman_lqr_separation_toy.py`）：按真实 V、W 设计的卡尔曼滤波器配同一个 LQR 增益，在 cost 上胜过本页手放极点的观测器——传感器与观测器玩具一致时小幅胜出（B−C cost -0.0049±0.0026，small），传感器较吵时明显胜出（-0.1084±0.0036）；传感器安静时近似平局（0.0127±0.0235）；V、W 写错的卡尔曼滤波器输给手放观测器（matched E−C cost 0.0807±0.0444，保留）——没有模型误差，不作 H∞ 结论，全状态 oracle 是特权参照。
+
+- 本页已引用文献上的官方 CE295 建筑热区剩余合同（`ce295_building_thermal_observability_toy.py`）：表 1 参数、式 (28) 与 `rank(𝒪) = 3`、`eig(A) = {−0.0568, −0.0167, −0.0044}`、Remark 3.2 官方 `2-10 times` 带（房屋 `2–10×` 仅作明示替代；手算 Re ∈ [−0.044, −0.0088]）、Algorithm 5.1 EKF + Remark 5.1 非最优，以及 wiki-lqg 连续 Riccati 对偶 / 可分——不是已教的 Luenberger 结构指针（极点 0.85 / 0.80），也不是离散 LQG 节（玩具标准差 `0.0807±0.0444` 不是式 (28)）。
 
 **下一课会用到**
 

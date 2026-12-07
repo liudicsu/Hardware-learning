@@ -751,7 +751,7 @@ const month5Lessons: Lesson[] = [
       zh: "把关节和倒立摆小车写成状态空间形式，用离散 Riccati 方程算出 LQR 增益，调 Q 和 R 看取舍，再放到完整的非线性模型上检验；最后用一个小 MPC 在力矩限制下移动关节，和输出被削顶的 LQR 比一比。lqr_model_error_toy.py 在名义模型上极点配置，在扰动对象上比较 oracle_fullstate 与仅用 y 的观测器反馈（非同信息基线，非 H∞）。",
       en: "Write the joint and a cart-pole in state space, get LQR gains from the discrete Riccati equation, trade Q against R and test the result on the full nonlinear model; then move the joint under a torque limit with a small MPC and compare it with LQR whose output is clipped. lqr_model_error_toy.py places poles on the nominal model and, on a perturbed plant, compares oracle_fullstate with observer feedback from y only (not a same-info baseline, not H∞).",
     },
-    minutes: 780,
+    minutes: 960,
     objectives: [
       { zh: "在共享连续对象与 Q/R 下比较连续 LQR+ZOH 与粗/细采样离散 LQR 的代价与沉降，验证 |λ(A−BK)|<1，并指出细采样接近打平；不是 Bode 重做。", en: "On a shared continuous plant and Q/R, compare continuous LQR+ZOH vs coarse/fine discrete LQR on cost and settling; verify |λ(A−BK)|<1; show a fine-Ts near-tie; not a Bode redo." },
       { zh: "能把关节和小车倒立摆写成状态空间 x' = A x + B u，为关节推出 A = [[0, 1], [0, −12.5]]、B = [[0], [250]]。", en: "Write the joint and cart-pole in state space x' = A x + B u, deriving A = [[0, 1], [0, −12.5]] and B = [[0], [250]] for the joint." },
@@ -771,7 +771,8 @@ const month5Lessons: Lesson[] = [
       { id: "nonlinear", text: { zh: "找出你的增益在非线性模型上还能救回的最大起始角，并解释它为什么比线性模型预测的小", en: "Find the largest start angle your gains still recover from on the nonlinear model, and explain why the linear model cannot tell you this" } },
       { id: "mpc", text: { zh: "改变 MPC 的预测步数（例如 10、20、80），比较超调、进入 1° 的时间和每步的计算量", en: "Change the MPC horizon (e.g. 10, 20, 80 steps) and compare overshoot, time to within 1° and the computation per step" } },
       { id: "oracle-obs", text: { zh: "运行 lqr_model_error_toy.py；核对代价 37.44 < 118.33 < 233.66，并说明 oracle 使用特权真 x", en: "Run lqr_model_error_toy.py; check cost 37.44 < 118.33 < 233.66, and state that the oracle uses privileged true x" } },
-      { id: "meas-noise", text: { zh: "把 MEAS_STD 改成 0.15 再运行，观察观测器代价如何相对 oracle 变差（本页未改文件；在本地副本上试）", en: "Set MEAS_STD to 0.15 and re-run; watch how the observer cost worsens relative to the oracle (try on a local copy; this page does not edit the file)" } },],
+      { id: "meas-noise", text: { zh: "把 MEAS_STD 改成 0.15 再运行，观察观测器代价如何相对 oracle 变差（本页未改文件；在本地副本上试）", en: "Set MEAS_STD to 0.15 and re-run; watch how the observer cost worsens relative to the oracle (try on a local copy; this page does not edit the file)" } },
+      { id: "ce295-building-thermal-observability-table1", text: { zh: "运行 ce295_building_thermal_observability_toy.py，核对官方表 1 / 式 (28) / eig(A) / Remark 3.2 带，并说明「多测数据」与「EKF 继承 KF 最优」两臂为何失败", en: "Run ce295_building_thermal_observability_toy.py, check official Table 1 / Eq. (28) / eig(A) / Remark 3.2 band, and state why the more-data and EKF-as-optimal arms lose" } },],
   },
   {
     slug: "kinematics-ik",
