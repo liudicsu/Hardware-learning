@@ -44,3 +44,10 @@ python3 pid_setpoint_weighting_2dof_toy.py
 ```bash
 python3 ziegler_nichols_ultimate_gain_toy.py
 ```
+
+**`ziegler_nichols_pi_pd_pessen_toy.py`**: synthetic first-order lag with pure delay; official Ziegler–Nichols leftover rows PI, PD and Pessen Integral Rule on shared load steps and measurement noise (five seeds, common random numbers), keeping PD's pre-declared load-offset loss. Classic / no-overshoot / P-only stay on the existing ultimate-gain toy. No real plant or autotune was run.
+合成一阶滞后加纯滞后对象：在共用负载阶跃和测量噪声下比较官方 Ziegler–Nichols 未用行 PI、PD 与 Pessen 积分规则（5 个种子，共用随机数），并保留 PD 事先声明的负载静差输掉。经典 / no-overshoot / 只用 P 仍在已有 ultimate-gain 玩具里。本页未运行真实对象或自整定。
+
+```bash
+python3 ziegler_nichols_pi_pd_pessen_toy.py
+```

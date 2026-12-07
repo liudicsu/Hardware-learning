@@ -28,6 +28,7 @@ FULL = [
     "fdm_build_orientation_anisotropy_toy.txt",
     "so101_shared_rail_sag_toy.txt",
     "ziegler_nichols_ultimate_gain_toy.txt",
+    "ziegler_nichols_pi_pd_pessen_toy.txt",
     "jamming_gripper_holding_force_toy.txt",
     "first_third_angle_projection_toy.txt",
     "rajkumar_flexural_tables_toy.txt",
