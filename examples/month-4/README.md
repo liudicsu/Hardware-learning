@@ -54,3 +54,6 @@ examples/month-4/check.sh             # with ROS 2 Jazzy sourced, or: cd example
 
 `slam-nav/rpp_official_tables_toy.py` prints official Table 1 Blind Turning cells, official Table 2 confined-corridor cells, the official path-tracking `0.03m` / `0.10m` / `0.19m` line, and the labelled `0.24 - 0.16 = 0.08` (= official `8cm`) hand calculation as paper figures. Stdlib only. No Tiago / Turtlebot3 / Nav2 paper-table run.
 
+`ros2-graph/qos_liveliness_lease_toy.py` prints official Compatibility of liveliness (Automatic / Manual by topic) and Compatibility of lease duration table rows, default liveliness system default, and Liveliness lost / Liveliness changed. Stdlib only. Not rmw / DDS. Expected: `expected/qos_liveliness_lease_toy.txt`.
+
+

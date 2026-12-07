@@ -2032,6 +2032,563 @@ No winner declared
 
 **180 分钟工作计划:** 30+25+50+40+35=180。30 分钟阅读 Jazzy 的 About-Executors 与 Using-callback-groups（提交 `bb5ba426fe4de413362f605c27074385c83ff9e3`），写下三种执行器、默认互斥组和“必定死锁”规则；25 分钟在运行前写好离散时间替身、四条臂和两种情形；50 分钟运行玩具并阅读正式情形；40 分钟在同一条时间线上重跑具名的 Reentrant 替代；35 分钟写明为什么多线程再加上默认组或任何共享互斥组仍然不是并发，对照（但不修改）第 4.5 课里 MultiThreaded 加 Reentrant 的用法说明，以及真实 `rclpy` 检查还需要看到什么（本页未运行）。
 
+## QoS Liveliness 与 lease-duration 兼容性
+
+Deadline 与 Lifespan 一节已经用自家措辞定义了 liveliness（「自动……或按话题手动」），说过 lease 遵循 deadline 的时长规则，在 QoS 事件里列过 liveliness 丢失 / 改变，并写明那个 toy 不模拟 liveliness。但它**没有**打印官方 **Compatibility of liveliness QoS policies** 的 Yes/No 矩阵，**没有**打印官方 **Compatibility of lease duration QoS policies** 表行，也**没有**写明默认 liveliness 策略是 **system default**。本节用同一份已引用的 Jazzy QoS RST 补上这些未用官方契约。本节**不是** deadline/lifespan 计时实验的重做，**不是**可靠性不兼容，**不是** composition，也**不是** executor。
+
+<Resource id="ros2-qos" />
+
+**原文依据**是 ROS 2 Jazzy RST `About-Quality-of-Service-Settings.rst`（排印取自持久 RST，不以 docs.ros.org HTML 为准）。说法以原文为准。真实的 `ros2 topic` / rclpy liveliness 事件回调为**本页未运行**。
+
+- **Liveliness `Automatic`:** 「当节点上任一发布者发布消息时，系统会认为该节点的全部发布者在又一个 lease duration 内仍存活。」
+- **Liveliness `Manual by topic`:** 「若发布者通过发布者 API 手动声明自己仍存活，系统会认为该发布者在又一个 lease duration 内仍存活。」
+- 非时长类策略还有 **"system default"**（中间件默认）。时长类策略还有 **"default"** = 未指定，通常视为无限长。默认配置：liveliness 为 **system default**；deadline / lifespan / lease duration 均为 **default**。
+- 前文自家措辞里的「自动」「按话题手动」是已披露的替身。官方枚举拼写是 **`Automatic`** 与 **`Manual by topic`**。
+
+### Compatibility of liveliness QoS policies
+
+| Publisher | Subscription | Compatible |
+|---|---|---|
+| Automatic | Automatic | Yes |
+| Automatic | Manual by topic | **No** |
+| Manual by topic | Automatic | Yes |
+| Manual by topic | Manual by topic | Yes |
+
+**Manual by topic** 的订阅不能由 **Automatic** 的发布者服务（官方 No）——这与「best-effort 不能满足 reliable 请求」的可靠性直觉成对偶。
+
+### Compatibility of lease duration QoS policies
+
+请求相对提供的时长规则（含 Default 提供 + 设定请求 → No）**已经在** Deadline 一节教过（「lease duration 的规则相同」）。下表是该规则的官方矩阵姐妹；**不是**新发现。
+
+假定 *x* 与 *y* 为任意合法时长。
+
+| Publisher | Subscription | Compatible |
+|---|---|---|
+| Default | Default | Yes |
+| Default | *x* | No |
+| *x* | Default | Yes |
+| *x* | *x* | Yes |
+| *x* | *y*（*y* > *x*） | Yes |
+| *x* | *y*（*y* < *x*） | No |
+
+### Liveliness lost / Liveliness changed
+
+- **Liveliness lost:** 「发布者未能在 lease duration 内表明其 liveliness。」
+- **Liveliness changed:** 「订阅者发现所订话题上有一个或多个发布者未能在 lease duration 内表明其 liveliness。」
+
+### 公平设定
+
+`qos_liveliness_lease_toy.py` 是**合成的**、仅用标准库。**模型假设:**
+
+- 连接前先套用官方 liveliness Yes/No 矩阵与官方 lease-duration 表。
+- 三臂：`A_official` 两套官方表都用；`B_ignore_policy` 把一切 liveliness 策略对都当成 Yes（只看时长的心态）；`C_default_lease_ok` 把 Default lease 提供 + 设定请求当成可兼容。
+- 开跑前写定的情形：`auto_vs_manual_sub`（Automatic→Manual by topic）、`lease_default_offer`（Default→*x*）、`matching_auto`、`manual_assert_gap`（Manual by topic，tick 30 后停止 assert）。
+- `hand_calc` 手算：`LEASE_X = 20.0000` ms，`HORIZON = 80.0000` ticks，`ASSERT_PERIOD = 10.0000` ms，`STOP_ASSERT_AT = 30.0000`。
+- **没有积分步长.** 整数毫秒事件时间，无被控对象，无步长判据。
+
+**预先声明的落败（保留）.** `B_ignore_policy` 在 Automatic→Manual by topic（官方 No）下仍投递；`C_default_lease_ok` 在 Default→*x*（官方 No）下仍投递，用来对照官方表确认 Deadline 一节已教过的 lease 时长规则。
+
+### 运行标准库 toy
+
+```bash
+cd ~/Hardware-learning/examples/month-4/ros2-graph
+python3 qos_liveliness_lease_toy.py
+```
+
+<CodeSource path="examples/month-4/ros2-graph/qos_liveliness_lease_toy.py" />
+
+```python
+#!/usr/bin/env python3
+"""ROS 2 QoS Liveliness and lease-duration compatibility (official Jazzy tables).
+
+Synthetic, stdlib only. A discrete-event stand-in for publisher/subscription
+connection and lease assertion; it is not an rmw / DDS / rclpy implementation
+and makes no claim about bit-exact middleware behaviour. Not the Deadline /
+Lifespan timing experiment earlier on this page (that toy does not model
+liveliness), not reliability / durability mismatch, not composition, and not
+executors. Real `ros2 topic` / rclpy liveliness event callbacks: 本页未运行.
+ROS 2 Jazzy "Quality of Service settings" definitions are 以原文为准:
+  Automatic: the system will consider all of the node's publishers to be alive
+             for another "lease duration" when any one of its publishers has
+             published a message.
+  Manual by topic: the system will consider the publisher to be alive for
+             another "lease duration" if it manually asserts that it is still
+             alive (via a call to the publisher API).
+  Default profile liveliness: "system default". Deadline, lifespan, and lease
+             durations are also all set to "default".
+  Compatibility of liveliness: Automatic→Manual by topic is No; the other three
+             Automatic/Manual-by-topic pairs are Yes.
+  Compatibility of lease duration: same request-vs-offered duration table as
+             deadline (Default→x No; x→y with y<x No; …). That duration rule is
+             already taught for lease at the Deadline section; this toy prints
+             the official table rows and confirms them, it does not rediscover
+             the rule.
+  Liveliness lost: the publisher has failed to indicate its liveliness within
+             the lease duration.
+  Liveliness changed: the subscription has noticed that one or more publishers
+             on the subscribed topic has failed to indicate their liveliness
+             within the lease duration.
+
+Arms (written before the first run):
+  A_official          applies the official liveliness Yes/No matrix and the
+                      official lease-duration table before any delivery.
+  B_ignore_policy     treats every liveliness policy pair as Yes (a "duration
+                      only" mindset). Pre-declared lose: under Automatic
+                      publisher + Manual by topic subscription it still
+                      connects and delivers, against the official No.
+  C_default_lease_ok  treats Default lease offer + set request as compatible.
+                      Pre-declared lose: confirms the already-taught Default→x
+                      No row against the official lease-duration table.
+
+Regimes (written before the first run):
+  auto_vs_manual_sub     pub Automatic, sub Manual by topic, lease both 20 ms.
+                         A refuses; B wrongly delivers (policy lose).
+  lease_default_offer    pub lease Default, sub lease 20 ms, both Automatic.
+                         A refuses; C wrongly delivers (Default→x lose).
+  matching_auto          both Automatic, lease both 20 ms. A/B/C all connect.
+  manual_assert_gap      both Manual by topic, lease 20 ms; publisher stops
+                         asserting after tick 30. A records liveliness lost /
+                         changed; connected arms see the gap.
+
+Five seeds share a deterministic assert/publish schedule per regime (common
+random numbers only where a schedule draw exists; matrix Yes/No is seed-free).
+No integration step: integer-millisecond event times, no plant.
+"""
+from __future__ import annotations
+
+import math
+
+SEEDS = (0, 1, 2, 3, 4)
+MS = 1  # times are already in integer milliseconds
+LEASE_X = 20  # ms; arbitrary valid duration x in the official table
+LEASE_Y_GT = 30  # y > x
+LEASE_Y_LT = 10  # y < x
+HORIZON = 80  # ticks
+ASSERT_PERIOD = 10  # publisher asserts / publishes every 10 ms when alive
+STOP_ASSERT_AT = 30  # manual_assert_gap stops asserting after this tick
+
+AUTO = "Automatic"
+MANUAL = "Manual by topic"
+DEFAULT = "Default"
+SYS_DEFAULT = "system default"
+
+# Official Compatibility of liveliness QoS policies (Publisher, Subscription, Compatible).
+LIVELINESS_MATRIX = (
+    (AUTO, AUTO, True),
+    (AUTO, MANUAL, False),
+    (MANUAL, AUTO, True),
+    (MANUAL, MANUAL, True),
+)
+
+# Official Compatibility of lease duration QoS policies (same shape as deadline).
+# Assume x and y are arbitrary valid duration values.
+LEASE_MATRIX = (
+    (DEFAULT, DEFAULT, True),
+    (DEFAULT, "x", False),
+    ("x", DEFAULT, True),
+    ("x", "x", True),
+    ("x", "y (where y > x)", True),
+    ("x", "y (where y < x)", False),
+)
+
+
+def liveliness_compatible(offered: str, requested: str) -> bool:
+    for o, r, ok in LIVELINESS_MATRIX:
+        if o == offered and r == requested:
+            return ok
+    raise ValueError(f"unknown liveliness pair {offered!r}/{requested!r}")
+
+
+def lease_compatible(offered, requested) -> bool:
+    """Official lease-duration table on Default / numeric durations."""
+    if offered == DEFAULT and requested == DEFAULT:
+        return True
+    if offered == DEFAULT and requested != DEFAULT:
+        return False
+    if offered != DEFAULT and requested == DEFAULT:
+        return True
+    # both set: connect iff requested >= offered
+    return int(requested) >= int(offered)
+
+
+def mean_sd(xs):
+    if all(x == xs[0] for x in xs):
+        return float(xs[0]), 0.0
+    mu = sum(xs) / len(xs)
+    return mu, math.sqrt(sum((x - mu) ** 2 for x in xs) / (len(xs) - 1))
+
+
+def fmt4(x: float) -> str:
+    return f"{x:.4f}"
+
+
+def paired_label(diff_mean: float, diff_sd: float, signs: list[int]) -> str:
+    if abs(diff_mean) < 1e-9 and diff_sd < 1e-9:
+        return "tie: identical on every seed"
+    if abs(diff_mean) <= diff_sd:
+        return "near-tie / small gap, within seed noise"
+    same = all(s == signs[0] for s in signs) and signs[0] != 0
+    kind = "clear gap, not a tie (|m| > sd)"
+    if same:
+        return f"{kind}; same sign on all {len(signs)} seeds"
+    return kind
+
+
+def run_arm(arm: str, regime: str, seed: int):
+    """Return metrics dict for one (arm, regime, seed)."""
+    # Policy offered/requested per regime (seed-free).
+    if regime == "auto_vs_manual_sub":
+        live_o, live_r = AUTO, MANUAL
+        lease_o, lease_r = LEASE_X, LEASE_X
+    elif regime == "lease_default_offer":
+        live_o, live_r = AUTO, AUTO
+        lease_o, lease_r = DEFAULT, LEASE_X
+    elif regime == "matching_auto":
+        live_o, live_r = AUTO, AUTO
+        lease_o, lease_r = LEASE_X, LEASE_X
+    elif regime == "manual_assert_gap":
+        live_o, live_r = MANUAL, MANUAL
+        lease_o, lease_r = LEASE_X, LEASE_X
+    else:
+        raise ValueError(regime)
+
+    # Connection decision.
+    live_ok = liveliness_compatible(live_o, live_r)
+    lease_ok = lease_compatible(lease_o, lease_r)
+    if arm == "A_official":
+        connected = live_ok and lease_ok
+    elif arm == "B_ignore_policy":
+        # duration-only mindset: ignore Automatic vs Manual by topic
+        connected = lease_ok
+    elif arm == "C_default_lease_ok":
+        # wrongly treat Default offer + set request as compatible
+        if lease_o == DEFAULT and lease_r != DEFAULT:
+            lease_ok_wrong = True
+        else:
+            lease_ok_wrong = lease_ok
+        connected = live_ok and lease_ok_wrong
+    else:
+        raise ValueError(arm)
+
+    deliveries = 0
+    lost_events = 0
+    changed_events = 0
+    last_assert = None
+    alive = False
+
+    # Deterministic schedule; seed only shifts the first assert phase by 0..4 ms.
+    phase = seed % 5
+    assert_ticks = []
+    for t in range(phase, HORIZON, ASSERT_PERIOD):
+        if regime == "manual_assert_gap" and t >= STOP_ASSERT_AT:
+            break
+        assert_ticks.append(t)
+
+    if not connected:
+        return {
+            "connected": 0.0,
+            "deliveries": 0.0,
+            "lost_events": 0.0,
+            "changed_events": 0.0,
+            "wrong_delivery": 0.0,
+        }
+
+    alive = False
+    last_assert = None
+    for t in range(HORIZON):
+        if t in assert_ticks:
+            last_assert = t
+            alive = True
+            deliveries += 1
+        # lease check at every tick after an assert has happened
+        if last_assert is not None and lease_o != DEFAULT:
+            if t - last_assert > int(lease_o if lease_o != DEFAULT else LEASE_X):
+                if alive:
+                    lost_events += 1
+                    changed_events += 1
+                    alive = False
+        elif last_assert is not None and lease_o == DEFAULT:
+            # Default lease: middleware usually infinite; no loss in this stand-in
+            pass
+
+    # After stop-assert, drain the lease once more at the end if still marked alive
+    if (
+        regime == "manual_assert_gap"
+        and last_assert is not None
+        and alive
+        and (HORIZON - 1 - last_assert) > LEASE_X
+    ):
+        # already counted inside the loop when crossing the lease bound
+        pass
+
+    official_should_connect = live_ok and lease_ok
+    wrong_delivery = 0.0
+    if (not official_should_connect) and deliveries > 0:
+        wrong_delivery = float(deliveries)
+
+    return {
+        "connected": 1.0,
+        "deliveries": float(deliveries),
+        "lost_events": float(lost_events),
+        "changed_events": float(changed_events),
+        "wrong_delivery": wrong_delivery,
+    }
+
+
+def print_contracts():
+    print("Official ROS 2 Jazzy QoS Liveliness / lease-duration contracts (RST typography)")
+    print(f"default liveliness policy = {SYS_DEFAULT}")
+    print("default deadline / lifespan / lease duration = default (usually infinitely long)")
+    print(f"hand_calc 手算 LEASE_X = {LEASE_X}.0000 ms (arbitrary valid duration x)")
+    print(f"hand_calc 手算 LEASE_Y_GT = {LEASE_Y_GT}.0000 ms (y > x)")
+    print(f"hand_calc 手算 LEASE_Y_LT = {LEASE_Y_LT}.0000 ms (y < x)")
+    print(f"hand_calc 手算 HORIZON = {HORIZON}.0000 ticks")
+    print(f"hand_calc 手算 ASSERT_PERIOD = {ASSERT_PERIOD}.0000 ms")
+    print(f"hand_calc 手算 STOP_ASSERT_AT = {STOP_ASSERT_AT}.0000 (manual_assert_gap)")
+    print("Liveliness Automatic: any one publisher on the node publishing renews lease for all of that node's publishers")
+    print("Liveliness Manual by topic: publisher must manually assert liveliness via the publisher API")
+    print("Compatibility of liveliness QoS policies:")
+    print("  Publisher | Subscription | Compatible")
+    for o, r, ok in LIVELINESS_MATRIX:
+        print(f"  {o} | {r} | {'Yes' if ok else 'No'}")
+    print("Compatibility of lease duration QoS policies (official table rows; duration rule already taught for lease):")
+    print("  Publisher | Subscription | Compatible")
+    for o, r, ok in LEASE_MATRIX:
+        print(f"  {o} | {r} | {'Yes' if ok else 'No'}")
+    # Confirm numeric evaluations of the lease table against LEASE_X / Y
+    print("lease table numeric checks (confirm already-taught request-vs-offered rule):")
+    checks = [
+        (DEFAULT, DEFAULT, True),
+        (DEFAULT, LEASE_X, False),
+        (LEASE_X, DEFAULT, True),
+        (LEASE_X, LEASE_X, True),
+        (LEASE_X, LEASE_Y_GT, True),
+        (LEASE_X, LEASE_Y_LT, False),
+    ]
+    for o, r, expect in checks:
+        got = lease_compatible(o, r)
+        print(
+            f"  offered {o} / requested {r} -> {got} (official {'Yes' if expect else 'No'})"
+        )
+        if got != expect:
+            raise AssertionError(f"lease table mismatch {o}/{r}")
+    print("Liveliness lost: The publisher has failed to indicate its liveliness within the lease duration.")
+    print(
+        "Liveliness changed: The subscription has noticed that one or more publishers "
+        "on the subscribed topic has failed to indicate their liveliness within the lease duration."
+    )
+    print("Assumptions: synthetic stdlib stand-in; not rmw / DDS / rclpy; no integration step")
+    print("Cross-ref: Deadline/Lifespan section already states the lease duration request-vs-offered rule (including Default offer + set request -> No)")
+    print("Real ros2 / rclpy liveliness event callbacks: 本页未运行")
+    print("Statements 以原文为准")
+    print("Regimes and arms were written before the first run")
+    print(f"seeds={','.join(str(s) for s in SEEDS)}")
+
+
+def main():
+    print_contracts()
+    arms = ("A_official", "B_ignore_policy", "C_default_lease_ok")
+    regimes = (
+        "auto_vs_manual_sub",
+        "lease_default_offer",
+        "matching_auto",
+        "manual_assert_gap",
+    )
+    metrics = ("connected", "deliveries", "lost_events", "changed_events", "wrong_delivery")
+
+    # Pre-declared expectations (keep after first run).
+    print("Pre-declared expectations (written before the first run):")
+    print("  auto_vs_manual_sub: A connected=0; B wrong_delivery > 0 (policy lose); C connected=0")
+    print("  lease_default_offer: A connected=0; C wrong_delivery > 0 (Default->x lose, confirming L1040 rule); B connected=0")
+    print("  matching_auto: A/B/C exact-tie on deliveries")
+    print("  manual_assert_gap: A lost_events >= 1 and changed_events >= 1; B matches A (both Manual by topic Yes)")
+
+    results = {
+        regime: {arm: {m: [] for m in metrics} for arm in arms} for regime in regimes
+    }
+    for regime in regimes:
+        for seed in SEEDS:
+            for arm in arms:
+                out = run_arm(arm, regime, seed)
+                for m in metrics:
+                    results[regime][arm][m].append(out[m])
+
+    for regime in regimes:
+        print(f"regime {regime}:")
+        for arm in arms:
+            parts = []
+            for m in metrics:
+                mu, sd = mean_sd(results[regime][arm][m])
+                parts.append(f"{m} {fmt4(mu)}+-{fmt4(sd)}")
+            print(f"  {arm}: " + "; ".join(parts))
+        # paired B-A and C-A on wrong_delivery / deliveries
+        for other in ("B_ignore_policy", "C_default_lease_ok"):
+            for m in ("wrong_delivery", "deliveries", "connected", "lost_events"):
+                diffs = [
+                    results[regime][other][m][i] - results[regime]["A_official"][m][i]
+                    for i in range(len(SEEDS))
+                ]
+                mu, sd = mean_sd(diffs)
+                signs = [0 if abs(d) < 1e-9 else (1 if d > 0 else -1) for d in diffs]
+                print(
+                    f"  paired {other}-A_official {m}: {fmt4(mu)}+-{fmt4(sd)}: "
+                    f"{paired_label(mu, sd, signs)}"
+                )
+
+    # Explicit lose disclosures
+    print("Declared loses:")
+    b_wrong = mean_sd(results["auto_vs_manual_sub"]["B_ignore_policy"]["wrong_delivery"])[0]
+    c_wrong = mean_sd(results["lease_default_offer"]["C_default_lease_ok"]["wrong_delivery"])[0]
+    a_lost = mean_sd(results["manual_assert_gap"]["A_official"]["lost_events"])[0]
+    print(
+        f"  B_ignore_policy loses on auto_vs_manual_sub wrong_delivery "
+        f"{fmt4(b_wrong)} (official Automatic->Manual by topic No)"
+    )
+    print(
+        f"  C_default_lease_ok loses on lease_default_offer wrong_delivery "
+        f"{fmt4(c_wrong)} (official Default->x No; confirms already-taught lease duration rule)"
+    )
+    print(
+        f"  A_official manual_assert_gap lost_events {fmt4(a_lost)} "
+        f"(Liveliness lost / Liveliness changed after assert gap > lease)"
+    )
+    print("No winner declared")
+    print("no integration step: integer-millisecond event times, no plant, no step-size criterion")
+    print("code_change_after_first_run: comment-only")
+    print("official_first_run 2026-12-07 19:18:19 Asia/Shanghai")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<SimOutput source="model">
+
+```text
+Official ROS 2 Jazzy QoS Liveliness / lease-duration contracts (RST typography)
+default liveliness policy = system default
+default deadline / lifespan / lease duration = default (usually infinitely long)
+hand_calc 手算 LEASE_X = 20.0000 ms (arbitrary valid duration x)
+hand_calc 手算 LEASE_Y_GT = 30.0000 ms (y > x)
+hand_calc 手算 LEASE_Y_LT = 10.0000 ms (y < x)
+hand_calc 手算 HORIZON = 80.0000 ticks
+hand_calc 手算 ASSERT_PERIOD = 10.0000 ms
+hand_calc 手算 STOP_ASSERT_AT = 30.0000 (manual_assert_gap)
+Liveliness Automatic: any one publisher on the node publishing renews lease for all of that node's publishers
+Liveliness Manual by topic: publisher must manually assert liveliness via the publisher API
+Compatibility of liveliness QoS policies:
+  Publisher | Subscription | Compatible
+  Automatic | Automatic | Yes
+  Automatic | Manual by topic | No
+  Manual by topic | Automatic | Yes
+  Manual by topic | Manual by topic | Yes
+Compatibility of lease duration QoS policies (official table rows; duration rule already taught for lease):
+  Publisher | Subscription | Compatible
+  Default | Default | Yes
+  Default | x | No
+  x | Default | Yes
+  x | x | Yes
+  x | y (where y > x) | Yes
+  x | y (where y < x) | No
+lease table numeric checks (confirm already-taught request-vs-offered rule):
+  offered Default / requested Default -> True (official Yes)
+  offered Default / requested 20 -> False (official No)
+  offered 20 / requested Default -> True (official Yes)
+  offered 20 / requested 20 -> True (official Yes)
+  offered 20 / requested 30 -> True (official Yes)
+  offered 20 / requested 10 -> False (official No)
+Liveliness lost: The publisher has failed to indicate its liveliness within the lease duration.
+Liveliness changed: The subscription has noticed that one or more publishers on the subscribed topic has failed to indicate their liveliness within the lease duration.
+Assumptions: synthetic stdlib stand-in; not rmw / DDS / rclpy; no integration step
+Cross-ref: Deadline/Lifespan section already states the lease duration request-vs-offered rule (including Default offer + set request -> No)
+Real ros2 / rclpy liveliness event callbacks: 本页未运行
+Statements 以原文为准
+Regimes and arms were written before the first run
+seeds=0,1,2,3,4
+Pre-declared expectations (written before the first run):
+  auto_vs_manual_sub: A connected=0; B wrong_delivery > 0 (policy lose); C connected=0
+  lease_default_offer: A connected=0; C wrong_delivery > 0 (Default->x lose, confirming L1040 rule); B connected=0
+  matching_auto: A/B/C exact-tie on deliveries
+  manual_assert_gap: A lost_events >= 1 and changed_events >= 1; B matches A (both Manual by topic Yes)
+regime auto_vs_manual_sub:
+  A_official: connected 0.0000+-0.0000; deliveries 0.0000+-0.0000; lost_events 0.0000+-0.0000; changed_events 0.0000+-0.0000; wrong_delivery 0.0000+-0.0000
+  B_ignore_policy: connected 1.0000+-0.0000; deliveries 8.0000+-0.0000; lost_events 0.0000+-0.0000; changed_events 0.0000+-0.0000; wrong_delivery 8.0000+-0.0000
+  C_default_lease_ok: connected 0.0000+-0.0000; deliveries 0.0000+-0.0000; lost_events 0.0000+-0.0000; changed_events 0.0000+-0.0000; wrong_delivery 0.0000+-0.0000
+  paired B_ignore_policy-A_official wrong_delivery: 8.0000+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_ignore_policy-A_official deliveries: 8.0000+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_ignore_policy-A_official connected: 1.0000+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_ignore_policy-A_official lost_events: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official wrong_delivery: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official deliveries: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official connected: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official lost_events: 0.0000+-0.0000: tie: identical on every seed
+regime lease_default_offer:
+  A_official: connected 0.0000+-0.0000; deliveries 0.0000+-0.0000; lost_events 0.0000+-0.0000; changed_events 0.0000+-0.0000; wrong_delivery 0.0000+-0.0000
+  B_ignore_policy: connected 0.0000+-0.0000; deliveries 0.0000+-0.0000; lost_events 0.0000+-0.0000; changed_events 0.0000+-0.0000; wrong_delivery 0.0000+-0.0000
+  C_default_lease_ok: connected 1.0000+-0.0000; deliveries 8.0000+-0.0000; lost_events 0.0000+-0.0000; changed_events 0.0000+-0.0000; wrong_delivery 8.0000+-0.0000
+  paired B_ignore_policy-A_official wrong_delivery: 0.0000+-0.0000: tie: identical on every seed
+  paired B_ignore_policy-A_official deliveries: 0.0000+-0.0000: tie: identical on every seed
+  paired B_ignore_policy-A_official connected: 0.0000+-0.0000: tie: identical on every seed
+  paired B_ignore_policy-A_official lost_events: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official wrong_delivery: 8.0000+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired C_default_lease_ok-A_official deliveries: 8.0000+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired C_default_lease_ok-A_official connected: 1.0000+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired C_default_lease_ok-A_official lost_events: 0.0000+-0.0000: tie: identical on every seed
+regime matching_auto:
+  A_official: connected 1.0000+-0.0000; deliveries 8.0000+-0.0000; lost_events 0.0000+-0.0000; changed_events 0.0000+-0.0000; wrong_delivery 0.0000+-0.0000
+  B_ignore_policy: connected 1.0000+-0.0000; deliveries 8.0000+-0.0000; lost_events 0.0000+-0.0000; changed_events 0.0000+-0.0000; wrong_delivery 0.0000+-0.0000
+  C_default_lease_ok: connected 1.0000+-0.0000; deliveries 8.0000+-0.0000; lost_events 0.0000+-0.0000; changed_events 0.0000+-0.0000; wrong_delivery 0.0000+-0.0000
+  paired B_ignore_policy-A_official wrong_delivery: 0.0000+-0.0000: tie: identical on every seed
+  paired B_ignore_policy-A_official deliveries: 0.0000+-0.0000: tie: identical on every seed
+  paired B_ignore_policy-A_official connected: 0.0000+-0.0000: tie: identical on every seed
+  paired B_ignore_policy-A_official lost_events: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official wrong_delivery: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official deliveries: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official connected: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official lost_events: 0.0000+-0.0000: tie: identical on every seed
+regime manual_assert_gap:
+  A_official: connected 1.0000+-0.0000; deliveries 3.0000+-0.0000; lost_events 1.0000+-0.0000; changed_events 1.0000+-0.0000; wrong_delivery 0.0000+-0.0000
+  B_ignore_policy: connected 1.0000+-0.0000; deliveries 3.0000+-0.0000; lost_events 1.0000+-0.0000; changed_events 1.0000+-0.0000; wrong_delivery 0.0000+-0.0000
+  C_default_lease_ok: connected 1.0000+-0.0000; deliveries 3.0000+-0.0000; lost_events 1.0000+-0.0000; changed_events 1.0000+-0.0000; wrong_delivery 0.0000+-0.0000
+  paired B_ignore_policy-A_official wrong_delivery: 0.0000+-0.0000: tie: identical on every seed
+  paired B_ignore_policy-A_official deliveries: 0.0000+-0.0000: tie: identical on every seed
+  paired B_ignore_policy-A_official connected: 0.0000+-0.0000: tie: identical on every seed
+  paired B_ignore_policy-A_official lost_events: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official wrong_delivery: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official deliveries: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official connected: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official lost_events: 0.0000+-0.0000: tie: identical on every seed
+Declared loses:
+  B_ignore_policy loses on auto_vs_manual_sub wrong_delivery 8.0000 (official Automatic->Manual by topic No)
+  C_default_lease_ok loses on lease_default_offer wrong_delivery 8.0000 (official Default->x No; confirms already-taught lease duration rule)
+  A_official manual_assert_gap lost_events 1.0000 (Liveliness lost / Liveliness changed after assert gap > lease)
+No winner declared
+no integration step: integer-millisecond event times, no plant, no step-size criterion
+code_change_after_first_run: comment-only
+official_first_run 2026-12-07 19:18:19 Asia/Shanghai
+```
+
+</SimOutput>
+
+### 结果
+
+`hand_calc` 手算 `LEASE_X = 20.0000` ms、`HORIZON = 80.0000`、`ASSERT_PERIOD = 10.0000`。官方首次运行：2026-12-07 19:18:19 Asia/Shanghai。**首次运行后的代码改动:** 仅注释（手算标签已在首次运行前写好）；标准输出逐字节相同。官方 `expected/` 未改参数。
+
+- **auto_vs_manual_sub.** `A_official` 的 connected 为 `0.0000+-0.0000`。`B_ignore_policy` 的 wrong_delivery 为 `8.0000+-0.0000`（配对 B−A `8.0000+-0.0000`，明显差距，5/5）。预先声明的策略落败**成立**。
+- **lease_default_offer.** `A_official` 的 connected 为 `0.0000+-0.0000`。`C_default_lease_ok` 的 wrong_delivery 为 `8.0000+-0.0000`（配对 C−A `8.0000+-0.0000`，明显差距，5/5）。预先声明的 Default→*x* 落败**成立**，用来对照官方表确认已教过的 lease 时长规则。
+- **matching_auto.** A/B/C 在 deliveries `8.0000+-0.0000` 上精确打平。
+- **manual_assert_gap.** assert 间隙超过 lease 后，`A_official` 的 lost_events 为 `1.0000+-0.0000`、changed_events 为 `1.0000+-0.0000`。B 与 A 打平（Manual by topic ↔ Manual by topic Yes）。
+
+### 练习
+
+1. 根据打印的 liveliness 矩阵，说明 Automatic 发布者能否服务 Manual by topic 订阅，以及这与可靠性不兼容直觉如何成对偶。
+2. 只凭本页 Deadline 一节已有正文，写出 Default 提供 + 设定请求时的 lease duration 规则，再指出对应的官方表行。
+3. 结合 `hand_calc` 与 `manual_assert_gap`，替身何时计一次 Liveliness lost / Liveliness changed 对？
+4. 保持时间线不变，设想 `B_ignore_policy` 也忽略 lease-duration 表。先预测它在 `lease_default_offer` 上的 `wrong_delivery`，再考虑是否要跑该变体（不要改官方 toy）。
+5. 在任何真实 `rclpy` 运行之前（本页未运行），写下你会如何在发布者上订阅 Liveliness lost、在订阅者上订阅 Liveliness changed。
+
+**180 分钟安排:** 30+30+40+50+30=180。30 分钟核对 Jazzy QoS RST 的 liveliness 与 lease 表及检索；30 分钟写英文节正文与交叉引用；40 分钟做标准库 toy 与 expected；50 分钟更新 curriculum / check.sh / check_diagrams / README 排印；30 分钟中英同步并重核前缀哈希。
+
 <Summary>
 
 - 用话题、自定义消息与服务、action、参数和 EMA 处理节点构建 ROS 图。
@@ -2040,5 +2597,7 @@ No winner declared
 - Composition 把组件加载进共享进程；相等工作量的合成轮询计数和注入崩溃展示进程数与崩溃波及范围的取舍，不是实测提速或零拷贝结果。
 - QoS 的 Deadline 和 Lifespan 约束的是样本何时到达，而不是能否连接：在共享时间线上，deadline 20 ms + lifespan 10 ms 在传感器停顿时明显减少陈旧动作（配对陈旧使用 −6.6633±1.6806 个百分点，5/5），代价是同样多的保持；在准时的数据流上与只设可靠性的订阅打平；当 lifespan 丢掉晚到的重传时在保持上落败；比周期还短的 deadline 只会报告注定的未满足——`qos_deadline_lifespan_toy.py`，不是 rmw。
 - Executor 与 callback group 契约：`spin(node)` 是单线程；默认组是互斥组，因此把一切放进该组的多线程在无需同步调用时仍与单线程精确打平，出现长同步调用时仍会死锁且内部 handler 进度为零；分到不同组后订阅服务稳定更好（配对 B-A_single 的 sub_done `20.0000+-0.0000`、starved_ticks `-39.0000+-0.0000`，5/5）；共享互斥组在多线程下仍会死锁——`executor_callback_group_toy.py`，不是 rclpy。
+
+- QoS Liveliness 与 lease-duration 兼容性：官方 Automatic / Manual by topic 的 Yes/No 矩阵（Automatic→Manual by topic 为 No）、姐妹 lease-duration 表行（Default→x 为 No 已在 Deadline 一节对 lease 教过，仅交叉引用）、默认 liveliness **system default**，以及 Liveliness lost / Liveliness changed——`qos_liveliness_lease_toy.py`，不是 rmw。
 
 </Summary>
