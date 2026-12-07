@@ -34,3 +34,10 @@ The balancer output in the lesson comes from simavr with a simulated MPU-6050 an
 ```bash
 python3 madgwick_vs_complementary_balancer_toy.py
 ```
+
+**`madgwick_table1_rms_toy.py`**: standard-library printout of official Madgwick 2010 Table 1 static / dynamic RMS cells and the official §5.2 `< 5°/s` / `≥ 5°/s` threshold; labelled hand calculation `0.789° - 0.594° = 0.195°`; expected output in `../expected/madgwick_table1_rms_toy.txt`, compared by `../check.sh`. Report figures, not a real IMU. / 标准库打印官方 Madgwick 2010 表 1 静态 / 动态 RMS 单元格与官方 §5.2 `< 5°/s` / `≥ 5°/s` 阈值；标注手算 `0.789° - 0.594° = 0.195°`；是报告数字，不是真实 IMU。
+
+```bash
+python3 madgwick_table1_rms_toy.py
+```
+
