@@ -1,0 +1,101 @@
+Official ROS 2 Jazzy QoS Liveliness / lease-duration contracts (RST typography)
+default liveliness policy = system default
+default deadline / lifespan / lease duration = default (usually infinitely long)
+hand_calc 手算 LEASE_X = 20.0000 ms (arbitrary valid duration x)
+hand_calc 手算 LEASE_Y_GT = 30.0000 ms (y > x)
+hand_calc 手算 LEASE_Y_LT = 10.0000 ms (y < x)
+hand_calc 手算 HORIZON = 80.0000 ticks
+hand_calc 手算 ASSERT_PERIOD = 10.0000 ms
+hand_calc 手算 STOP_ASSERT_AT = 30.0000 (manual_assert_gap)
+Liveliness Automatic: any one publisher on the node publishing renews lease for all of that node's publishers
+Liveliness Manual by topic: publisher must manually assert liveliness via the publisher API
+Compatibility of liveliness QoS policies:
+  Publisher | Subscription | Compatible
+  Automatic | Automatic | Yes
+  Automatic | Manual by topic | No
+  Manual by topic | Automatic | Yes
+  Manual by topic | Manual by topic | Yes
+Compatibility of lease duration QoS policies (official table rows; duration rule already taught for lease):
+  Publisher | Subscription | Compatible
+  Default | Default | Yes
+  Default | x | No
+  x | Default | Yes
+  x | x | Yes
+  x | y (where y > x) | Yes
+  x | y (where y < x) | No
+lease table numeric checks (confirm already-taught request-vs-offered rule):
+  offered Default / requested Default -> True (official Yes)
+  offered Default / requested 20 -> False (official No)
+  offered 20 / requested Default -> True (official Yes)
+  offered 20 / requested 20 -> True (official Yes)
+  offered 20 / requested 30 -> True (official Yes)
+  offered 20 / requested 10 -> False (official No)
+Liveliness lost: The publisher has failed to indicate its liveliness within the lease duration.
+Liveliness changed: The subscription has noticed that one or more publishers on the subscribed topic has failed to indicate their liveliness within the lease duration.
+Assumptions: synthetic stdlib stand-in; not rmw / DDS / rclpy; no integration step
+Cross-ref: Deadline/Lifespan section already states the lease duration request-vs-offered rule (including Default offer + set request -> No)
+Real ros2 / rclpy liveliness event callbacks: 本页未运行
+Statements 以原文为准
+Regimes and arms were written before the first run
+seeds=0,1,2,3,4
+Pre-declared expectations (written before the first run):
+  auto_vs_manual_sub: A connected=0; B wrong_delivery > 0 (policy lose); C connected=0
+  lease_default_offer: A connected=0; C wrong_delivery > 0 (Default->x lose, confirming L1040 rule); B connected=0
+  matching_auto: A/B/C exact-tie on deliveries
+  manual_assert_gap: A lost_events >= 1 and changed_events >= 1; B matches A (both Manual by topic Yes)
+regime auto_vs_manual_sub:
+  A_official: connected 0.0000+-0.0000; deliveries 0.0000+-0.0000; lost_events 0.0000+-0.0000; changed_events 0.0000+-0.0000; wrong_delivery 0.0000+-0.0000
+  B_ignore_policy: connected 1.0000+-0.0000; deliveries 8.0000+-0.0000; lost_events 0.0000+-0.0000; changed_events 0.0000+-0.0000; wrong_delivery 8.0000+-0.0000
+  C_default_lease_ok: connected 0.0000+-0.0000; deliveries 0.0000+-0.0000; lost_events 0.0000+-0.0000; changed_events 0.0000+-0.0000; wrong_delivery 0.0000+-0.0000
+  paired B_ignore_policy-A_official wrong_delivery: 8.0000+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_ignore_policy-A_official deliveries: 8.0000+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_ignore_policy-A_official connected: 1.0000+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_ignore_policy-A_official lost_events: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official wrong_delivery: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official deliveries: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official connected: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official lost_events: 0.0000+-0.0000: tie: identical on every seed
+regime lease_default_offer:
+  A_official: connected 0.0000+-0.0000; deliveries 0.0000+-0.0000; lost_events 0.0000+-0.0000; changed_events 0.0000+-0.0000; wrong_delivery 0.0000+-0.0000
+  B_ignore_policy: connected 0.0000+-0.0000; deliveries 0.0000+-0.0000; lost_events 0.0000+-0.0000; changed_events 0.0000+-0.0000; wrong_delivery 0.0000+-0.0000
+  C_default_lease_ok: connected 1.0000+-0.0000; deliveries 8.0000+-0.0000; lost_events 0.0000+-0.0000; changed_events 0.0000+-0.0000; wrong_delivery 8.0000+-0.0000
+  paired B_ignore_policy-A_official wrong_delivery: 0.0000+-0.0000: tie: identical on every seed
+  paired B_ignore_policy-A_official deliveries: 0.0000+-0.0000: tie: identical on every seed
+  paired B_ignore_policy-A_official connected: 0.0000+-0.0000: tie: identical on every seed
+  paired B_ignore_policy-A_official lost_events: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official wrong_delivery: 8.0000+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired C_default_lease_ok-A_official deliveries: 8.0000+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired C_default_lease_ok-A_official connected: 1.0000+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired C_default_lease_ok-A_official lost_events: 0.0000+-0.0000: tie: identical on every seed
+regime matching_auto:
+  A_official: connected 1.0000+-0.0000; deliveries 8.0000+-0.0000; lost_events 0.0000+-0.0000; changed_events 0.0000+-0.0000; wrong_delivery 0.0000+-0.0000
+  B_ignore_policy: connected 1.0000+-0.0000; deliveries 8.0000+-0.0000; lost_events 0.0000+-0.0000; changed_events 0.0000+-0.0000; wrong_delivery 0.0000+-0.0000
+  C_default_lease_ok: connected 1.0000+-0.0000; deliveries 8.0000+-0.0000; lost_events 0.0000+-0.0000; changed_events 0.0000+-0.0000; wrong_delivery 0.0000+-0.0000
+  paired B_ignore_policy-A_official wrong_delivery: 0.0000+-0.0000: tie: identical on every seed
+  paired B_ignore_policy-A_official deliveries: 0.0000+-0.0000: tie: identical on every seed
+  paired B_ignore_policy-A_official connected: 0.0000+-0.0000: tie: identical on every seed
+  paired B_ignore_policy-A_official lost_events: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official wrong_delivery: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official deliveries: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official connected: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official lost_events: 0.0000+-0.0000: tie: identical on every seed
+regime manual_assert_gap:
+  A_official: connected 1.0000+-0.0000; deliveries 3.0000+-0.0000; lost_events 1.0000+-0.0000; changed_events 1.0000+-0.0000; wrong_delivery 0.0000+-0.0000
+  B_ignore_policy: connected 1.0000+-0.0000; deliveries 3.0000+-0.0000; lost_events 1.0000+-0.0000; changed_events 1.0000+-0.0000; wrong_delivery 0.0000+-0.0000
+  C_default_lease_ok: connected 1.0000+-0.0000; deliveries 3.0000+-0.0000; lost_events 1.0000+-0.0000; changed_events 1.0000+-0.0000; wrong_delivery 0.0000+-0.0000
+  paired B_ignore_policy-A_official wrong_delivery: 0.0000+-0.0000: tie: identical on every seed
+  paired B_ignore_policy-A_official deliveries: 0.0000+-0.0000: tie: identical on every seed
+  paired B_ignore_policy-A_official connected: 0.0000+-0.0000: tie: identical on every seed
+  paired B_ignore_policy-A_official lost_events: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official wrong_delivery: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official deliveries: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official connected: 0.0000+-0.0000: tie: identical on every seed
+  paired C_default_lease_ok-A_official lost_events: 0.0000+-0.0000: tie: identical on every seed
+Declared loses:
+  B_ignore_policy loses on auto_vs_manual_sub wrong_delivery 8.0000 (official Automatic->Manual by topic No)
+  C_default_lease_ok loses on lease_default_offer wrong_delivery 8.0000 (official Default->x No; confirms already-taught lease duration rule)
+  A_official manual_assert_gap lost_events 1.0000 (Liveliness lost / Liveliness changed after assert gap > lease)
+No winner declared
+no integration step: integer-millisecond event times, no plant, no step-size criterion
+code_change_after_first_run: comment-only
+official_first_run 2026-12-07 19:18:19 Asia/Shanghai

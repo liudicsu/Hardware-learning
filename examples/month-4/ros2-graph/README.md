@@ -27,3 +27,6 @@ Needs ROS 2 Jazzy (see [`../README.md`](../README.md)). These are real runs on a
 
 **`executor_callback_group_toy.py`** (no ROS needed): a discrete-time stand-in for the official executor / callback-group contract (stdlib, 5 seeds, a deterministic shared schedule). Not rclpy / rclcpp. Expected output: `../expected/executor_callback_group_toy.txt`.
 **`executor_callback_group_toy.py`**（不需要 ROS）：用离散时间替身比较官方 Executor / callback group 契约（标准库，5 个种子，确定性共享时间线）。不是 rclpy / rclcpp。期望输出见 `../expected/executor_callback_group_toy.txt`。真实 rclpy 运行本页未运行。
+
+**`qos_liveliness_lease_toy.py`** (no ROS needed): a discrete-event stand-in for official Liveliness / lease-duration compatibility tables (stdlib, 5 seeds). Not rmw / DDS. Expected output: `../expected/qos_liveliness_lease_toy.txt`.
+**`qos_liveliness_lease_toy.py`**（不需要 ROS）：用离散事件替身核对官方 Liveliness / lease-duration 兼容性表（标准库，5 个种子）。不是 rmw / DDS。期望输出见 `../expected/qos_liveliness_lease_toy.txt`。真实 ros2 运行本页未运行。
