@@ -2405,6 +2405,485 @@ The page **does not declare a universal winner**. Classic ZN buys speed and load
 4. Before running it, predict whether the "no overshoot" row still overshoots on lag if `Ti` is set to `Tu` instead of `0.5 Tu`, then run it with the seeds fixed.
 5. Before any real plant (本页未运行), write down how you would find `Ku` safely on your own joint, and when you would stop raising the gain.
 
+## Official Ziegler–Nichols PI, PD, and Pessen Integral Rule rows
+
+<Resource id="wiki-zn" />
+
+This page already cites <Resource id="wiki-zn" /> (**Wikipedia — Ziegler–Nichols method**, revision 1340563087; 以原文为准) and already teaches the classic PID row (`Kp = 0.6 Ku`, `Ti = 0.5 Tu`, `Td = 0.125 Tu`), the **no overshoot** row (`Kp = 0.2 Ku`, `Ti = 0.5 Tu`, `Td = Tu/3`), and P only (`Kp = 0.5 Ku`) from the ultimate gain `Ku` and period `Tu`, including the synthetic `ziegler_nichols_ultimate_gain_toy`. Those already-taught arms, that toy, its expected file, and its 180-minute work plan stay as they are and are **not** presented as new. House labels `Kp` / `Ku` / `Tu` / `Ti` / `Td` / `Ki` / `Kd` are disclosed stand-ins for the article's math `K_p` / `K_u` / `T_u` / `T_i` / `T_d` / `K_i` / `K_d`, not official print.
+
+What this section adds is the **unused official table rows** **PI**, **PD**, and **Pessen Integral Rule**, with their official `Kp` / `Ti` / `Td` and `Ki` / `Kd` cells, as Wikipedia-table figures from the already-cited body. The article also states `Ki = Kp / Ti` and `Kd = Kp Td`. A real plant, a hardware autotune, Microstar Laboratories pages, and ASME 1942 figures beyond this Wikipedia table: **本页未运行**. 以原文为准.
+
+### Official unused-row literals (pinned raw wikitext)
+
+Official PI: `Kp = 0.45 Ku`, `Ti = 0.8̅3 Tu` (overline-3; exact `5/6`, **not** a rounded `0.83`), `Ki = 0.54 Ku/Tu`. Official PD: `Kp = 0.8 Ku`, `Td = 0.125 Tu`, `Kd = 0.10 Ku Tu` (no `Ti`). Official Pessen Integral Rule: `Kp = 0.7 Ku`, `Ti = 0.4 Tu`, `Td = 0.15 Tu`, `Ki = 1.75 Ku/Tu`, `Kd = 0.105 Ku Tu`. Cross-reference only: classic PID (`0.6 Ku` / `0.5 Tu` / `0.125 Tu` / `Ki = 1.2 Ku/Tu` / `Kd = 0.075 Ku Tu`), no overshoot (`0.20 Ku` / `0.50 Tu` / `0.3̅3 Tu`), and P only (`0.5 Ku`). **Some overshoot** was already a declared-before-run, not-adopted alternative in the ultimate-gain toy (`Kp = Ku/3`); it is **not** re-taught here as a leftover-row contract.
+
+<Formula label="Official unused Ziegler–Nichols rows (house stand-ins for K_p, K_u, T_u, T_i, T_d, K_i, K_d)">PI: Kp = 0.45 Ku, Ti = (5/6) Tu, Ki = 0.54 Ku/Tu;   PD: Kp = 0.8 Ku, Td = 0.125 Tu, Kd = 0.10 Ku Tu;   Pessen: Kp = 0.7 Ku, Ti = 0.4 Tu, Td = 0.15 Tu, Ki = 1.75 Ku/Tu, Kd = 0.105 Ku Tu;   Ki = Kp/Ti, Kd = Kp Td</Formula>
+
+**Worked example — labelled hand calculations, also printed by the toy.** Using the lesson's already-printed analytic `L = 0.5 s` pair `Ku = 3.8069`, `Tu = 1.7106 s` (U+2212 minus in lesson prose; the toy printout uses ASCII minus): PI `Kp = 0.45 × 3.8069 = 1.713105`, `Ti = (5/6) × 1.7106 = 1.4255`, `Ki = 0.54 × 3.8069 / 1.7106 = 1.201757`; PD `Kp = 0.8 × 3.8069 = 3.04552`, `Td = 0.125 × 1.7106 = 0.213825`, `Kd = 0.10 × 3.8069 × 1.7106 = 0.651208`; Pessen `Kp = 0.7 × 3.8069 = 2.66483`, `Ti = 0.4 × 1.7106 = 0.68424`, `Td = 0.15 × 1.7106 = 0.25659`, `Ki = 1.75 × 3.8069 / 1.7106 = 3.894584`, `Kd = 0.105 × 3.8069 × 1.7106 = 0.683769`. The article identities check: `Kp / Ti` and `Kp Td` match the table `Ki` / `Kd` cells at these figures.
+
+### Fair setup
+
+`ziegler_nichols_pi_pd_pessen_toy.py` is a **new** stdlib-only file in the same FOPDT modelling family as the existing ultimate-gain toy; it does **not** edit that locked toy or its expected file. Plant `G(s) = K e^(−L s) / (TAU s + 1)` with `K = 1`, `TAU = 1 s`, `L = 0.5 s`, exact ZOH at `DT = 0.005 s` (`A = exp(−DT/TAU) = 0.9950`, `ND = 100`). Arms: **A_PI**, **B_PD**, **C_Pessen**, using the official unused-row ratios on the analytic `Ku`, `Tu` above. Shared draws across arms (five seeds). Metrics: overshoot before the load step, full-horizon `iae`, late absolute error (mean `|e|` on `t ∈ [18, 20]`), and end offset `|1 − y_final|`.
+
+**Declared before the first run and kept:** on both `delay_quiet` and `delay_noisy`, **B_PD loses** versus A_PI and versus C_Pessen on `late_abs_err` and `end_offset` — PD's missing integral leaves a load-step offset. Official table ratios were **not** retuned to chase a toy win.
+
+```bash
+cd ~/Hardware-learning/examples/month-3/pid-control
+python3 ziegler_nichols_pi_pd_pessen_toy.py
+```
+
+<CodeSource path="examples/month-3/pid-control/ziegler_nichols_pi_pd_pessen_toy.py" />
+
+```python
+#!/usr/bin/env python3
+"""Ziegler-Nichols leftover-row toy: official PI, PD, and Pessen Integral Rule
+gains on a first-order-plus-dead-time plant. Deterministic discrete linear
+stand-in, not a physical joint; real plant / hardware autotune / Microstar /
+ASME figures beyond the Wikipedia table: 本页未运行. Wikipedia table 以原文为准.
+
+House stand-ins: Kp / Ku / Tu / Ti / Td / Ki / Kd are ASCII labels for the
+official math K_p / K_u / T_u / T_i / T_d / K_i / K_d. Official PI Ti print
+uses 0.8 overline-3 (= 5/6); this toy prints the exact fraction 5/6 and the
+Unicode overline form 0.8̅3 as disclosed stand-ins, not a rounded 0.83.
+
+Model: G(s) = K exp(-L s) / (TAU s + 1) with K = 1.0 and TAU = 1.0 s. Exact
+zero-order-hold discretisation with DT = 0.005 s gives
+x[k+1] = A*x[k] + K*(1-A)*(u[k-ND] + d[k]), A = exp(-DT/TAU), and ND samples
+of pure delay. Stable-step criterion: 0 < A < 1 for any DT > 0.
+
+Controller (parallel ISA form with disclosed ASCII minus in printouts):
+  PI:     u = Kp*(e + I/Ti)                 (no Td)
+  PD:     u = Kp*(e + Td*D)                 (no Ti; missing integral)
+  Pessen: u = Kp*(e + I/Ti + Td*D)
+I is a forward-Euler integral of e; D is -dy_f/dt on the measurement filter
+Tf = Td/10 (no setpoint kick).
+
+Gains come from the lesson's already-printed analytic L = 0.5 s pair
+Ku = 3.8069, Tu = 1.7106 s (same phase-crossover hand calculation as the
+existing ultimate-gain section). Official unused-row ratios:
+  PI:     Kp = 0.45 Ku, Ti = (5/6) Tu, Ki = 0.54 Ku/Tu
+  PD:     Kp = 0.8 Ku,  Td = 0.125 Tu, Kd = 0.10 Ku Tu
+  Pessen: Kp = 0.7 Ku,  Ti = 0.4 Tu, Td = 0.15 Tu,
+          Ki = 1.75 Ku/Tu, Kd = 0.105 Ku Tu
+Classic PID / no-overshoot / P-only and the existing ultimate-gain toy are
+already taught and are not these leftover rows. Some-overshoot (Kp=Ku/3) was
+already a declared-before-run, not-adopted alternative there.
+
+Common random numbers: one random.Random(f"{regime}/{seed}") stream per
+(regime, seed) draws the disturbance amplitude and then one measurement noise
+per sample in a fixed order before any arm is evaluated; all arms share them.
+
+Regimes and parameters were written before the first run. Declared
+expectations are printed as they come, without retuning official ratios.
+"""
+import math
+import random
+from decimal import ROUND_HALF_UP, Decimal, getcontext
+
+getcontext().rounding = ROUND_HALF_UP
+
+SEEDS = (0, 1, 2, 3, 4)
+NUM_ZERO = 1e-9
+
+K = 1.0
+TAU = 1.0
+DT = 0.005
+A = math.exp(-DT / TAU)
+T_END = 20.0
+T_DIST = 10.0
+L = 0.5
+ND = int(L / DT + 0.5)
+
+# Lesson already-printed analytic L=0.5 s pair (disclosed stand-in values).
+KU = 3.8069
+TU = 1.7106
+
+METRICS = ("overshoot", "iae", "late_abs_err", "end_offset")
+
+REGIMES = {
+    "delay_quiet": {
+        "SIG": 0.0,
+        "declared": "B_PD loses vs A_PI and vs C_Pessen on late_abs_err "
+                    "and end_offset (missing integral leaves a load-step "
+                    "offset) - keep",
+    },
+    "delay_noisy": {
+        "SIG": 0.02,
+        "declared": "B_PD loses vs A_PI and vs C_Pessen on late_abs_err "
+                    "and end_offset (missing integral leaves a load-step "
+                    "offset) - keep",
+    },
+}
+
+ARMS = ("A_PI", "B_PD", "C_Pessen")
+PAIRS = (("B_PD", "A_PI"), ("B_PD", "C_Pessen"), ("C_Pessen", "A_PI"))
+
+
+def mean_sd(xs):
+    if all(x == xs[0] for x in xs):
+        return xs[0], 0.0
+    mu = sum(xs) / len(xs)
+    return mu, math.sqrt(sum((x - mu) ** 2 for x in xs) / (len(xs) - 1))
+
+
+def num(x):
+    """Half-up rounding; tiny non-zero values in scientific form."""
+    if x != 0.0 and abs(x) < 5e-4:
+        return format(Decimal(repr(x)), ".3e")
+    s = format(Decimal(repr(x)), ".4f")
+    return "0.0000" if s == "-0.0000" else s
+
+
+def sign_note(diffs, m):
+    n = len(diffs)
+    opp = sum(1 for d in diffs if d * m < 0)
+    zero = sum(1 for d in diffs if d == 0)
+    if opp == 0 and zero == 0:
+        return f"same sign on all {n} seeds"
+    if opp == 0:
+        return f"no seed has the opposite sign, {zero} of {n} equal"
+    note = f"{opp} of {n} seeds {'has' if opp == 1 else 'have'} the opposite sign"
+    return note + (f", {zero} of {n} equal" if zero else "")
+
+
+def fmt_pair(m, s):
+    return f"{num(m)}+-{num(s)}"
+
+
+def verdict(xa, xb):
+    diffs = [a - b for a, b in zip(xa, xb)]
+    if all(d == 0.0 for d in diffs):
+        return "0.0000+-0.0000: tie: identical on every seed"
+    m, s = mean_sd(diffs)
+    if abs(m) < NUM_ZERO and s < NUM_ZERO:
+        return f"{fmt_pair(m, s)}: numerically zero (floating-point residue), effectively a tie"
+    if abs(m) <= s:
+        label = "near-tie / small gap, within seed noise (|m| <= sd)"
+    elif abs(m) < 0.2 * min(abs(mean_sd(xa)[0]), abs(mean_sd(xb)[0])):
+        label = "small but consistent gap, not a tie (|m| > sd)"
+    else:
+        label = "clear gap, not a tie (|m| > sd)"
+    return f"{fmt_pair(m, s)}: {label}; {sign_note(diffs, m)}"
+
+
+def official_gains():
+    """Official unused-row gains from analytic Ku, Tu (ASCII print)."""
+    pi_kp = 0.45 * KU
+    pi_ti = (5.0 / 6.0) * TU
+    pi_ki = 0.54 * KU / TU
+    pd_kp = 0.8 * KU
+    pd_td = 0.125 * TU
+    pd_kd = 0.10 * KU * TU
+    pe_kp = 0.7 * KU
+    pe_ti = 0.4 * TU
+    pe_td = 0.15 * TU
+    pe_ki = 1.75 * KU / TU
+    pe_kd = 0.105 * KU * TU
+    return {
+        "A_PI": {"kp": pi_kp, "ti": pi_ti, "td": None, "ki": pi_ki, "kd": None},
+        "B_PD": {"kp": pd_kp, "ti": None, "td": pd_td, "ki": None, "kd": pd_kd},
+        "C_Pessen": {
+            "kp": pe_kp, "ti": pe_ti, "td": pe_td, "ki": pe_ki, "kd": pe_kd,
+        },
+    }
+
+
+def simulate(kp, ti=None, td=None, r=1.0, d_amp=0.0, noise=None,
+             t_end=T_END, t_dist=T_DIST, tf_div=10.0):
+    n = int(t_end / DT + 0.5) + 1
+    x = 0.0
+    integ = 0.0
+    yf = 0.0
+    u_hist = []
+    xs = []
+    unstable = False
+    tf = None if td is None else td / tf_div
+    for k in range(n):
+        t = k * DT
+        y_meas = x if noise is None else x + noise[k]
+        e = r - y_meas
+        if td is None:
+            d_term = 0.0
+        elif k == 0:
+            yf = y_meas
+            d_term = 0.0
+        else:
+            alpha = math.exp(-DT / tf)
+            yf_new = alpha * yf + (1.0 - alpha) * y_meas
+            d_term = -(yf_new - yf) / DT
+            yf = yf_new
+        if ti is None and td is None:
+            u = kp * e
+        elif ti is None:
+            u = kp * (e + td * d_term)
+        elif td is None:
+            u = kp * (e + integ / ti)
+        else:
+            u = kp * (e + integ / ti + td * d_term)
+        ud = u_hist[k - ND] if k >= ND else 0.0
+        dd = d_amp if t >= t_dist else 0.0
+        xs.append(x)
+        u_hist.append(u)
+        if ti is not None:
+            integ += DT * e
+        x_next = A * x + K * (1.0 - A) * (ud + dd)
+        if not math.isfinite(x_next) or abs(x_next) > 1.0e9:
+            unstable = True
+            x = 1.0e9 if x_next >= 0.0 else -1.0e9
+            break
+        x = x_next
+    if len(xs) < n:
+        xs.extend([x] * (n - len(xs)))
+    return {"y_true": xs, "unstable": unstable}
+
+
+def metrics_from(xs):
+    i10 = int(T_DIST / DT + 0.5)
+    # Overshoot on the setpoint response before the load step.
+    overshoot = max(0.0, max(xs[: i10 + 1]) - 1.0) * 100.0
+    iae = DT * sum(abs(1.0 - y) for y in xs)
+    # Late absolute error after the load: mean |e| on t in [18, 20].
+    i18 = int(18.0 / DT + 0.5)
+    late = xs[i18:]
+    late_abs_err = sum(abs(1.0 - y) for y in late) / len(late)
+    end_offset = abs(1.0 - xs[-1])
+    stable = all(abs(y) < 10.0 for y in xs)
+    return {
+        "overshoot": overshoot,
+        "iae": iae,
+        "late_abs_err": late_abs_err,
+        "end_offset": end_offset,
+        "stable": stable,
+    }
+
+
+def build_crn():
+    crn = {}
+    n = int(T_END / DT + 0.5) + 1
+    for regime, cfg in REGIMES.items():
+        for seed in SEEDS:
+            rng = random.Random(f"{regime}/{seed}")
+            d_amp = rng.uniform(0.2, 0.4)
+            noise = [rng.gauss(0.0, cfg["SIG"]) for _ in range(n)] if cfg["SIG"] > 0.0 else None
+            crn[(regime, seed)] = {"d_amp": d_amp, "noise": noise}
+    return crn
+
+
+def run_gains(crn, regime, gains):
+    res = {arm: {m: [] for m in METRICS} for arm in gains}
+    events = []
+    for seed in SEEDS:
+        draw = crn[(regime, seed)]
+        for arm, g in gains.items():
+            out = simulate(
+                g["kp"], ti=g["ti"], td=g["td"],
+                d_amp=draw["d_amp"], noise=draw["noise"],
+            )
+            met = metrics_from(out["y_true"])
+            if out["unstable"] or not met["stable"]:
+                events.append(f"{regime}/{seed}/{arm}: unstable")
+            for m in METRICS:
+                res[arm][m].append(met[m])
+    return res, events
+
+
+def report(regime, gains, res, events):
+    cfg = REGIMES[regime]
+    print(f"{regime}:")
+    print(f"  declared: {cfg['declared']}")
+    for arm in ARMS:
+        g = gains[arm]
+        parts = [f"Kp={num(g['kp'])}"]
+        if g["ti"] is not None:
+            parts.append(f"Ti={num(g['ti'])}")
+        else:
+            parts.append("Ti absent")
+        if g["td"] is not None:
+            parts.append(f"Td={num(g['td'])}")
+        else:
+            parts.append("Td absent")
+        if g["ki"] is not None:
+            parts.append(f"Ki={num(g['ki'])}")
+        if g["kd"] is not None:
+            parts.append(f"Kd={num(g['kd'])}")
+        print(f"  {arm} gains: {', '.join(parts)}")
+    for arm in ARMS:
+        line = f"  {arm}"
+        for m in METRICS:
+            mu, sd = mean_sd(res[arm][m])
+            line += f" {m} {fmt_pair(mu, sd)}"
+        print(line)
+    for left, right in PAIRS:
+        for m in ("late_abs_err", "end_offset", "iae", "overshoot"):
+            print(f"  paired {left}-{right} {m}: "
+                  f"{verdict(res[left][m], res[right][m])}")
+    if events:
+        for e in events:
+            print(f"  event: {e}")
+
+
+def main():
+    print("Ziegler-Nichols leftover-row toy: official PI / PD / Pessen "
+          "Integral Rule on a first-order-plus-dead-time plant")
+    print("deterministic discrete linear stand-in, not a physical joint; "
+          "real plant / hardware autotune / Microstar / ASME: 本页未运行")
+    print(f"model G(s) = K exp(-L s)/(TAU s + 1), K={num(K)} TAU={num(TAU)} s, "
+          f"L={num(L)} s, DT={num(DT)} s, A=exp(-DT/TAU)={num(A)}, "
+          f"ND={ND} samples of pure delay")
+    print("stable-step criterion: 0 < A < 1 for any DT > 0")
+    print("controller: PI u=Kp*(e+I/Ti); PD u=Kp*(e+Td*D); "
+          "Pessen u=Kp*(e+I/Ti+Td*D); I forward-Euler of e; "
+          "D=-dy_f/dt on Tf=Td/10; ASCII minus in this printout")
+    print(f"seeds={len(SEEDS)} T_END={num(T_END)} s setpoint step r=1 at t=0; "
+          f"load step at t={num(T_DIST)} s with d uniform(0.2, 0.4)")
+    print("Regimes and parameters were written before the first run")
+    print("already_taught_not_these_leftover_rows: classic PID / no-overshoot "
+          "/ P-only and the existing ultimate-gain toy are already taught")
+    print("cross_ref_some_overshoot: already a declared-before-run, "
+          "not-adopted alternative (Kp=Ku/3) in the ultimate-gain toy; "
+          "not re-taught here")
+    print("official_literals (house stand-ins Kp/Ku/Tu/Ti/Td/Ki/Kd; "
+          "PI Ti = 0.8̅3 Tu = (5/6) Tu, not a rounded 0.83):")
+    print("  PI:     Kp=0.45 Ku, Ti=(5/6) Tu, Ki=0.54 Ku/Tu")
+    print("  PD:     Kp=0.8 Ku, Td=0.125 Tu, Kd=0.10 Ku Tu")
+    print("  Pessen: Kp=0.7 Ku, Ti=0.4 Tu, Td=0.15 Tu, "
+          "Ki=1.75 Ku/Tu, Kd=0.105 Ku Tu")
+    print("  also Ki=Kp/Ti and Kd=Kp Td (article identities)")
+    # Labelled 手算 / hand-calc printouts use the brief's exact decimal figures
+    # (known before the first run). Simulation still uses full float ratios.
+    print("hand_calc analytic L=0.5 Ku=3.8069 Tu=1.7106 "
+          "(lesson already-printed phase-crossover pair)")
+    gains = official_gains()
+    print("hand_calc PI: Kp=0.45*3.8069=1.713105, "
+          "Ti=(5/6)*1.7106=1.4255, Ki=0.54*3.8069/1.7106=1.201757")
+    print("hand_calc PD: Kp=0.8*3.8069=3.04552, "
+          "Td=0.125*1.7106=0.213825, Kd=0.10*3.8069*1.7106=0.651208")
+    print("hand_calc Pessen: Kp=0.7*3.8069=2.66483, "
+          "Ti=0.4*1.7106=0.68424, Td=0.15*1.7106=0.25659, "
+          "Ki=1.75*3.8069/1.7106=3.894584, "
+          "Kd=0.105*3.8069*1.7106=0.683769")
+    print("hand_calc identity check PI: Kp/Ti=1.713105/1.4255=1.201757 "
+          "(table Ki=1.201757)")
+    print("hand_calc identity check PD: Kp*Td=3.04552*0.213825=0.651208 "
+          "(table Kd=0.651208)")
+    print("hand_calc identity check Pessen: "
+          "Kp/Ti=2.66483/0.68424=3.894584 (table Ki=3.894584); "
+          "Kp*Td=2.66483*0.25659=0.683769 (table Kd=0.683769)")
+    crn = build_crn()
+    results = {}
+    for regime in REGIMES:
+        res, events = run_gains(crn, regime, gains)
+        results[regime] = res
+        report(regime, gains, res, events)
+    print("No winner beyond the declared expectations: PD's missing "
+          "integral leaves a load-step offset; PI and Pessen remove it, "
+          "with seed scatter")
+    print("code_change_after_first_run: comment-only — added the Chinese label 手算 in one source comment for maintainer grep; stdout numerics and arm logic unchanged")
+    print("Real plant / hardware autotune / Microstar / ASME figures: "
+          "本页未运行; Wikipedia table 以原文为准")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+
+<SimOutput source="model">
+
+```text
+Ziegler-Nichols leftover-row toy: official PI / PD / Pessen Integral Rule on a first-order-plus-dead-time plant
+deterministic discrete linear stand-in, not a physical joint; real plant / hardware autotune / Microstar / ASME: 本页未运行
+model G(s) = K exp(-L s)/(TAU s + 1), K=1.0000 TAU=1.0000 s, L=0.5000 s, DT=0.0050 s, A=exp(-DT/TAU)=0.9950, ND=100 samples of pure delay
+stable-step criterion: 0 < A < 1 for any DT > 0
+controller: PI u=Kp*(e+I/Ti); PD u=Kp*(e+Td*D); Pessen u=Kp*(e+I/Ti+Td*D); I forward-Euler of e; D=-dy_f/dt on Tf=Td/10; ASCII minus in this printout
+seeds=5 T_END=20.0000 s setpoint step r=1 at t=0; load step at t=10.0000 s with d uniform(0.2, 0.4)
+Regimes and parameters were written before the first run
+already_taught_not_these_leftover_rows: classic PID / no-overshoot / P-only and the existing ultimate-gain toy are already taught
+cross_ref_some_overshoot: already a declared-before-run, not-adopted alternative (Kp=Ku/3) in the ultimate-gain toy; not re-taught here
+official_literals (house stand-ins Kp/Ku/Tu/Ti/Td/Ki/Kd; PI Ti = 0.8̅3 Tu = (5/6) Tu, not a rounded 0.83):
+  PI:     Kp=0.45 Ku, Ti=(5/6) Tu, Ki=0.54 Ku/Tu
+  PD:     Kp=0.8 Ku, Td=0.125 Tu, Kd=0.10 Ku Tu
+  Pessen: Kp=0.7 Ku, Ti=0.4 Tu, Td=0.15 Tu, Ki=1.75 Ku/Tu, Kd=0.105 Ku Tu
+  also Ki=Kp/Ti and Kd=Kp Td (article identities)
+hand_calc analytic L=0.5 Ku=3.8069 Tu=1.7106 (lesson already-printed phase-crossover pair)
+hand_calc PI: Kp=0.45*3.8069=1.713105, Ti=(5/6)*1.7106=1.4255, Ki=0.54*3.8069/1.7106=1.201757
+hand_calc PD: Kp=0.8*3.8069=3.04552, Td=0.125*1.7106=0.213825, Kd=0.10*3.8069*1.7106=0.651208
+hand_calc Pessen: Kp=0.7*3.8069=2.66483, Ti=0.4*1.7106=0.68424, Td=0.15*1.7106=0.25659, Ki=1.75*3.8069/1.7106=3.894584, Kd=0.105*3.8069*1.7106=0.683769
+hand_calc identity check PI: Kp/Ti=1.713105/1.4255=1.201757 (table Ki=1.201757)
+hand_calc identity check PD: Kp*Td=3.04552*0.213825=0.651208 (table Kd=0.651208)
+hand_calc identity check Pessen: Kp/Ti=2.66483/0.68424=3.894584 (table Ki=3.894584); Kp*Td=2.66483*0.25659=0.683769 (table Kd=0.683769)
+delay_quiet:
+  declared: B_PD loses vs A_PI and vs C_Pessen on late_abs_err and end_offset (missing integral leaves a load-step offset) - keep
+  A_PI gains: Kp=1.7131, Ti=1.4255, Td absent, Ki=1.2018
+  B_PD gains: Kp=3.0455, Ti absent, Td=0.2138, Kd=0.6512
+  C_Pessen gains: Kp=2.6648, Ti=0.6842, Td=0.2566, Ki=3.8946, Kd=0.6838
+  A_PI overshoot 19.4990+-0.0000 iae 1.3508+-0.0506 late_abs_err 0.0008+-1.497e-4 end_offset 4.195e-4+-7.685e-5
+  B_PD overshoot 22.6713+-0.0000 iae 4.6838+-0.1503 late_abs_err 0.1639+-0.0152 end_offset 0.1613+-0.0135
+  C_Pessen overshoot 66.0187+-0.0000 iae 1.4699+-0.0230 late_abs_err 2.536e-4+-4.670e-5 end_offset 2.097e-5+-5.218e-6
+  paired B_PD-A_PI late_abs_err: 0.1631+-0.0153: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-A_PI end_offset: 0.1608+-0.0136: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-A_PI iae: 3.3330+-0.2009: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-A_PI overshoot: 3.1724+-0.0000: small but consistent gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-C_Pessen late_abs_err: 0.1636+-0.0152: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-C_Pessen end_offset: 0.1612+-0.0135: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-C_Pessen iae: 3.2138+-0.1733: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-C_Pessen overshoot: -43.3474+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired C_Pessen-A_PI late_abs_err: -0.0006+-1.030e-4: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired C_Pessen-A_PI end_offset: -3.985e-4+-7.163e-5: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired C_Pessen-A_PI iae: 0.1192+-0.0276: small but consistent gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired C_Pessen-A_PI overshoot: 46.5197+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+delay_noisy:
+  declared: B_PD loses vs A_PI and vs C_Pessen on late_abs_err and end_offset (missing integral leaves a load-step offset) - keep
+  A_PI gains: Kp=1.7131, Ti=1.4255, Td absent, Ki=1.2018
+  B_PD gains: Kp=3.0455, Ti absent, Td=0.2138, Kd=0.6512
+  C_Pessen gains: Kp=2.6648, Ti=0.6842, Td=0.2566, Ki=3.8946, Kd=0.6838
+  A_PI overshoot 19.5005+-0.2775 iae 1.2813+-0.0266 late_abs_err 0.0011+-3.706e-4 end_offset 0.0016+-0.0014
+  B_PD overshoot 22.9687+-0.6226 iae 4.9036+-0.0843 late_abs_err 0.1864+-0.0091 end_offset 0.1786+-0.0145
+  C_Pessen overshoot 66.4238+-0.4641 iae 1.4704+-0.0254 late_abs_err 0.0048+-0.0006 end_offset 0.0047+-0.0032
+  paired B_PD-A_PI late_abs_err: 0.1853+-0.0092: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-A_PI end_offset: 0.1770+-0.0145: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-A_PI iae: 3.6223+-0.1101: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-A_PI overshoot: 3.4682+-0.3832: small but consistent gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-C_Pessen late_abs_err: 0.1816+-0.0095: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-C_Pessen end_offset: 0.1739+-0.0145: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-C_Pessen iae: 3.4332+-0.1089: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-C_Pessen overshoot: -43.4551+-0.3231: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired C_Pessen-A_PI late_abs_err: 0.0037+-4.017e-4: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired C_Pessen-A_PI end_offset: 0.0031+-0.0029: clear gap, not a tie (|m| > sd); 1 of 5 seeds has the opposite sign
+  paired C_Pessen-A_PI iae: 0.1891+-0.0139: small but consistent gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired C_Pessen-A_PI overshoot: 46.9233+-0.2146: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+No winner beyond the declared expectations: PD's missing integral leaves a load-step offset; PI and Pessen remove it, with seed scatter
+code_change_after_first_run: comment-only — added the Chinese label 手算 in one source comment for maintainer grep; stdout numerics and arm logic unchanged
+Real plant / hardware autotune / Microstar / ASME figures: 本页未运行; Wikipedia table 以原文为准
+```
+
+</SimOutput>
+
+### Read the regimes
+
+How the labels are used on this page, in this order: **tie: identical on every seed** only when the paired per-seed difference is exactly zero on every seed; **numerically zero (floating-point residue), effectively a tie** when `|paired mean|` and its sd are both below 1e-9; **near-tie / small gap, within seed noise** when `|paired mean| ≤ sd`; otherwise a **consistent** gap (`|paired mean| > sd`), called **small** if `|m|` is under 20 % of the smaller arm mean and **clear** otherwise. Every consistent line carries a same-sign count over the 5 seeds. Paired differences are B−A, B−C and C−A (ASCII `B_PD-A_PI` etc. in the printout).
+
+- **delay_quiet.** PD's late absolute error is 0.1639±0.0152 against 0.0008±1.497e-4 for PI and 2.536e-4±4.670e-5 for Pessen: paired B−A `late_abs_err` 0.1631±0.0153 and B−C 0.1636±0.0152, both **clear**, same sign on all 5 seeds. End offset repeats the loss (B−A 0.1608±0.0136, B−C 0.1612±0.0135, clear, 5/5). The declaration **held** and is **kept**. Pessen overshoots 66.0187±0.0000 % against PI's 19.4990±0.0000 % (C−A overshoot 46.5197±0.0000, clear) — a more aggressive integral/derivative mix, not a reason to retune the official ratios.
+- **delay_noisy.** The same plant with 0.02 measurement noise. PD again loses clearly on late error and offset (B−A `late_abs_err` 0.1853±0.0092, B−A `end_offset` 0.1770±0.0145, both clear, 5/5; same pattern versus Pessen). The declaration **held** and is **kept**.
+
+**Declared expectations that did not hold.** None on the pre-declared PD load-offset loss.
+
+**Code change after the first run.** One comment-only edit after the accepted first run: the source gained the Chinese label `手算` in one comment for maintainer grep. Arm logic, official ratios, seeds and printed numerics were not retuned; the `expected/` file was regenerated only for the disclosure line.
+
+**Choices made after seeing results.** None. The plant, noise levels, official ratios, metrics and the PD load-offset declaration were written before the first run and run on the same seeds. No alternative replaced the defaults.
+
+The page **does not declare a universal winner** among PI, PD and Pessen. PD's missing integral leaves a load-step offset; PI and Pessen remove it, with seed scatter. Classic / no-overshoot / P-only remain the already-taught arms on the existing ultimate-gain toy. A real plant and a hardware autotune: **本页未运行**.
+
+**180-minute work plan:** 30+30+40+50+30=180. 30 min rematch the official PI / PD / Pessen table cells and the overline typography; 30 min write the en cross-refs against the already-taught classic / no-overshoot / P-only arms; 40 min run the leftover-row toy and read the two regimes; 50 min, with the printout fixed, check the labelled hand calculations and the kept PD load-offset loss without retuning; 30 min the exercises.
+
+### Exercises
+
+1. From the printed hand calc, confirm `Kp = 0.45 × 3.8069 = 1.713105` and `Ti = (5/6) × 1.7106 = 1.4255` for the PI row, and that `Kp / Ti` matches the table `Ki = 1.201757`.
+2. Show from the printout that B_PD loses to A_PI and to C_Pessen on `late_abs_err` and `end_offset` in both regimes, with the same sign on all 5 seeds.
+3. Explain why PD cannot remove a constant load offset while PI and Pessen can, using the missing integral only — without treating that as a reason to change the official ratios.
+4. Cross-check that the existing ultimate-gain toy still prints classic / no-overshoot / P-only and that this leftover-row toy does not re-teach those arms.
+5. Before any real plant (本页未运行), write down when you would pick a PI row versus a full PID / Pessen row from the same `Ku`, `Tu` table.
+
 <Summary>
 
 **Key points**
@@ -2420,6 +2899,7 @@ The page **does not declare a universal winner**. Classic ZN buys speed and load
 - Notch: on the joint with `zr = 0.05` PID alone and lead–lag diverge on 5 of 5 seeds while PID + notch stays stable (PM 38.3°, GM 2.03 dB); on the rigid and `zr = 0.3` joints the notch **loses** ISE with a clear gap (paired 5.5960±1.4179 and 27.4063±6.9473, same sign on all 5 seeds), and a notch 30 % off the mode loses everywhere — a synthetic model, not a bench run.
 - 2DOF setpoint weighting: with `b = 0.5` and `c = 0` the same loop loses all overshoot on large setpoint steps (paired −19.2551±0.0001 %, same sign on all 5 seeds) but rises 132 ms slower, its load-step ISE is numerically zero against plain PID, and with `b = 0.1` and a slow integral it loses clearly on rise time — a synthetic model, not a bench run.
 - Ziegler–Nichols: P alone is raised to the ultimate gain Ku (3.7913 identified, 3.8069 by hand at a 0.5 s delay) and the table sets the gains; in the synthetic toy classic ZN overshoots clearly more than the no-overshoot row on the delayed plant (paired −30.9996±0.0000 %) yet keeps the lower iae on every regime, the declared iae near-tie and iae loss did not hold, and P only keeps an offset — a synthetic model, not a bench run.
+- This page already cited the Ziegler–Nichols method article and already taught classic / no-overshoot / P-only from Ku and Tu; it now also states the official unused table rows PI (`0.45 Ku`, `0.8̅3 Tu` = `5/6 Tu`, `Ki = 0.54 Ku/Tu`), PD (`0.8 Ku`, `0.125 Tu`, `Kd = 0.10 Ku Tu`), and Pessen Integral Rule (`0.7 Ku`, `0.4 Tu`, `0.15 Tu`, `Ki = 1.75 Ku/Tu`, `Kd = 0.105 Ku Tu`), with a synthetic leftover-row toy that keeps PD's pre-declared load-offset loss — not those already-taught arms, and not a bench run.
 
 
 **Common mistakes**

@@ -1,0 +1,64 @@
+Ziegler-Nichols leftover-row toy: official PI / PD / Pessen Integral Rule on a first-order-plus-dead-time plant
+deterministic discrete linear stand-in, not a physical joint; real plant / hardware autotune / Microstar / ASME: 本页未运行
+model G(s) = K exp(-L s)/(TAU s + 1), K=1.0000 TAU=1.0000 s, L=0.5000 s, DT=0.0050 s, A=exp(-DT/TAU)=0.9950, ND=100 samples of pure delay
+stable-step criterion: 0 < A < 1 for any DT > 0
+controller: PI u=Kp*(e+I/Ti); PD u=Kp*(e+Td*D); Pessen u=Kp*(e+I/Ti+Td*D); I forward-Euler of e; D=-dy_f/dt on Tf=Td/10; ASCII minus in this printout
+seeds=5 T_END=20.0000 s setpoint step r=1 at t=0; load step at t=10.0000 s with d uniform(0.2, 0.4)
+Regimes and parameters were written before the first run
+already_taught_not_these_leftover_rows: classic PID / no-overshoot / P-only and the existing ultimate-gain toy are already taught
+cross_ref_some_overshoot: already a declared-before-run, not-adopted alternative (Kp=Ku/3) in the ultimate-gain toy; not re-taught here
+official_literals (house stand-ins Kp/Ku/Tu/Ti/Td/Ki/Kd; PI Ti = 0.8̅3 Tu = (5/6) Tu, not a rounded 0.83):
+  PI:     Kp=0.45 Ku, Ti=(5/6) Tu, Ki=0.54 Ku/Tu
+  PD:     Kp=0.8 Ku, Td=0.125 Tu, Kd=0.10 Ku Tu
+  Pessen: Kp=0.7 Ku, Ti=0.4 Tu, Td=0.15 Tu, Ki=1.75 Ku/Tu, Kd=0.105 Ku Tu
+  also Ki=Kp/Ti and Kd=Kp Td (article identities)
+hand_calc analytic L=0.5 Ku=3.8069 Tu=1.7106 (lesson already-printed phase-crossover pair)
+hand_calc PI: Kp=0.45*3.8069=1.713105, Ti=(5/6)*1.7106=1.4255, Ki=0.54*3.8069/1.7106=1.201757
+hand_calc PD: Kp=0.8*3.8069=3.04552, Td=0.125*1.7106=0.213825, Kd=0.10*3.8069*1.7106=0.651208
+hand_calc Pessen: Kp=0.7*3.8069=2.66483, Ti=0.4*1.7106=0.68424, Td=0.15*1.7106=0.25659, Ki=1.75*3.8069/1.7106=3.894584, Kd=0.105*3.8069*1.7106=0.683769
+hand_calc identity check PI: Kp/Ti=1.713105/1.4255=1.201757 (table Ki=1.201757)
+hand_calc identity check PD: Kp*Td=3.04552*0.213825=0.651208 (table Kd=0.651208)
+hand_calc identity check Pessen: Kp/Ti=2.66483/0.68424=3.894584 (table Ki=3.894584); Kp*Td=2.66483*0.25659=0.683769 (table Kd=0.683769)
+delay_quiet:
+  declared: B_PD loses vs A_PI and vs C_Pessen on late_abs_err and end_offset (missing integral leaves a load-step offset) - keep
+  A_PI gains: Kp=1.7131, Ti=1.4255, Td absent, Ki=1.2018
+  B_PD gains: Kp=3.0455, Ti absent, Td=0.2138, Kd=0.6512
+  C_Pessen gains: Kp=2.6648, Ti=0.6842, Td=0.2566, Ki=3.8946, Kd=0.6838
+  A_PI overshoot 19.4990+-0.0000 iae 1.3508+-0.0506 late_abs_err 0.0008+-1.497e-4 end_offset 4.195e-4+-7.685e-5
+  B_PD overshoot 22.6713+-0.0000 iae 4.6838+-0.1503 late_abs_err 0.1639+-0.0152 end_offset 0.1613+-0.0135
+  C_Pessen overshoot 66.0187+-0.0000 iae 1.4699+-0.0230 late_abs_err 2.536e-4+-4.670e-5 end_offset 2.097e-5+-5.218e-6
+  paired B_PD-A_PI late_abs_err: 0.1631+-0.0153: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-A_PI end_offset: 0.1608+-0.0136: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-A_PI iae: 3.3330+-0.2009: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-A_PI overshoot: 3.1724+-0.0000: small but consistent gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-C_Pessen late_abs_err: 0.1636+-0.0152: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-C_Pessen end_offset: 0.1612+-0.0135: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-C_Pessen iae: 3.2138+-0.1733: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-C_Pessen overshoot: -43.3474+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired C_Pessen-A_PI late_abs_err: -0.0006+-1.030e-4: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired C_Pessen-A_PI end_offset: -3.985e-4+-7.163e-5: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired C_Pessen-A_PI iae: 0.1192+-0.0276: small but consistent gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired C_Pessen-A_PI overshoot: 46.5197+-0.0000: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+delay_noisy:
+  declared: B_PD loses vs A_PI and vs C_Pessen on late_abs_err and end_offset (missing integral leaves a load-step offset) - keep
+  A_PI gains: Kp=1.7131, Ti=1.4255, Td absent, Ki=1.2018
+  B_PD gains: Kp=3.0455, Ti absent, Td=0.2138, Kd=0.6512
+  C_Pessen gains: Kp=2.6648, Ti=0.6842, Td=0.2566, Ki=3.8946, Kd=0.6838
+  A_PI overshoot 19.5005+-0.2775 iae 1.2813+-0.0266 late_abs_err 0.0011+-3.706e-4 end_offset 0.0016+-0.0014
+  B_PD overshoot 22.9687+-0.6226 iae 4.9036+-0.0843 late_abs_err 0.1864+-0.0091 end_offset 0.1786+-0.0145
+  C_Pessen overshoot 66.4238+-0.4641 iae 1.4704+-0.0254 late_abs_err 0.0048+-0.0006 end_offset 0.0047+-0.0032
+  paired B_PD-A_PI late_abs_err: 0.1853+-0.0092: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-A_PI end_offset: 0.1770+-0.0145: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-A_PI iae: 3.6223+-0.1101: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-A_PI overshoot: 3.4682+-0.3832: small but consistent gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-C_Pessen late_abs_err: 0.1816+-0.0095: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-C_Pessen end_offset: 0.1739+-0.0145: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-C_Pessen iae: 3.4332+-0.1089: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired B_PD-C_Pessen overshoot: -43.4551+-0.3231: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired C_Pessen-A_PI late_abs_err: 0.0037+-4.017e-4: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired C_Pessen-A_PI end_offset: 0.0031+-0.0029: clear gap, not a tie (|m| > sd); 1 of 5 seeds has the opposite sign
+  paired C_Pessen-A_PI iae: 0.1891+-0.0139: small but consistent gap, not a tie (|m| > sd); same sign on all 5 seeds
+  paired C_Pessen-A_PI overshoot: 46.9233+-0.2146: clear gap, not a tie (|m| > sd); same sign on all 5 seeds
+No winner beyond the declared expectations: PD's missing integral leaves a load-step offset; PI and Pessen remove it, with seed scatter
+code_change_after_first_run: comment-only — added the Chinese label 手算 in one source comment for maintainer grep; stdout numerics and arm logic unchanged
+Real plant / hardware autotune / Microstar / ASME figures: 本页未运行; Wikipedia table 以原文为准
