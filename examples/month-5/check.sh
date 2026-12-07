@@ -36,6 +36,7 @@ check scurve_jerk_limit_toy.txt "$PY" "$M5/moveit-pick-place/scurve_jerk_limit_t
 check pilz_lin_vs_ptp_path_toy.txt "$PY" "$M5/moveit-pick-place/pilz_lin_vs_ptp_path_toy.py"
 
 check rolling_vs_global_shutter_toy.txt "$PY" "$M5/camera-calibration/rolling_vs_global_shutter_toy.py"
+check opencv_stereo_matcher_defaults_toy.txt "$PY" "$M5/camera-calibration/opencv_stereo_matcher_defaults_toy.py"
 
 check lqg_kalman_lqr_separation_toy.txt "$PY" "$M5/state-space-lqr/lqg_kalman_lqr_separation_toy.py"
 check nyquist_stability_criterion_toy.txt "$PY" "$M5/control-modelling/nyquist_stability_criterion_toy.py"
