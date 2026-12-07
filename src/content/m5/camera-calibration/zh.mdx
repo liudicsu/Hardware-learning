@@ -1289,6 +1289,346 @@ Real camera / rolling-shutter lab: 本页未运行; Wikipedia Rolling shutter st
 4. 考虑卷帘的估计器在 fast 情形下相对 A 数值上为零。举出一种会让它的直线拟合留下偏差的运动，并说明它需要换成什么。
 5. 在任何真实相机之前（本页未运行），说明你会怎样在卷帘快门传感器上采集标定图，使标定板在读出期间实际上静止，以及怎样检查它确实静止。
 
+## 官方 OpenCV StereoBM / StereoSGBM 默认与 Aloe 深度换算
+
+<Resource id="opencv-stereo-depth-source" />
+
+本页已经引用 <Resource id="opencv-stereo-depth-source" />（OpenCV `4.x` 分支上的双目深度教程原始 markdown），并且已经讲过等价三角形关系 `d = fB/z`、局部线性化 `σ_z ≈ (z²/(fB)) σ_d`、合成深度-σ 玩具里的课程量化网格，以及合成的 `stereo_depth_sigma_toy`。那些已经讲过的内容不作为新内容。已有的双目 / 八点法 / 卷帘快门小节、它们的工作计划、玩具和 expected 文件保持原样。
+
+本节新增的是官方 StereoBM / StereoSGBM 的 `create()` 默认、16 位定点视差 `/16` 规则、Aloe 深度换算常数，以及 BM↔SGBM 的 `speckleRange` 量纲警告，作为该已引用原始 markdown 的**教程数字**。真实双目相机、OpenCV `StereoBM.compute` / `StereoSGBM.compute` 以及 Middlebury Aloe 图像：本页未运行。以原文为准。
+
+### 官方 StereoBM create() 默认
+
+钉住的 markdown 上的官方示例 create：
+
+```python
+stereo = cv.StereoBM.create(numDisparities=112, blockSize=15)
+```
+
+- `numDisparities` 是像素单位的搜索范围，必须是 16 的倍数，并且要覆盖场景中最大视差（about 106 for the Aloe pair；对本 pair 大约是 106）。
+- `blockSize` 是奇数窗口，范围 5 到 255。
+- `setMinDisparity` 默认是 0。
+- StereoBM 把 speckle range 直接和按 16 缩放的定点视差比较，所以 `setSpeckleRange(32)` 允许 2 个像素的差。
+
+不要把更薄的 docs.opencv.org StereoBM 示例里那种 16 宽搜索范围配 15 像素窗口，或 C++ API create 默认那种从零搜索范围和 21 像素窗口起的写法，当成这里引用的原始 markdown 契约来教。
+
+### 官方 StereoSGBM create() 默认
+
+钉住的 markdown 上的官方片段字面量使用 `block = 5`，并在 `create()` 里写 cn=1 形式：
+
+```python
+block = 5
+stereo = cv.StereoSGBM.create(minDisparity=0, numDisparities=112, blockSize=block,
+                              P1=8 * block**2, P2=32 * block**2,
+                              disp12MaxDiff=1, uniquenessRatio=10,
+                              speckleWindowSize=100, speckleRange=2)
+```
+
+教程还给出通道相关的合理取值公式 `8 * cn * blockSize**2` 与 `32 * cn * blockSize**2`。两套都要教，不要把 cn 公式和 cn=1 片段混成一套。片段的标注手算：`P1 = 8 × 5² = 200`，`P2 = 32 × 5² = 800`（课文用 U+2212 / × / ²；玩具打印 ASCII）。
+
+- SGBM 的 `blockSize` 为奇数，通常 3 到 11；`blockSize=1` 匹配单像素。
+- `disp12MaxDiff`：StereoSGBM 总是做左右一致性检查，并把非正值当成 1；只有 StereoBM 能用负值关掉它。
+- `uniquenessRatio=10` 是 `create()` 调用里的整数；教程用文字把裕量描述成 percent。若本站叙述写出百分号，`%` 前留空格；那种本站空格不是官方排印。
+- Speckle：StereoSGBM 在内部把 `speckleRange` 乘以 16，所以它按像素给——`speckleRange=2` 允许 2 个像素的差。**不要**把这个值抄到 StereoBM 的 `setSpeckleRange`，在那里 2 表示 1/8 像素。BM 侧标注手算：`32 / 16 = 2`。
+- mode：`STEREO_SGBM_MODE_SGBM`（5 条路径，默认）、`STEREO_SGBM_MODE_HH`（8 条路径），或更快的 `STEREO_SGBM_MODE_SGBM_3WAY`。
+
+在本 pair 上，StereoSGBM 比 StereoBM「roughly ten times slower」。
+
+### 定点视差与 Aloe 深度换算
+
+两个匹配器都返回带 4 个小数位的 16 位定点视差，所以要除以 16 才得到像素视差。无效像素是 `(minDisparity − 1) * 16`，在 `minDisparity=0` 时除以 16 之后是 −1。
+
+官方 Aloe 数学写作 <Formula label="Aloe depth">{"Z = f B / (d + d_{offs})"}</Formula>。全尺寸常数是 <Formula label="Aloe full-size f">{"f = 3740"}</Formula> 像素、<Formula label="Aloe full-size B">{"B = 160"}</Formula> mm 与 <Formula label="Aloe full-size d_offs">{"d_{offs} = 270"}</Formula> 像素。教程代码片段使用 `doffs`，并在 `pyrDown` 之后打印 `B = 0.160`、`f = 3740 / 2`、`doffs = 270 / 2`。正文里的 `d_offs` 只是对官方下标写法的披露替身。标注手算：`f = 3740 / 2 = 1870`，`doffs = 270 / 2 = 135`。对本 pair，零视差并不是无穷远点。
+
+仅交叉引用：已经讲过的 `d = fB/z` / `σ_z` 与课程量化网格**不是**这里的匹配器定点格式，也不能替换这些契约。
+
+### 标准库玩具：打印官方匹配器契约
+
+`opencv_stereo_matcher_defaults_toy.py` **只用标准库**。它打印官方 StereoBM / StereoSGBM 的 create() 字面量、关键参数契约（含定点 `/16`、无效哨兵、Aloe 常数、减半值、BM 的 `setSpeckleRange(32)≡2 px`、SGBM 的 `speckleRange=2` 量纲陷阱，以及 “roughly ten times slower”）、标注手算，以及一行提醒：已经讲过的 `d = fB/z` / `σ_z` 与课程量化网格不是这些匹配器契约。它还跑一个小的**合成**一维覆盖情形（披露的替身，不是 OpenCV 二进制）：搜索范围 112 覆盖声明的最大视差 ≈106，而过小的范围 64 在每个种子上都覆盖失败（预先声明，保留）。期望输出由 `examples/month-5/check.sh` 比对。真实双目 / OpenCV 匹配器 / Aloe 图像：本页未运行。以原文为准。
+
+```bash
+cd ~/Hardware-learning/examples/month-5/camera-calibration
+python3 opencv_stereo_matcher_defaults_toy.py
+```
+
+<CodeSource path="examples/month-5/camera-calibration/opencv_stereo_matcher_defaults_toy.py" />
+
+```python
+#!/usr/bin/env python3
+"""Official OpenCV StereoBM / StereoSGBM create() defaults and Aloe constants.
+
+stdlib only. No OpenCV StereoBM.compute / StereoSGBM.compute, no Middlebury
+Aloe images, no real stereo cameras. Official create() literals, fixed-point
+/16, Aloe f / B / doffs, and the BM↔SGBM speckleRange scale warning are
+tutorial figures from the already-cited raw markdown, not a matcher run.
+Already-taught d = fB/z / σ_z and the lesson-defined quantization grid are
+not these matcher contracts.
+本页未运行. 以原文为准.
+"""
+
+from __future__ import annotations
+
+import random
+
+WORK_PLAN = "30+30+40+50+30=180"
+
+# Official first-run stamp (Asia/Shanghai). Do not retune after this run.
+FIRST_RUN = ""'2026-12-07 09:20:36 Asia/Shanghai'""
+
+# Official StereoBM example create() literals from the pinned tutorial.
+BM_CREATE = "cv.StereoBM.create(numDisparities=112, blockSize=15)"
+BM_NUM_DISPARITIES = 112
+BM_BLOCK_SIZE = 15
+BM_MIN_DISPARITY_DEFAULT = 0
+# About 106 for the Aloe pair; numDisparities is a multiple of 16.
+ALOE_ABOUT_MAX_DISPARITY = 106
+# StereoBM compares speckle range with fixed-point disparity scaled by 16.
+BM_SPECKLE_RANGE_SET = 32
+BM_SPECKLE_RANGE_PIXELS = BM_SPECKLE_RANGE_SET // 16  # 2
+
+# Official StereoSGBM snippet literals (cn=1 form in the create call).
+SGBM_BLOCK = 5
+SGBM_CREATE = (
+    "cv.StereoSGBM.create(minDisparity=0, numDisparities=112, blockSize=block, "
+    "P1=8 * block**2, P2=32 * block**2, disp12MaxDiff=1, uniquenessRatio=10, "
+    "speckleWindowSize=100, speckleRange=2)"
+)
+# cn formulas (reasonable values); the snippet uses cn=1.
+P1_CN_FORMULA = "8 * cn * blockSize**2"
+P2_CN_FORMULA = "32 * cn * blockSize**2"
+# Labelled hand calcs for cn=1, block=5 (ASCII minus / ASCII arithmetic).
+P1_HAND = 8 * SGBM_BLOCK ** 2  # 200
+P2_HAND = 32 * SGBM_BLOCK ** 2  # 800
+SGBM_SPECKLE_RANGE = 2  # pixels; SGBM multiplies by 16 internally
+SGBM_UNIQUENESS_RATIO = 10  # integer in create(); margin described in percent in words
+SGBM_DISP12_MAX_DIFF = 1
+SGBM_SPECKLE_WINDOW = 100
+
+# Fixed-point disparity: 16-bit with 4 fractional bits.
+FIXED_POINT_DIVISOR = 16
+INVALID_SENTINEL_FIXED = (BM_MIN_DISPARITY_DEFAULT - 1) * FIXED_POINT_DIVISOR  # -16
+INVALID_AFTER_DIV = INVALID_SENTINEL_FIXED / FIXED_POINT_DIVISOR  # -1.0
+
+# Official full-size Aloe constants; halved snippet after pyrDown.
+F_FULL = 3740
+B_MM = 160
+B_M = 0.160
+DOFFS_FULL = 270
+F_HALVED = F_FULL // 2  # 1870
+DOFFS_HALVED = DOFFS_FULL // 2  # 135
+
+# Synthetic 1-D coverage regime (disclosed stand-in, not OpenCV binaries).
+# Pre-declared: search range covering ~106 near-ties or wins coverage against
+# an undersized range; undersized arm fails coverage on every seed (kept).
+COVERAGE_SEEDS = (0, 1, 2, 3, 4)
+COVERAGE_N = 40
+COVERAGE_MAX_D = 106  # about 106 for this pair
+ARM_COVER = 112  # official numDisparities
+ARM_UNDER = 64  # undersized; does not cover 106
+
+
+def coverage_fraction(num_disparities: int, draws: list[int]) -> float:
+    """Fraction of ground-truth disparities that fall inside [0, numDisparities)."""
+    hits = sum(1 for d in draws if 0 <= d < num_disparities)
+    return hits / len(draws)
+
+
+def run_coverage() -> None:
+    print("synthetic_1d_coverage: disclosed stand-in, not OpenCV StereoBM/StereoSGBM binaries")
+    print(
+        f"coverage_setup max_d≈{COVERAGE_MAX_D} arm_cover={ARM_COVER} "
+        f"arm_under={ARM_UNDER} N={COVERAGE_N} seeds={list(COVERAGE_SEEDS)}"
+    )
+    print(
+        "predeclared: arm_cover covers ≈106 so it near-ties or wins coverage; "
+        "arm_under fails coverage on every seed (kept)"
+    )
+    under_fails = 0
+    cover_wins_or_ties = 0
+    for seed in COVERAGE_SEEDS:
+        rng = random.Random(seed)
+        # Shared draws: mostly near the Aloe-scale max, with a few smaller ones.
+        draws = [rng.randint(90, COVERAGE_MAX_D) for _ in range(COVERAGE_N // 2)]
+        draws += [rng.randint(0, 40) for _ in range(COVERAGE_N - len(draws))]
+        c_cover = coverage_fraction(ARM_COVER, draws)
+        c_under = coverage_fraction(ARM_UNDER, draws)
+        under_fail = c_under < 1.0
+        if under_fail:
+            under_fails += 1
+        if c_cover >= c_under:
+            cover_wins_or_ties += 1
+        print(
+            f"coverage_seed {seed}: cover={c_cover:.4f} under={c_under:.4f} "
+            f"under_fails_full_cover={under_fail} cover_ge_under={c_cover >= c_under}"
+        )
+    print(
+        f"coverage_summary: under_fails_on_every_seed={under_fails}/{len(COVERAGE_SEEDS)} "
+        f"cover_ge_under={cover_wins_or_ties}/{len(COVERAGE_SEEDS)} kept"
+    )
+
+
+def main() -> None:
+    print(f"work_plan {WORK_PLAN}")
+    print(f"official_first_run {FIRST_RUN}")
+    print(
+        "tutorial_figures: official StereoBM / StereoSGBM create() defaults, "
+        "fixed-point /16, Aloe f/B/doffs, and BM↔SGBM speckleRange scale warning "
+        "are tutorial figures, not a real matcher / Aloe image run"
+    )
+    print(
+        "already_taught_not_matcher_contracts: already-taught d = fB/z / σ_z "
+        "geometry and the lesson-defined quantization grid are not these matcher "
+        "contracts and must not replace them"
+    )
+    print()
+    print(f"official_StereoBM_create: {BM_CREATE}")
+    print(
+        f"official_StereoBM_contracts: numDisparities={BM_NUM_DISPARITIES} "
+        f"(multiple of 16; about {ALOE_ABOUT_MAX_DISPARITY} for the Aloe pair); "
+        f"blockSize={BM_BLOCK_SIZE} (odd, 5 to 255); "
+        f"setMinDisparity default {BM_MIN_DISPARITY_DEFAULT}"
+    )
+    print(
+        f"official_StereoBM_speckle: setSpeckleRange({BM_SPECKLE_RANGE_SET}) "
+        f"allows a difference of {BM_SPECKLE_RANGE_PIXELS} pixels "
+        f"(fixed-point scaled by 16)"
+    )
+    print()
+    print(f"official_StereoSGBM_block: block = {SGBM_BLOCK}")
+    print(f"official_StereoSGBM_create: {SGBM_CREATE}")
+    print(
+        f"official_StereoSGBM_cn_formulas: P1 = {P1_CN_FORMULA}; "
+        f"P2 = {P2_CN_FORMULA} (reasonable values; cn = channels)"
+    )
+    print(
+        f"official_StereoSGBM_cn1_snippet: P1 = 8 * block**2; P2 = 32 * block**2 "
+        f"(cn=1 form in the create() call; do not conflate with the cn formulas)"
+    )
+    print(
+        "official_StereoSGBM_blockSize: odd, typically 3 to 11; "
+        "blockSize=1 matches single pixels"
+    )
+    print(
+        f"official_StereoSGBM_disp12MaxDiff: {SGBM_DISP12_MAX_DIFF}; "
+        "SGBM treats a non-positive value as 1; only BM disables it with a negative value"
+    )
+    print(
+        f"official_StereoSGBM_uniquenessRatio: {SGBM_UNIQUENESS_RATIO} "
+        "(integer in create(); tutorial describes the margin in percent in words)"
+    )
+    print(
+        f"official_StereoSGBM_speckle: speckleWindowSize={SGBM_SPECKLE_WINDOW}, "
+        f"speckleRange={SGBM_SPECKLE_RANGE} (pixels; SGBM multiplies by 16 internally)"
+    )
+    print(
+        "official_BM_SGBM_speckleRange_footgun: do not copy SGBM speckleRange=2 "
+        "to StereoBM setSpeckleRange, where 2 would mean 1/8 pixel"
+    )
+    print(
+        "official_StereoSGBM_mode: STEREO_SGBM_MODE_SGBM (5 paths, default), "
+        "STEREO_SGBM_MODE_HH (8 paths), STEREO_SGBM_MODE_SGBM_3WAY"
+    )
+    print('official_speed: "roughly ten times slower" (StereoSGBM vs StereoBM on this pair)')
+    print()
+    print(
+        f"official_fixed_point: 16-bit with 4 fractional bits; divide by "
+        f"{FIXED_POINT_DIVISOR}; invalid (minDisparity - 1) * 16 = "
+        f"{INVALID_SENTINEL_FIXED} (= {INVALID_AFTER_DIV:g} after division when "
+        f"minDisparity={BM_MIN_DISPARITY_DEFAULT})"
+    )
+    print(
+        f"official_Aloe_full: f = {F_FULL} pixels, B = {B_MM} mm "
+        f"(snippet B = {B_M:.3f} m), d_{{offs}} = {DOFFS_FULL} pixels"
+    )
+    print(
+        f"official_Aloe_halved: f = {F_FULL} / 2 = {F_HALVED}, "
+        f"doffs = {DOFFS_FULL} / 2 = {DOFFS_HALVED}, B = {B_M:.3f}"
+    )
+    print(
+        "official_Aloe_depth: Z = f B / (d + d_{offs}); zero disparity is not "
+        "a point at infinity for this pair"
+    )
+    print()
+    print(
+        f"hand_calc 手算: P1 = 8 x {SGBM_BLOCK}^2 = {P1_HAND}; "
+        f"P2 = 32 x {SGBM_BLOCK}^2 = {P2_HAND}; "
+        f"f = {F_FULL} / 2 = {F_HALVED}; "
+        f"doffs = {DOFFS_FULL} / 2 = {DOFFS_HALVED}; "
+        f"{BM_SPECKLE_RANGE_SET} / 16 = {BM_SPECKLE_RANGE_PIXELS} "
+        "(ASCII arithmetic in this printout; lesson prose may use U+2212 / × / ²)"
+    )
+    print()
+    run_coverage()
+    print()
+    print("code_change_after_first_run: None")
+    print("以原文为准")
+    print("本页未运行")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<SimOutput source="model">
+
+```text
+work_plan 30+30+40+50+30=180
+official_first_run 2026-12-07 09:20:36 Asia/Shanghai
+tutorial_figures: official StereoBM / StereoSGBM create() defaults, fixed-point /16, Aloe f/B/doffs, and BM↔SGBM speckleRange scale warning are tutorial figures, not a real matcher / Aloe image run
+already_taught_not_matcher_contracts: already-taught d = fB/z / σ_z geometry and the lesson-defined quantization grid are not these matcher contracts and must not replace them
+
+official_StereoBM_create: cv.StereoBM.create(numDisparities=112, blockSize=15)
+official_StereoBM_contracts: numDisparities=112 (multiple of 16; about 106 for the Aloe pair); blockSize=15 (odd, 5 to 255); setMinDisparity default 0
+official_StereoBM_speckle: setSpeckleRange(32) allows a difference of 2 pixels (fixed-point scaled by 16)
+
+official_StereoSGBM_block: block = 5
+official_StereoSGBM_create: cv.StereoSGBM.create(minDisparity=0, numDisparities=112, blockSize=block, P1=8 * block**2, P2=32 * block**2, disp12MaxDiff=1, uniquenessRatio=10, speckleWindowSize=100, speckleRange=2)
+official_StereoSGBM_cn_formulas: P1 = 8 * cn * blockSize**2; P2 = 32 * cn * blockSize**2 (reasonable values; cn = channels)
+official_StereoSGBM_cn1_snippet: P1 = 8 * block**2; P2 = 32 * block**2 (cn=1 form in the create() call; do not conflate with the cn formulas)
+official_StereoSGBM_blockSize: odd, typically 3 to 11; blockSize=1 matches single pixels
+official_StereoSGBM_disp12MaxDiff: 1; SGBM treats a non-positive value as 1; only BM disables it with a negative value
+official_StereoSGBM_uniquenessRatio: 10 (integer in create(); tutorial describes the margin in percent in words)
+official_StereoSGBM_speckle: speckleWindowSize=100, speckleRange=2 (pixels; SGBM multiplies by 16 internally)
+official_BM_SGBM_speckleRange_footgun: do not copy SGBM speckleRange=2 to StereoBM setSpeckleRange, where 2 would mean 1/8 pixel
+official_StereoSGBM_mode: STEREO_SGBM_MODE_SGBM (5 paths, default), STEREO_SGBM_MODE_HH (8 paths), STEREO_SGBM_MODE_SGBM_3WAY
+official_speed: "roughly ten times slower" (StereoSGBM vs StereoBM on this pair)
+
+official_fixed_point: 16-bit with 4 fractional bits; divide by 16; invalid (minDisparity - 1) * 16 = -16 (= -1 after division when minDisparity=0)
+official_Aloe_full: f = 3740 pixels, B = 160 mm (snippet B = 0.160 m), d_{offs} = 270 pixels
+official_Aloe_halved: f = 3740 / 2 = 1870, doffs = 270 / 2 = 135, B = 0.160
+official_Aloe_depth: Z = f B / (d + d_{offs}); zero disparity is not a point at infinity for this pair
+
+hand_calc 手算: P1 = 8 x 5^2 = 200; P2 = 32 x 5^2 = 800; f = 3740 / 2 = 1870; doffs = 270 / 2 = 135; 32 / 16 = 2 (ASCII arithmetic in this printout; lesson prose may use U+2212 / × / ²)
+
+synthetic_1d_coverage: disclosed stand-in, not OpenCV StereoBM/StereoSGBM binaries
+coverage_setup max_d≈106 arm_cover=112 arm_under=64 N=40 seeds=[0, 1, 2, 3, 4]
+predeclared: arm_cover covers ≈106 so it near-ties or wins coverage; arm_under fails coverage on every seed (kept)
+coverage_seed 0: cover=1.0000 under=0.5000 under_fails_full_cover=True cover_ge_under=True
+coverage_seed 1: cover=1.0000 under=0.5000 under_fails_full_cover=True cover_ge_under=True
+coverage_seed 2: cover=1.0000 under=0.5000 under_fails_full_cover=True cover_ge_under=True
+coverage_seed 3: cover=1.0000 under=0.5000 under_fails_full_cover=True cover_ge_under=True
+coverage_seed 4: cover=1.0000 under=0.5000 under_fails_full_cover=True cover_ge_under=True
+coverage_summary: under_fails_on_every_seed=5/5 cover_ge_under=5/5 kept
+
+code_change_after_first_run: None
+以原文为准
+本页未运行
+```
+
+</SimOutput>
+
+**首次运行后的代码改动**。没有。
+
+**180 分钟安排:** 30+30+40+50+30=180。30 分钟重核钉住的原始 markdown 里 StereoBM / StereoSGBM 的 create() 字面量、定点 `/16`、Aloe 常数与 BM↔SGBM 的 `speckleRange` 量纲警告；30 分钟写本节，并交叉引用已经讲过的 `d = fB/z` / `σ_z` / 课程量化网格，但不把它们当成匹配器契约；40 分钟运行玩具，读官方契约与标注手算；50 分钟在打印固定的前提下，把官方 create() 默认和 Aloe 减半值与已经讲过的几何对照，不改数；30 分钟做练习。
+
+### 练习
+
+1. 根据打印的手算，确认 `P1 = 8 × 5² = 200` 与 `P2 = 32 × 5² = 800`，并说明它用的是哪一种 create() 形式（cn 公式还是 cn=1 片段）。
+2. 根据打印的 BM 与 SGBM speckle 行，说明为什么 StereoBM 上的 `setSpeckleRange(32)` 与 StereoSGBM 上的 `speckleRange=2` 都表示 2 个像素，以及为什么把 `2` 抄到 StereoBM 是错的。
+3. 根据打印的定点行，写出 `minDisparity=0` 时除以 16 之后的无效哨兵。
+4. 根据打印的 Aloe 行，确认 `f = 3740 / 2 = 1870` 与 `doffs = 270 / 2 = 135`，并说明为什么对本 pair 零视差不是无穷远。
+5. 在任何真实双目运行之前（本页未运行），举出一项已经讲过的事实（`d = fB/z`、`σ_z` 或课程量化网格），说明它**不能**替换这些匹配器契约。
+
 <Summary>
 
 针孔模型用 `u = fx x/z + cx` 投影；fx 是像素单位的焦距（500 px 配 3 µm 像素对应 1.5 mm 镜头）。让棋盘格角点覆盖多种视角，`calibrateCamera` 就能拟合内参、畸变及每张图的位姿。重投影误差衡量投影角点与检测角点的残差：拟合畸变后，本合成例的 RMS 从 0.702 降到 0.189 px。`solvePnP` 估计棋盘格到相机的位姿；先用 `undistortPoints` 去畸变，再用射线与已知棋盘格 / 桌面平面的交点，把像素变成三维点。常见错误包括分辨率或对焦不一致、棋盘格弯曲或只拍中央、方格尺寸单位错误、跳过去畸变，以及混淆棋盘格 / 相机坐标系。
@@ -1299,4 +1639,5 @@ Real camera / rolling-shutter lab: 本页未运行; Wikipedia Rolling shutter st
 
 卷帘快门：第 r 行在 t0 + r·Δt_row 读出，所以在共享的边缘与噪声下，静止场景与全局快门在每个种子上都打平；运动边缘则会倾斜、朴素位置估计有偏（300.0 px/s 时成对 B−A skew 4.2034±0.1754 px，5/5），读出慢四倍时输得更多（成对 C−B pos_err 6.3269±0.2589 px，5/5，保留）——这是合成的逐行扫描替身，真实相机本页未运行。
 
+本页已经引用 OpenCV 双目深度教程，并且已经讲过 `d = fB/z` / `σ_z` / 课程量化网格 / 合成深度-σ 玩具；官方 StereoBM / StereoSGBM 的 create() 默认、定点 `/16`、Aloe 的 `f`/`B`/`d_offs` 常数以及 BM↔SGBM 的 `speckleRange` 量纲警告是该来源的教程数字，不是那些已经讲过、与匹配器契约无关的内容，也不是真实 StereoBM/StereoSGBM / Aloe 运行。
 </Summary>

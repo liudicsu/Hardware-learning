@@ -1,0 +1,41 @@
+work_plan 30+30+40+50+30=180
+official_first_run 2026-12-07 09:20:36 Asia/Shanghai
+tutorial_figures: official StereoBM / StereoSGBM create() defaults, fixed-point /16, Aloe f/B/doffs, and BM↔SGBM speckleRange scale warning are tutorial figures, not a real matcher / Aloe image run
+already_taught_not_matcher_contracts: already-taught d = fB/z / σ_z geometry and the lesson-defined quantization grid are not these matcher contracts and must not replace them
+
+official_StereoBM_create: cv.StereoBM.create(numDisparities=112, blockSize=15)
+official_StereoBM_contracts: numDisparities=112 (multiple of 16; about 106 for the Aloe pair); blockSize=15 (odd, 5 to 255); setMinDisparity default 0
+official_StereoBM_speckle: setSpeckleRange(32) allows a difference of 2 pixels (fixed-point scaled by 16)
+
+official_StereoSGBM_block: block = 5
+official_StereoSGBM_create: cv.StereoSGBM.create(minDisparity=0, numDisparities=112, blockSize=block, P1=8 * block**2, P2=32 * block**2, disp12MaxDiff=1, uniquenessRatio=10, speckleWindowSize=100, speckleRange=2)
+official_StereoSGBM_cn_formulas: P1 = 8 * cn * blockSize**2; P2 = 32 * cn * blockSize**2 (reasonable values; cn = channels)
+official_StereoSGBM_cn1_snippet: P1 = 8 * block**2; P2 = 32 * block**2 (cn=1 form in the create() call; do not conflate with the cn formulas)
+official_StereoSGBM_blockSize: odd, typically 3 to 11; blockSize=1 matches single pixels
+official_StereoSGBM_disp12MaxDiff: 1; SGBM treats a non-positive value as 1; only BM disables it with a negative value
+official_StereoSGBM_uniquenessRatio: 10 (integer in create(); tutorial describes the margin in percent in words)
+official_StereoSGBM_speckle: speckleWindowSize=100, speckleRange=2 (pixels; SGBM multiplies by 16 internally)
+official_BM_SGBM_speckleRange_footgun: do not copy SGBM speckleRange=2 to StereoBM setSpeckleRange, where 2 would mean 1/8 pixel
+official_StereoSGBM_mode: STEREO_SGBM_MODE_SGBM (5 paths, default), STEREO_SGBM_MODE_HH (8 paths), STEREO_SGBM_MODE_SGBM_3WAY
+official_speed: "roughly ten times slower" (StereoSGBM vs StereoBM on this pair)
+
+official_fixed_point: 16-bit with 4 fractional bits; divide by 16; invalid (minDisparity - 1) * 16 = -16 (= -1 after division when minDisparity=0)
+official_Aloe_full: f = 3740 pixels, B = 160 mm (snippet B = 0.160 m), d_{offs} = 270 pixels
+official_Aloe_halved: f = 3740 / 2 = 1870, doffs = 270 / 2 = 135, B = 0.160
+official_Aloe_depth: Z = f B / (d + d_{offs}); zero disparity is not a point at infinity for this pair
+
+hand_calc 手算: P1 = 8 x 5^2 = 200; P2 = 32 x 5^2 = 800; f = 3740 / 2 = 1870; doffs = 270 / 2 = 135; 32 / 16 = 2 (ASCII arithmetic in this printout; lesson prose may use U+2212 / × / ²)
+
+synthetic_1d_coverage: disclosed stand-in, not OpenCV StereoBM/StereoSGBM binaries
+coverage_setup max_d≈106 arm_cover=112 arm_under=64 N=40 seeds=[0, 1, 2, 3, 4]
+predeclared: arm_cover covers ≈106 so it near-ties or wins coverage; arm_under fails coverage on every seed (kept)
+coverage_seed 0: cover=1.0000 under=0.5000 under_fails_full_cover=True cover_ge_under=True
+coverage_seed 1: cover=1.0000 under=0.5000 under_fails_full_cover=True cover_ge_under=True
+coverage_seed 2: cover=1.0000 under=0.5000 under_fails_full_cover=True cover_ge_under=True
+coverage_seed 3: cover=1.0000 under=0.5000 under_fails_full_cover=True cover_ge_under=True
+coverage_seed 4: cover=1.0000 under=0.5000 under_fails_full_cover=True cover_ge_under=True
+coverage_summary: under_fails_on_every_seed=5/5 cover_ge_under=5/5 kept
+
+code_change_after_first_run: None
+以原文为准
+本页未运行

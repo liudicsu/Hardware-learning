@@ -809,7 +809,7 @@ const month5Lessons: Lesson[] = [
       zh: "从针孔模型和径向畸变讲起，用 OpenCV 在已知真值的合成棋盘格照片上标定相机，对比有无畸变项的结果；再用 solvePnP 找到桌面，把像素变成桌面上的三维点，看清跳过去畸变在画面角上会差出多少。再用八点法从两视图对应点估计本质矩阵 E：在共享的带噪对应点上比较原始像素、Hartley 归一化和标定坐标三种做法，读出条件数、极线残差与位姿误差，并看清基线太短时残差看不见平移方向。",
       en: "Start from the pinhole model and radial distortion, calibrate a camera with OpenCV on synthetic checkerboard photos whose true values are known, and compare fits with and without distortion; then find the table with solvePnP, turn pixels into 3D points on it, and see how much skipping undistortion costs at the image corners. Then estimate the essential matrix E from two-view correspondences with the eight-point algorithm: compare raw pixels, Hartley normalisation and calibrated coordinates on shared noisy correspondences, read the condition number, epipolar residual and pose error, and see why the residual is blind to the translation direction when the baseline is too short.",
     },
-    minutes: 780,
+    minutes: 960,
     objectives: [
       { zh: "用像素 / 米一致的视差模型对照 MC 与线性深度 σ，解释量化、倒数偏差和基线代价。", en: "Compare Monte Carlo with linear depth sigma using consistent pixel/metre disparity units; explain quantization, reciprocal bias and baseline costs." },
       { zh: "能由内参算出焦距：fx = 500 px 配 3 µm 的像素对应 1.5 mm 的镜头。", en: "Compute the focal length from the intrinsics: fx = 500 px with 3 µm pixels gives a 1.5 mm lens." },
@@ -829,6 +829,8 @@ const month5Lessons: Lesson[] = [
       { id: "own-camera", text: { zh: "打印一张 9 × 6 内角点的棋盘格，用你自己的摄像头拍 15 到 20 张照片并标定，记录 RMS 重投影误差", en: "Print a 9 × 6 inner-corner checkerboard, take 15 to 20 photos with your own camera, calibrate it and record the RMS reprojection error" } },
       { id: "centre-only", text: { zh: "只用画面中央的照片再标定一次，比较 k1、k2 和主点的变化，并解释原因", en: "Calibrate again using only photos with the board in the centre of the frame, compare k1, k2 and the principal point, and explain the difference" } },
       { id: "measure", text: { zh: "把棋盘格平放在桌上，用 pixel_to_table.py 的方法求两个像素之间的距离，再用尺子量，比较两者", en: "Lay the board flat on a table, use pixel_to_table.py's method to find the distance between two pixels, measure it with a ruler, and compare" } },
+      { id: "opencv-stereo-matcher-defaults", text: { zh: "运行 opencv_stereo_matcher_defaults_toy.py，核对官方 StereoBM / StereoSGBM create() 默认、定点 /16 与 Aloe 常数，并手算 P1 = 8 × 5² = 200、P2 = 32 × 5² = 800", en: "Run opencv_stereo_matcher_defaults_toy.py, match official StereoBM / StereoSGBM create() defaults, fixed-point /16 and Aloe constants, and compute P1 = 8 × 5² = 200, P2 = 32 × 5² = 800 by hand" } },
+
     ],
   },
   {
