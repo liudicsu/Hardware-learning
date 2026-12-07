@@ -25,3 +25,14 @@ python3 examples/month-5/state-space-lqr/lqr_model_error_toy.py
 
 Pole placement on nominal `(A,B)`; evaluate on perturbed plant. `oracle_fullstate` is privileged true `x`, not a same-info baseline. Not H∞. Real hardware 本页未运行.
 名义模型极点配置，扰动对象上评估。`oracle_fullstate` 是特权真 `x`，不是同信息基线。非 H∞。真机本页未运行。
+
+## Enrichment: official CE295 Table 1 / Eq. (28) observability (`ce295_building_thermal_observability_toy.py`) / 深化：官方 CE295 表 1 / 式 (28) 可观性
+
+```bash
+python3 examples/month-5/state-space-lqr/ce295_building_thermal_observability_toy.py
+# or: bash examples/month-5/check.sh
+```
+
+Official Table 1 building-thermal parameters, Eq. (28) `rank(𝒪)=3`, `eig(A)`, Remark 3.2 `2-10 times` band, Algorithm 5.1 EKF + Remark 5.1, and wiki-lqg continuous Riccati duality. Stdlib synthetic; not a real building. Expected in `expected/ce295_building_thermal_observability_toy.txt`.
+官方表 1 建筑热区参数、式 (28) `rank(𝒪)=3`、`eig(A)`、Remark 3.2 `2-10 times` 带、Algorithm 5.1 EKF + Remark 5.1，以及 wiki-lqg 连续 Riccati 对偶。标准库合成，不是真实建筑。输出由 `check.sh` 核对。
+
