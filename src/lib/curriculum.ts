@@ -339,7 +339,7 @@ const month2Lessons: Lesson[] = [
       zh: "把前五课合成一个闭环：用 P 再加 D 调好循线小车，再挑战只有滤波和循环时序都对才能站住的自平衡车。",
       en: "Put the first five lessons into one closed loop: tune a line follower with P then D, then take on a balancer that only stands when both the filter and the loop timing are right.",
     },
-    minutes: 420,
+    minutes: 600,
     objectives: [
       { zh: "能以 error = setpoint − measurement 为基础，用机器人实际表现讲清 P、I、D 三个项各自的作用。", en: "Explain P, I and D from what the robot actually did when you changed each gain, starting from error = setpoint − measurement." },
       { zh: "能先用纯 P 调好循线小车，再加入 D，并为每次尝试记录 KP、KD 与 BASE_PWM。", en: "Tune the line follower with P only, then add D, and log KP, KD and BASE_PWM for every attempt." },
@@ -356,6 +356,7 @@ const month2Lessons: Lesson[] = [
       { id: "b21p2-madgwick", text: { zh: "运行 madgwick_vs_complementary_balancer_toy.py，手算 2.0 m/s² 时的倾角、互补系数与 β ↔ ω̃β 换算，比较三种情形下只用陀螺仪、互补滤波与两种 β 的 Madgwick 的俯仰 RMSE 与末段误差", en: "Run madgwick_vs_complementary_balancer_toy.py, hand-calculate the lean at 2.0 m/s², the complementary coefficient and the β ↔ ω̃β conversion, and compare pitch RMSE and end error for gyro-only, complementary and Madgwick at two β values across three regimes" } },
       { id: "writeup", text: { zh: "在 GitHub 上为两台机器人写 README：接线、代码、调参过程和出过的故障", en: "Write a GitHub README for both robots: wiring, code, tuning notes and what broke" } },
       { id: "outer-loop", text: { zh: "选做挑战：给平衡车加一个外环速度控制（编码器测速 → 调整倾角设定值），60 s 内不溜走、轻推后能回来", en: "Optional challenge: add an outer speed loop to the balancer (encoder speed → angle setpoint) so it stays put for 60 s and recovers from a gentle push" } },
+      { id: "madgwick-table1-rms", text: { zh: "运行 madgwick_table1_rms_toy.py，核对官方 Table 1 全部单元格与 §5.2 阈值，并手算 0.789° − 0.594° = 0.195°", en: "Run madgwick_table1_rms_toy.py, match official Table 1 cells and the §5.2 threshold, and compute 0.789° − 0.594° = 0.195° by hand" } },
     ],
   },
 ];

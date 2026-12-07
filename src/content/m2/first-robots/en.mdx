@@ -1107,6 +1107,189 @@ The page **does not declare a universal winner**: both fusion filters remove the
 4. In `accelerate`, C beats B but A does not. Using the printed end errors, say what C would need in a 60 s static test that it does not need in a 3 s push.
 5. Before any real IMU test (本页未运行), say how you would pick β for the balancer from the report's definition of β, and what the `accelerate` regime warns you about.
 
+## Official Madgwick Table 1 static and dynamic RMS cells
+
+<Resource id="madgwick-2010-report" />
+
+This page already cites <Resource id="madgwick-2010-report" /> (Sebastian O.H. Madgwick; *An efficient orientation filter for inertial and inertial/magnetic sensor arrays*; internal report dated 30 April 2010; body read from the Wayback Machine PDF) and already teaches the official IMU update (report eqs 42–44), official β = 0.033 (IMU) / 0.041 (MARG), the β sweep 0 to 0.5, the report’s summary bounds `< 0.6°` static / `< 0.8°` dynamic RMS error, and a **synthetic** Madgwick-versus-complementary balancer toy that is **not** a Table 1 reproduction. Those already-taught facts are not presented as new. The existing Madgwick section, its 180-minute work plan, its toy, and its expected file stay as they are.
+
+What this section adds is official **Table 1** static / dynamic RMS cells and the official §5.2 framing prose, as **report figures**, typography from the rendered report pages (not `pdftotext` interleave, and not the live x-io captcha page). A real IMU, an optical reference, and a manufacturer Kalman unit: 本页未运行. 以报告为准.
+
+### Official §5.2 threshold and mean framing (not a second unit)
+
+Official §5.2 on rendered p. 21 defines a static state when the measured corresponding angular rate was `< 5°/s`, and a dynamic state when `≥ 5°/s` (degree U+00B0, no space between `°` and `/s`; not the PDF text-layer U+25E6 plus a space). Official mean / N/A framing is quoted in the fenced paper prose below. Cross-reference; do not present the already-taught summary `< 0.6°` / `< 0.8°` as Table 1 cells.
+
+### Official Table 1 static and dynamic RMS cells
+
+Official caption typography on rendered p. 21 is `Table 1: Static and dynamic RMS error of Kalman-based algorithm and proposed filter IMU and MARG implementations` (colon after `Table 1`, no trailing period). Headers left → right: `Euler parameter` | `Kalman-based algorithm` | `Proposed filter (MARG)` | `Proposed filter (IMU)`. Do not swap MARG and IMU. All 18 cells, degree U+00B0:
+
+| Euler parameter | Kalman-based algorithm | Proposed filter (MARG) | Proposed filter (IMU) |
+| --- | --- | --- | --- |
+| RMS[φε] static | 0.789° | 0.581° | 0.594° |
+| RMS[φε] dynamic | 0.769° | 0.625° | 0.623° |
+| RMS[θε] static | 0.819° | 0.502° | 0.497° |
+| RMS[θε] dynamic | 0.847° | 0.668° | 0.668° |
+| RMS[ψε] static | 1.150° | 1.073° | N/A |
+| RMS[ψε] dynamic | 1.344° | 1.110° | N/A |
+
+The labelled hand calculation is official `0.789° − 0.594° = 0.195°` (手算: Kalman-based minus Proposed filter (IMU), RMS[φε] static; the toy prints this with an ASCII minus). Cross-reference already-taught β / eqs 42–44 / summary `< 0.6°` / `< 0.8°` / the synthetic balancer toy; do not replace Table 1 cells with those summary bounds, and do not present those summary bounds as Table 1 cells.
+
+```text
+The manufacturer of orientation sensor specify the typical performance of the Kalman-based algorithm as having a static RMS error of < 0.5° in φ and θ, and < 1° in ψ; and a dynamic RMS error of < 2° in φ, θ, and ψ. These values do not conform with those listed in table 1.
+
+Each value, represents the mean of all 8 experiments.
+```
+
+### Stdlib toy: print the official Table 1 cells as report figures
+
+`madgwick_table1_rms_toy.py` is **stdlib only**. It prints the official Table 1 caption, headers, and all 18 cells (including two `N/A`), the official `< 5°/s` / `≥ 5°/s` threshold line, the official mean / manufacturer framing reminders, and the labelled `0.789° - 0.594° = 0.195°` hand calculation (ASCII minus in the printout). It does **not** retune report cells with a synthetic win/lose arm. Expected output is compared by `examples/month-2/check.sh`. Real IMU / optical reference / manufacturer Kalman: 本页未运行. 以报告为准.
+
+```bash
+cd ~/Hardware-learning/examples/month-2/first-robots
+python3 madgwick_table1_rms_toy.py
+```
+
+<CodeSource path="examples/month-2/first-robots/madgwick_table1_rms_toy.py" />
+
+```python
+#!/usr/bin/env python3
+"""Official Madgwick 2010 Table 1 static / dynamic RMS cells and §5.2 framing.
+
+stdlib only. No real IMU, no optical reference, no manufacturer Kalman unit.
+Official Table 1 cells (Kalman / Proposed MARG / Proposed IMU, including IMU
+psi N/A), the official < 5°/s / ≥ 5°/s threshold, and the labelled
+0.789 - 0.594 = 0.195 hand calculation are report figures, not a sensor run.
+Already-taught beta = 0.033 / 0.041, eqs 42-44, summary < 0.6° / < 0.8°, and
+the synthetic madgwick_vs_complementary_balancer_toy are not presented as new
+and are not these Table 1 cells.
+本页未运行. 以报告为准.
+"""
+
+from __future__ import annotations
+
+WORK_PLAN = "30+30+40+50+30=180"
+
+# Official first-run stamp (Asia/Shanghai). Do not retune after this run.
+FIRST_RUN = "2026-12-05 05:30:41 Asia/Shanghai"
+
+# Official Table 1 (rendered p. 21). Caption has a colon after Table 1; no trailing period.
+TABLE1_CAPTION = (
+    "Table 1: Static and dynamic RMS error of Kalman-based algorithm and "
+    "proposed filter IMU and MARG implementations"
+)
+# Headers left -> right: Euler parameter | Kalman-based | Proposed (MARG) | Proposed (IMU)
+TABLE1_HEADER = (
+    "Euler parameter | Kalman-based algorithm | Proposed filter (MARG) | "
+    "Proposed filter (IMU)"
+)
+# Degree sign U+00B0 as rendered. Do not teach text-layer U+25E6.
+DEG = "\u00b0"
+TABLE1_ROWS = (
+    (f"RMS[φε] static", f"0.789{DEG}", f"0.581{DEG}", f"0.594{DEG}"),
+    (f"RMS[φε] dynamic", f"0.769{DEG}", f"0.625{DEG}", f"0.623{DEG}"),
+    (f"RMS[θε] static", f"0.819{DEG}", f"0.502{DEG}", f"0.497{DEG}"),
+    (f"RMS[θε] dynamic", f"0.847{DEG}", f"0.668{DEG}", f"0.668{DEG}"),
+    (f"RMS[ψε] static", f"1.150{DEG}", f"1.073{DEG}", "N/A"),
+    (f"RMS[ψε] dynamic", f"1.344{DEG}", f"1.110{DEG}", "N/A"),
+)
+
+# Official §5.2 threshold, tight rendered form (no space between ° and /s).
+THRESHOLD = f"< 5{DEG}/s static; ≥ 5{DEG}/s dynamic"
+
+# Labelled hand calculation: Kalman-based minus Proposed filter (IMU), RMS[φε] static.
+# ASCII minus in this printout; lesson prose may use U+2212.
+HAND_CALC = f"0.789{DEG} - 0.594{DEG} = 0.195{DEG}"
+
+
+def main() -> None:
+    print(f"work_plan {WORK_PLAN}")
+    print(f"official_first_run {FIRST_RUN}")
+    print(
+        "paper_figures: official Table 1 static / dynamic RMS cells and "
+        "official §5.2 framing are report figures, not a real IMU / optical "
+        "reference / manufacturer Kalman reproduction"
+    )
+    print(
+        "already_taught_not_new: beta = 0.033 / 0.041, eqs 42-44, summary "
+        f"< 0.6{DEG} static / < 0.8{DEG} dynamic, and the synthetic "
+        "madgwick_vs_complementary_balancer_toy"
+    )
+    print(
+        "summary_bounds_not_table1: already-taught summary "
+        f"< 0.6{DEG} / < 0.8{DEG} are not Table 1 cells and must not replace "
+        "the cells"
+    )
+    print()
+    print(f"official_table1 caption: {TABLE1_CAPTION}")
+    print(f"official_table1 header: {TABLE1_HEADER}")
+    for name, kalman, marg, imu in TABLE1_ROWS:
+        print(f"official_table1 row: {name} | {kalman} | {marg} | {imu}")
+    print()
+    print(f"official_section_5_2_threshold: {THRESHOLD}")
+    print(
+        "official_section_5_2_mean: Each value, represents the mean of all "
+        "8 experiments.; IMU psi N/A because the filter cannot, nor is "
+        "intended to, compensate for an accumulating error in that parameter"
+    )
+    print(
+        "official_manufacturer_framing: The manufacturer of orientation "
+        "sensor specify ...; These values do not conform with those listed "
+        "in table 1."
+    )
+    print(
+        f"hand_calc 手算: {HAND_CALC} (Kalman-based minus Proposed filter "
+        "(IMU), RMS[φε] static); ASCII minus in this printout"
+    )
+    print("code_change_after_first_run: None")
+    print("以报告为准")
+    print("本页未运行")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<SimOutput source="model">
+
+```text
+work_plan 30+30+40+50+30=180
+official_first_run 2026-12-05 05:30:41 Asia/Shanghai
+paper_figures: official Table 1 static / dynamic RMS cells and official §5.2 framing are report figures, not a real IMU / optical reference / manufacturer Kalman reproduction
+already_taught_not_new: beta = 0.033 / 0.041, eqs 42-44, summary < 0.6° static / < 0.8° dynamic, and the synthetic madgwick_vs_complementary_balancer_toy
+summary_bounds_not_table1: already-taught summary < 0.6° / < 0.8° are not Table 1 cells and must not replace the cells
+
+official_table1 caption: Table 1: Static and dynamic RMS error of Kalman-based algorithm and proposed filter IMU and MARG implementations
+official_table1 header: Euler parameter | Kalman-based algorithm | Proposed filter (MARG) | Proposed filter (IMU)
+official_table1 row: RMS[φε] static | 0.789° | 0.581° | 0.594°
+official_table1 row: RMS[φε] dynamic | 0.769° | 0.625° | 0.623°
+official_table1 row: RMS[θε] static | 0.819° | 0.502° | 0.497°
+official_table1 row: RMS[θε] dynamic | 0.847° | 0.668° | 0.668°
+official_table1 row: RMS[ψε] static | 1.150° | 1.073° | N/A
+official_table1 row: RMS[ψε] dynamic | 1.344° | 1.110° | N/A
+
+official_section_5_2_threshold: < 5°/s static; ≥ 5°/s dynamic
+official_section_5_2_mean: Each value, represents the mean of all 8 experiments.; IMU psi N/A because the filter cannot, nor is intended to, compensate for an accumulating error in that parameter
+official_manufacturer_framing: The manufacturer of orientation sensor specify ...; These values do not conform with those listed in table 1.
+hand_calc 手算: 0.789° - 0.594° = 0.195° (Kalman-based minus Proposed filter (IMU), RMS[φε] static); ASCII minus in this printout
+code_change_after_first_run: None
+以报告为准
+本页未运行
+```
+
+</SimOutput>
+
+**Code change after the first run.** None.
+
+**180-minute work plan:** 30+30+40+50+30=180. 30 min read official Table 1 and the official §5.2 threshold / mean / manufacturer framing from the rendered pages; 30 min redo the labelled `0.789° − 0.594° = 0.195°` hand calculation and check a few official cells against the printout; 40 min run the toy and read the official cells as report figures; 50 min, with the printout fixed, compare official tight `< 5°/s` / `≥ 5°/s` and the Table 1 cells with the already-taught summary `< 0.6°` / `< 0.8°` and the synthetic balancer toy, without retuning; 30 min the exercises.
+
+### Exercises
+
+1. From the printed hand calc, confirm official `0.789° − 0.594° = 0.195°` and say which Table 1 row and which two columns it uses.
+2. Using the printed threshold line, state the official static and dynamic angular-rate cut in the tight rendered form (no space between `°` and `/s`).
+3. Point to the two `N/A` cells and, from the printed mean / N/A framing, say why RMS[ψε] is not computed for the IMU implementation.
+4. From the fenced manufacturer sentence, quote the lowercase `table 1` continuation and say what “do not conform” means for reading Table 1 against the manufacturer claim.
+5. Before any real IMU test (本页未运行), say why the already-taught summary `< 0.6°` / `< 0.8°` must not replace the Table 1 cells, and what the synthetic balancer toy is *not*.
+
 <Summary>
 
 **Key points**
@@ -1123,5 +1306,6 @@ The page **does not declare a universal winner**: both fusion filters remove the
 
 - Month 3 · PID & control: windup and cascade loops returns to this balancer and completes the outer loop with anti-windup.
 
+This page already cited Madgwick 2010 and already taught β / eqs 42–44 / summary `< 0.6°` / `< 0.8°` / the synthetic balancer comparison; official Table 1 static / dynamic RMS cells and the official §5.2 framing are report figures, 以报告为准, not those already-taught facts and not a real IMU / optical-reference / manufacturer-Kalman run.
 </Summary>
 

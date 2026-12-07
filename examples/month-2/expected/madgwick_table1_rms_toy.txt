@@ -1,0 +1,22 @@
+work_plan 30+30+40+50+30=180
+official_first_run 2026-12-05 05:30:41 Asia/Shanghai
+paper_figures: official Table 1 static / dynamic RMS cells and official §5.2 framing are report figures, not a real IMU / optical reference / manufacturer Kalman reproduction
+already_taught_not_new: beta = 0.033 / 0.041, eqs 42-44, summary < 0.6° static / < 0.8° dynamic, and the synthetic madgwick_vs_complementary_balancer_toy
+summary_bounds_not_table1: already-taught summary < 0.6° / < 0.8° are not Table 1 cells and must not replace the cells
+
+official_table1 caption: Table 1: Static and dynamic RMS error of Kalman-based algorithm and proposed filter IMU and MARG implementations
+official_table1 header: Euler parameter | Kalman-based algorithm | Proposed filter (MARG) | Proposed filter (IMU)
+official_table1 row: RMS[φε] static | 0.789° | 0.581° | 0.594°
+official_table1 row: RMS[φε] dynamic | 0.769° | 0.625° | 0.623°
+official_table1 row: RMS[θε] static | 0.819° | 0.502° | 0.497°
+official_table1 row: RMS[θε] dynamic | 0.847° | 0.668° | 0.668°
+official_table1 row: RMS[ψε] static | 1.150° | 1.073° | N/A
+official_table1 row: RMS[ψε] dynamic | 1.344° | 1.110° | N/A
+
+official_section_5_2_threshold: < 5°/s static; ≥ 5°/s dynamic
+official_section_5_2_mean: Each value, represents the mean of all 8 experiments.; IMU psi N/A because the filter cannot, nor is intended to, compensate for an accumulating error in that parameter
+official_manufacturer_framing: The manufacturer of orientation sensor specify ...; These values do not conform with those listed in table 1.
+hand_calc 手算: 0.789° - 0.594° = 0.195° (Kalman-based minus Proposed filter (IMU), RMS[φε] static); ASCII minus in this printout
+code_change_after_first_run: None
+以报告为准
+本页未运行
