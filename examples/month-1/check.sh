@@ -78,6 +78,11 @@ if python3 "$M1/bench-multimeter/true_rms_vs_average_responding_toy.py" > "$TMP/
 else
   echo "DIFF  true_rms_vs_average_responding_toy.txt"; fail=1
 fi
+if python3 "$M1/bench-multimeter/keysight_ac_out_of_band_error_toy.py" > "$TMP/keysight_ac_out_of_band_error_toy.txt" && diff -u "$M1/expected/keysight_ac_out_of_band_error_toy.txt" "$TMP/keysight_ac_out_of_band_error_toy.txt"; then
+  echo "same  keysight_ac_out_of_band_error_toy.txt"
+else
+  echo "DIFF  keysight_ac_out_of_band_error_toy.txt"; fail=1
+fi
 if python3 "$M1/components/zener_shunt_ldo_headroom_toy.py" > "$TMP/zener_shunt_ldo_headroom_toy.txt" && diff -u "$M1/expected/zener_shunt_ldo_headroom_toy.txt" "$TMP/zener_shunt_ldo_headroom_toy.txt"; then
   echo "same  zener_shunt_ldo_headroom_toy.txt"
 else
