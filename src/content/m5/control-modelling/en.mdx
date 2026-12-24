@@ -1888,6 +1888,547 @@ The page **does not declare a universal winner**: on an open-loop-stable second-
 4. The printed alternative of 20 points per decade leaves every call and miss label unchanged. Why does that not licence deleting the official 80-point grid from the page?
 5. Before any real plant or analyser run (本页未运行), write how you would tell a Bode “healthy PM” reading from a Nyquist encirclement of −1 on the same loop, and which open-loop poles you would count first.
 
+## Model-order selection for nested ("Matrioshka") models: validation SSR, FPE, AIC and MDL
+
+Earlier on this page, `sysid_pe_compare_toy.py` fixed the model structure and asked whether the input signal is rich enough to keep `cond(ΦᵀΦ)` small. G. De Nicolao's tutorial (1997, QR97, printed pp. 380–382) points out the complementary failure mode of system identification: **overparametrization of nested model structures**. When you fit a sequence of hierarchical ("Matrioshka") models — each structure strictly contained in the next — minimizing training residuals alone always rewards higher order, because extra parameters absorb measurement noise rather than physical signal. Real plant or bench identification is **本页未运行**; all official equations below follow De Nicolao (1997, pp. 380–382, **以原文为准**).
+
+<Resource id="denicolao-sysid-tutorial" />
+
+### Linear-in-parameters model, Eq. (6) noise assumptions, and training monotonicity
+
+De Nicolao (1997, p. 380) writes a linear-in-parameters static identification model for `N > q` observations as Equation (6):
+
+<Formula label="Linear-in-parameters observation model (De Nicolao 1997, Eq. (6), p. 380; 以原文为准)">Y = Φ θ° + V</Formula>
+
+where `Φ = Φ(u(1), …, u(N))` is the `N × q` sensitivity matrix, `θ°` is the true parameter vector, and `V = [v(1) … v(N)]'` is the measurement-error vector. **Eq. (6) noise assumptions (p. 380–381):** the errors `v(k)` are zero-mean, uncorrelated, and have equal variance `Var[v(k)] = σ² ≠ 0` for all `k`. **Gaussianity is not required** for the best linear unbiased estimator (BLUE) `θ̂ = (Φ'Φ)⁻¹ Φ'Y` (when `rank(Φ) = q`), its covariance `Cov[θ̂] = (Φ'Φ)⁻¹ σ²`, the unbiased variance estimate `σ̂² = SSR(θ̂) / (N − q)`, or Equation (7) below; Gaussianity is only needed if you want `θ̂` to coincide with maximum likelihood (ML) and attain minimum variance among *all* (linear and nonlinear) unbiased estimators (p. 381).
+
+For a scalar static curve `y = f(u)`, De Nicolao (p. 381) illustrates four nested ("Matrioshka" / hierarchical) polynomial structures `M_1 ⊂ M_2 ⊂ M_3 ⊂ M_4`: `M_1: y = θ_1`, `M_2: y = θ_1 + θ_2 u`, `M_3: y = θ_1 + θ_2 u + θ_3 u²`, `M_4: y = θ_1 + θ_2 u + θ_3 u² + θ_4 u³`. Because `M_k` is a special case of `M_{k+1}`, the training sum of squared residuals `SSR(θ) = (Y − Φθ)'(Y − Φθ)` always obeys
+
+<Formula label="Training monotonicity across nested models (De Nicolao 1997, p. 381; 以原文为准)">SSR(k+1) ≤ SSR(k)</Formula>
+
+(written `SSR_{k+1} ≤ SSR_k` in the paper). Adding parameters can never worsen training `SSR`; in the extreme, fitting `N` points with an `(N − 1)`-th order polynomial yields null residuals (p. 382), which is useless when noise is present because extra parameters merely memorize the noise realization.
+
+### Validation SSR, Equation (7), and complexity-penalized criteria
+
+To expose noise memorization, test the identified model on a fresh validation dataset of size `N` with independent noise `v_val`, and compute the validation sum of squared residuals `SSR^V`. When the true model has order `q` (under Eq. (6)) and you identify an overparametrized nested model of order `q + r` (`r ≥ 0`, e.g. true quadratic `q = 3`, identified cubic `r = 1`), De Nicolao (p. 382) states Equation (7):
+
+<Formula label="Expected validation SSR under overparametrization (De Nicolao 1997, Eq. (7), p. 382; 以原文为准)">E[SSR^V] = σ² (N + q + r)</Formula>
+
+**Fixed-design validation assumption:** Equation (7) holds **exactly** for every `N > q + r` when the validation dataset of size `N` is evaluated at the **same** input design points `u` (`Φ_V = Φ`) with fresh independent zero-mean, uncorrelated, equal-variance noise `v_val` (`Var[v_val(k)] = σ²`). In that fixed-design setting, the projection matrix `H = Φ(Φ'Φ)⁻¹Φ'` has trace `q + r`, so `E[‖V_val − H V_train‖²] = N σ² + (q + r) σ² = σ²(N + q + r)` — again without requiring Gaussianity. Every extra parameter `r` adds `σ²` to expected validation error, giving a mathematical statement of the *principle of parsimony* / *Occam razor* (p. 382).
+
+When data are too scarce to hold out a second dataset of size `N`, De Nicolao (p. 382) gives three complexity-penalized criteria computed from training `SSR` alone (**以原文为准**):
+
+<Formula label="Final Prediction Error (De Nicolao 1997, p. 382; 以原文为准)">FPE = ((N + q) / (N − q)) · SSR</Formula>
+
+<Formula label="Akaike Information Criterion (De Nicolao 1997, p. 382; 以原文为准)">AIC = (2 q / N) + ln(SSR)</Formula>
+
+<Formula label="Minimum Description Length (De Nicolao 1997, p. 382; 以原文为准)">MDL = (ln(N) · q / N) + ln(SSR)</Formula>
+
+**Important symbol-reuse and convention disclosures:**
+- **Reuse of `q`:** In Equation (7) above, `q` is the *true* model order and `q + r` is the *identified* order; in `FPE`, `AIC`, and `MDL` (p. 382), De Nicolao reuses `q` to denote the *candidate* model order (`1 ≤ q < N`, with `FPE → ∞` as `q → N`).
+- **Exact printed `AIC` form:** De Nicolao prints `AIC = (2q / N) + ln(SSR)` with natural log `ln(SSR)` and no `/N` inside `ln`; because `ln(N)` is constant in `q`, its minimizer `argmin_q` is identical to `(2q / N) + ln(SSR / N)`.
+- **Hand-calc (`手算`) `MDL` vs `AIC` crossover:** `MDL` penalizes candidate order `q` more heavily than `AIC` whenever `ln(N) > 2`, i.e., for integer `N ≥ 8` (`ln(7) = 1.9459 < 2`, `ln(8) = 2.0794 > 2`, `ln(16) = 2.7726`, `ln(32) = 3.4657`, `ln(128) = 4.8520`). De Nicolao (p. 382) notes that `FPE` and `AIC` are roughly equivalent (at least for large `N`), whereas `MDL` is more parsimonious and selects models with fewer parameters.
+
+### Synthetic fixed-design comparison across three regimes
+
+The toy below extends De Nicolao's nested polynomial family to `M_1..M_6` (degrees `0..5`, `Q_MAX = 6`) on a deterministic fixed grid `u ∈ [−1, 1]` with `Φ_V = Φ`, five common-random-number (CRN) seeds `[101, 202, 303, 404, 505]`, and `64` trials per seed (`320` trials per regime). Five arms share every `(v_train, v_val)` draw:
+- `A_ssr_train` (**pre-declared lose**, kept and never retuned): minimizes training `SSR(q)`, so `SSR_{k+1} ≤ SSR_k` forces it to pick `q = 6` every time.
+- `B_fpe`, `C_aic`, `D_mdl`: minimize official `FPE`, `AIC`, and `MDL` on training `SSR(q)`.
+- `E_val_ssr`: holdout benchmark minimizing fresh-data `SSR^V(q)` (uses a second dataset of size `N`, not available when data are scarce).
+
+<CodeSource path="examples/month-5/control-modelling/sysid_model_order_selection_toy.py" />
+
+```python
+#!/usr/bin/env python3
+"""Synthetic Matrioshka model-order selection toy (De Nicolao 1997, QR97, pp. 380-382).
+
+Standard-library only. Checks:
+- Normal equations Phi'Phi theta_hat = Phi'Y and training monotonicity SSR_{k+1} <= SSR_k (p. 381).
+- Equation (7) E[SSR^V] = sigma^2 * (N + q + r) under fixed-design validation (Phi_V = Phi,
+  same input u, fresh independent v_train and v_val with zero-mean, uncorrelated, equal variance sigma^2).
+- Complexity-penalized criteria (p. 382, where q denotes candidate model order 1 <= q < N):
+    FPE = ((N + q) / (N - q)) * SSR
+    AIC = (2 * q / N) + ln(SSR)
+    MDL = (ln(N) * q / N) + ln(SSR)
+- Matched-variance non-Gaussian sensitivity check (uniform noise, Var[v] = sigma^2).
+
+Synthetic model only; real plant / bench identification: 本页未运行.
+Official formulas: 以原文为准 (De Nicolao 1997, pp. 380-382).
+"""
+from __future__ import annotations
+
+import math
+import random
+
+OFFICIAL_FIRST_RUN = "2026-12-24 23:24:05 Asia/Shanghai"
+SEEDS = (101, 202, 303, 404, 505)
+TRIALS_PER_SEED = 64
+Q_MAX = 6  # Nested polynomial models M_1..M_6 (degrees 0..5)
+
+# Declared regimes before first run (no retuning after first run):
+# Each regime: (name, N, sigma, theta_true) where len(theta_true) = q_true.
+REGIMES = (
+    ("moderate_n_quadratic", 32, 0.20, (0.40, 1.20, -0.80)),
+    ("small_n_weak_cubic", 16, 0.12, (0.40, 1.20, -0.80, 0.38)),
+    ("large_n_quadratic", 128, 0.20, (0.40, 1.20, -0.80)),
+)
+
+
+def make_design_u(n: int) -> list[float]:
+    """Deterministic equally spaced design points u(k) in [-1, 1]."""
+    return [-1.0 + 2.0 * k / (n - 1) for k in range(n)]
+
+
+def build_vandermonde(u: list[float], q: int) -> list[list[float]]:
+    """N x q sensitivity matrix Phi for M_q: y = sum_{j=1}^q theta_j * u^(j-1)."""
+    return [[uk ** j for j in range(q)] for uk in u]
+
+
+def solve_linear_system(a_in: list[list[float]], b_in: list[float]) -> tuple[list[float], float]:
+    """Gaussian elimination with partial pivoting; returns (solution, min_abs_pivot)."""
+    n = len(b_in)
+    a = [row[:] for row in a_in]
+    b = b_in[:]
+    min_pivot = float("inf")
+    for col in range(n):
+        pivot_row = max(range(col, n), key=lambda r: abs(a[r][col]))
+        piv = abs(a[pivot_row][col])
+        if piv < min_pivot:
+            min_pivot = piv
+        if piv < 1e-14:
+            raise ValueError(f"Rank-deficient normal matrix at col {col}: pivot={piv}")
+        if pivot_row != col:
+            a[col], a[pivot_row] = a[pivot_row], a[col]
+            b[col], b[pivot_row] = b[pivot_row], b[col]
+        diag = a[col][col]
+        for r in range(col + 1, n):
+            factor = a[r][col] / diag
+            for c in range(col, n):
+                a[r][c] -= factor * a[col][c]
+            b[r] -= factor * b[col]
+    x = [0.0] * n
+    for r in range(n - 1, -1, -1):
+        s = b[r] - sum(a[r][c] * x[c] for c in range(r + 1, n))
+        x[r] = s / a[r][r]
+    return x, min_pivot
+
+
+def fit_ols(phi: list[list[float]], y: list[float]) -> tuple[list[float], float, float]:
+    """Solve normal equations Phi'Phi theta_hat = Phi'Y; return (theta_hat, ssr, min_pivot)."""
+    n = len(y)
+    q = len(phi[0])
+    ata = [[0.0] * q for _ in range(q)]
+    aty = [0.0] * q
+    for k in range(n):
+        row = phi[k]
+        yk = y[k]
+        for i in range(q):
+            ri = row[i]
+            aty[i] += ri * yk
+            for j in range(q):
+                ata[i][j] += ri * row[j]
+    theta_hat, min_pivot = solve_linear_system(ata, aty)
+    ssr = 0.0
+    for k in range(n):
+        row = phi[k]
+        yhat = sum(row[j] * theta_hat[j] for j in range(q))
+        err = y[k] - yhat
+        ssr += err * err
+    return theta_hat, ssr, min_pivot
+
+
+def eval_ssr(phi: list[list[float]], theta: list[float], y: list[float]) -> float:
+    """Compute SSR = sum_k (y(k) - (Phi theta)(k))^2."""
+    q = len(theta)
+    total = 0.0
+    for k, row in enumerate(phi):
+        yhat = sum(row[j] * theta[j] for j in range(q))
+        err = y[k] - yhat
+        total += err * err
+    return total
+
+
+def fpe_score(n: int, q: int, ssr: float) -> float:
+    """Official De Nicolao (1997) p. 382: FPE = ((N + q) / (N - q)) * SSR."""
+    return ((n + q) / (n - q)) * ssr
+
+
+def aic_score(n: int, q: int, ssr: float) -> float:
+    """Official De Nicolao (1997) p. 382: AIC = (2*q / N) + ln(SSR)."""
+    return (2.0 * q / n) + math.log(max(ssr, 1e-300))
+
+
+def mdl_score(n: int, q: int, ssr: float) -> float:
+    """Official De Nicolao (1997) p. 382: MDL = (ln(N) * q / N) + ln(SSR)."""
+    return (math.log(n) * q / n) + math.log(max(ssr, 1e-300))
+
+
+def mean_std(vals: list[float]) -> tuple[float, float]:
+    """Sample mean and sample standard deviation (ddof=1)."""
+    m = sum(vals) / len(vals)
+    if len(vals) < 2:
+        return m, 0.0
+    var = sum((v - m) ** 2 for v in vals) / (len(vals) - 1)
+    return m, math.sqrt(var)
+
+
+def sign_agreement(diffs: list[float]) -> tuple[int, int]:
+    """Count how many seed diffs share the sign of the mean diff (zeros excluded)."""
+    m = sum(diffs) / len(diffs)
+    if m == 0.0:
+        return 0, len(diffs)
+    pos = m > 0.0
+    cnt = sum(1 for d in diffs if (d > 0.0 if pos else d < 0.0))
+    return cnt, len(diffs)
+
+
+def draw_noise(rng: random.Random, n: int, sigma: float, dist: str) -> list[float]:
+    if dist == "gaussian":
+        return [rng.gauss(0.0, sigma) for _ in range(n)]
+    if dist == "uniform_matched_var":
+        half_width = math.sqrt(3.0) * sigma
+        return [rng.uniform(-half_width, half_width) for _ in range(n)]
+    raise ValueError(f"Unknown noise dist: {dist}")
+
+
+def run_regime(
+    name: str,
+    n: int,
+    sigma: float,
+    theta_true: tuple[float, ...],
+    dist: str = "gaussian",
+) -> dict:
+    q_true = len(theta_true)
+    u = make_design_u(n)
+    phis = {q: build_vandermonde(u, q) for q in range(1, Q_MAX + 1)}
+    y_clean = [sum(theta_true[j] * (uk ** j) for j in range(q_true)) for uk in u]
+
+    arm_names = ("A_ssr_train", "B_fpe", "C_aic", "D_mdl", "E_val_ssr")
+    seed_arm_q = {a: [] for a in arm_names}
+    seed_arm_exact = {a: [] for a in arm_names}
+    seed_arm_under = {a: [] for a in arm_names}
+    seed_arm_over = {a: [] for a in arm_names}
+    seed_arm_ssrv = {a: [] for a in arm_names}
+
+    # Per-order Eq. (7) tracking across all trials (5 * 64 = 320 trials)
+    order_ssr_train_sum = {q: 0.0 for q in range(1, Q_MAX + 1)}
+    order_ssrv_sum = {q: 0.0 for q in range(1, Q_MAX + 1)}
+    mono_violations = 0
+    min_pivot_seen = float("inf")
+    total_trials = len(SEEDS) * TRIALS_PER_SEED
+
+    for seed in SEEDS:
+        rng = random.Random(seed)
+        arm_q_sum = {a: 0.0 for a in arm_names}
+        arm_exact_sum = {a: 0.0 for a in arm_names}
+        arm_under_sum = {a: 0.0 for a in arm_names}
+        arm_over_sum = {a: 0.0 for a in arm_names}
+        arm_ssrv_sum = {a: 0.0 for a in arm_names}
+
+        for _ in range(TRIALS_PER_SEED):
+            # Fixed-design validation (Phi_V = Phi): same u, fresh independent v_train & v_val
+            v_train = draw_noise(rng, n, sigma, dist)
+            v_val = draw_noise(rng, n, sigma, dist)
+            y_train = [yc + vt for yc, vt in zip(y_clean, v_train)]
+            y_val = [yc + vv for yc, vv in zip(y_clean, v_val)]
+
+            ssr_train_by_q: dict[int, float] = {}
+            ssrv_by_q: dict[int, float] = {}
+            fpe_by_q: dict[int, float] = {}
+            aic_by_q: dict[int, float] = {}
+            mdl_by_q: dict[int, float] = {}
+
+            for q in range(1, Q_MAX + 1):
+                theta_hat, ssr_tr, piv = fit_ols(phis[q], y_train)
+                if piv < min_pivot_seen:
+                    min_pivot_seen = piv
+                ssr_v = eval_ssr(phis[q], theta_hat, y_val)
+                ssr_train_by_q[q] = ssr_tr
+                ssrv_by_q[q] = ssr_v
+                fpe_by_q[q] = fpe_score(n, q, ssr_tr)
+                aic_by_q[q] = aic_score(n, q, ssr_tr)
+                mdl_by_q[q] = mdl_score(n, q, ssr_tr)
+
+                order_ssr_train_sum[q] += ssr_tr
+                order_ssrv_sum[q] += ssr_v
+
+            for q in range(1, Q_MAX):
+                if ssr_train_by_q[q + 1] > ssr_train_by_q[q] + 1e-12:
+                    mono_violations += 1
+
+            picks = {
+                "A_ssr_train": min(range(1, Q_MAX + 1), key=lambda q: ssr_train_by_q[q]),
+                "B_fpe": min(range(1, Q_MAX + 1), key=lambda q: fpe_by_q[q]),
+                "C_aic": min(range(1, Q_MAX + 1), key=lambda q: aic_by_q[q]),
+                "D_mdl": min(range(1, Q_MAX + 1), key=lambda q: mdl_by_q[q]),
+                "E_val_ssr": min(range(1, Q_MAX + 1), key=lambda q: ssrv_by_q[q]),
+            }
+            for a, qp in picks.items():
+                arm_q_sum[a] += qp
+                arm_exact_sum[a] += 1.0 if qp == q_true else 0.0
+                arm_under_sum[a] += 1.0 if qp < q_true else 0.0
+                arm_over_sum[a] += 1.0 if qp > q_true else 0.0
+                arm_ssrv_sum[a] += ssrv_by_q[qp]
+
+        for a in arm_names:
+            seed_arm_q[a].append(arm_q_sum[a] / TRIALS_PER_SEED)
+            seed_arm_exact[a].append(arm_exact_sum[a] / TRIALS_PER_SEED)
+            seed_arm_under[a].append(arm_under_sum[a] / TRIALS_PER_SEED)
+            seed_arm_over[a].append(arm_over_sum[a] / TRIALS_PER_SEED)
+            seed_arm_ssrv[a].append(arm_ssrv_sum[a] / TRIALS_PER_SEED)
+
+    return {
+        "name": name,
+        "n": n,
+        "sigma": sigma,
+        "q_true": q_true,
+        "theta_true": theta_true,
+        "dist": dist,
+        "mono_violations": mono_violations,
+        "min_pivot": min_pivot_seen,
+        "order_ssr_train": {q: order_ssr_train_sum[q] / total_trials for q in range(1, Q_MAX + 1)},
+        "order_ssrv": {q: order_ssrv_sum[q] / total_trials for q in range(1, Q_MAX + 1)},
+        "seed_arm_q": seed_arm_q,
+        "seed_arm_exact": seed_arm_exact,
+        "seed_arm_under": seed_arm_under,
+        "seed_arm_over": seed_arm_over,
+        "seed_arm_ssrv": seed_arm_ssrv,
+    }
+
+
+def print_regime(res: dict) -> None:
+    n = res["n"]
+    sigma = res["sigma"]
+    q_true = res["q_true"]
+    sig2 = sigma * sigma
+    theta_str = ", ".join(f"{t:.2f}" for t in res["theta_true"])
+    print(
+        f"regime={res['name']} dist={res['dist']} N={n} sigma={sigma:.2f} "
+        f"sigma2={sig2:.4f} q_true={q_true} theta_true=({theta_str}) "
+        f"mono_violations={res['mono_violations']} min_pivot={res['min_pivot']:.4e}"
+    )
+    print("  order_sweep (fixed-design Phi_V=Phi; Eq. (7) applies for q_id = q_true + r, r >= 0):")
+    for q in range(1, Q_MAX + 1):
+        tr_m = res["order_ssr_train"][q]
+        va_m = res["order_ssrv"][q]
+        if q >= q_true:
+            r = q - q_true
+            eq7 = sig2 * (n + q_true + r)
+            rel_err = (va_m - eq7) / eq7
+            print(
+                f"    M_{q} (q_id={q}, r={r}): mean_SSR_train={tr_m:.4f} "
+                f"mean_SSR_val={va_m:.4f} eq7_sigma2_N_q_r={eq7:.4f} rel_err={rel_err:+.4f}"
+            )
+        else:
+            print(
+                f"    M_{q} (q_id={q}, underfit): mean_SSR_train={tr_m:.4f} "
+                f"mean_SSR_val={va_m:.4f} eq7=NA(bias)"
+            )
+
+    print("  arms (mean+-std across 5 CRN seeds):")
+    for a in ("A_ssr_train", "B_fpe", "C_aic", "D_mdl", "E_val_ssr"):
+        qm, qs = mean_std(res["seed_arm_q"][a])
+        em, es = mean_std(res["seed_arm_exact"][a])
+        um, us = mean_std(res["seed_arm_under"][a])
+        om, os_ = mean_std(res["seed_arm_over"][a])
+        vm, vs = mean_std(res["seed_arm_ssrv"][a])
+        print(
+            f"    {a:11s} q={qm:.4f}+-{qs:.4f} exact={em:.4f}+-{es:.4f} "
+            f"under={um:.4f}+-{us:.4f} over={om:.4f}+-{os_:.4f} SSR_V={vm:.4f}+-{vs:.4f}"
+        )
+
+    pairs = (
+        ("D_mdl-A_ssr_train", "D_mdl", "A_ssr_train"),
+        ("B_fpe-A_ssr_train", "B_fpe", "A_ssr_train"),
+        ("D_mdl-B_fpe", "D_mdl", "B_fpe"),
+        ("C_aic-B_fpe", "C_aic", "B_fpe"),
+        ("D_mdl-C_aic", "D_mdl", "C_aic"),
+    )
+    print("  paired_diffs (5 CRN seeds, same-sign count):")
+    for label, lhs, rhs in pairs:
+        dq = [l - r for l, r in zip(res["seed_arm_q"][lhs], res["seed_arm_q"][rhs])]
+        de = [l - r for l, r in zip(res["seed_arm_exact"][lhs], res["seed_arm_exact"][rhs])]
+        dv = [l - r for l, r in zip(res["seed_arm_ssrv"][lhs], res["seed_arm_ssrv"][rhs])]
+        dqm, dqs = mean_std(dq)
+        dem, des = mean_std(de)
+        dvm, dvs = mean_std(dv)
+        cq, nq = sign_agreement(dq)
+        ce, ne = sign_agreement(de)
+        cv, nv = sign_agreement(dv)
+        print(
+            f"    {label:18s} dq={dqm:+.4f}+-{dqs:.4f} ({cq}/{nq}) "
+            f"d_exact={dem:+.4f}+-{des:.4f} ({ce}/{ne}) "
+            f"d_SSR_V={dvm:+.4f}+-{dvs:.4f} ({cv}/{nv})"
+        )
+
+
+def main() -> None:
+    print("sysid_model_order_selection_toy (De Nicolao 1997, QR97, pp. 380-382; 以原文为准)")
+    print("synthetic fixed-design polynomial identification model; real plant / bench 本页未运行")
+    print(f"official_first_run {OFFICIAL_FIRST_RUN}")
+    print("code_change_after_first_run: comment-only")
+    print(
+        f"setup: seeds={list(SEEDS)} trials_per_seed={TRIALS_PER_SEED} "
+        f"total_trials_per_regime={len(SEEDS) * TRIALS_PER_SEED} Q_MAX={Q_MAX} "
+        f"fixed_design=Phi_V_eq_Phi u_grid=[-1,1]"
+    )
+    print(
+        "assumptions: Eq.(6) Y = Phi theta0 + V, N > q, zero-mean uncorrelated equal-variance sigma^2 != 0 "
+        "(Gaussianity not required for BLUE/Cov/sigma2_hat/Eq.(7)); "
+        "symbol q = true order in Eq.(7), candidate order in FPE/AIC/MDL"
+    )
+    print("declared_lose: A_ssr_train (always picks q=Q_MAX=6 due to SSR_{k+1} <= SSR_k; kept, never retuned)")
+    print(
+        "hand_calc 手算 Eq.(7) moderate_n_quadratic (N=32, sigma=0.20, sigma2=0.0400, q_true=3): "
+        "r=0 -> 1.4000, r=1 -> 1.4400, r=2 -> 1.4800, r=3 -> 1.5200"
+    )
+    print(
+        f"hand_calc 手算 MDL_vs_AIC_crossover: ln(7)={math.log(7):.4f} < 2, "
+        f"ln(8)={math.log(8):.4f} > 2 (N >= 8 => MDL penalizes q more than AIC; "
+        f"ln(16)={math.log(16):.4f}, ln(32)={math.log(32):.4f}, ln(128)={math.log(128):.4f})"
+    )
+    print()
+
+    for name, n, sigma, theta_true in REGIMES:
+        res = run_regime(name, n, sigma, theta_true, dist="gaussian")
+        print_regime(res)
+        print()
+
+    print("sensitivity_alternative (not adopted as official; matched-variance non-Gaussian uniform noise):")
+    sens = run_regime(
+        "moderate_n_quadratic_uniform",
+        32,
+        0.20,
+        (0.40, 1.20, -0.80),
+        dist="uniform_matched_var",
+    )
+    print_regime(sens)
+
+
+if __name__ == "__main__":
+    main()
+# First-run expected sha256: 09d7a74962b277116fdc4919de4a1a13207df6d4c051f83f0f764451a1021770
+```
+
+<SimOutput source="model">
+
+```text
+sysid_model_order_selection_toy (De Nicolao 1997, QR97, pp. 380-382; 以原文为准)
+synthetic fixed-design polynomial identification model; real plant / bench 本页未运行
+official_first_run 2026-12-24 23:24:05 Asia/Shanghai
+code_change_after_first_run: comment-only
+setup: seeds=[101, 202, 303, 404, 505] trials_per_seed=64 total_trials_per_regime=320 Q_MAX=6 fixed_design=Phi_V_eq_Phi u_grid=[-1,1]
+assumptions: Eq.(6) Y = Phi theta0 + V, N > q, zero-mean uncorrelated equal-variance sigma^2 != 0 (Gaussianity not required for BLUE/Cov/sigma2_hat/Eq.(7)); symbol q = true order in Eq.(7), candidate order in FPE/AIC/MDL
+declared_lose: A_ssr_train (always picks q=Q_MAX=6 due to SSR_{k+1} <= SSR_k; kept, never retuned)
+hand_calc 手算 Eq.(7) moderate_n_quadratic (N=32, sigma=0.20, sigma2=0.0400, q_true=3): r=0 -> 1.4000, r=1 -> 1.4400, r=2 -> 1.4800, r=3 -> 1.5200
+hand_calc 手算 MDL_vs_AIC_crossover: ln(7)=1.9459 < 2, ln(8)=2.0794 > 2 (N >= 8 => MDL penalizes q more than AIC; ln(16)=2.7726, ln(32)=3.4657, ln(128)=4.8520)
+
+regime=moderate_n_quadratic dist=gaussian N=32 sigma=0.20 sigma2=0.0400 q_true=3 theta_true=(0.40, 1.20, -0.80) mono_violations=0 min_pivot=5.1910e-02
+  order_sweep (fixed-design Phi_V=Phi; Eq. (7) applies for q_id = q_true + r, r >= 0):
+    M_1 (q_id=1, underfit): mean_SSR_train=19.6858 mean_SSR_val=19.5687 eq7=NA(bias)
+    M_2 (q_id=2, underfit): mean_SSR_train=3.2612 mean_SSR_val=3.4022 eq7=NA(bias)
+    M_3 (q_id=3, r=0): mean_SSR_train=1.1518 mean_SSR_val=1.3938 eq7_sigma2_N_q_r=1.4000 rel_err=-0.0044
+    M_4 (q_id=4, r=1): mean_SSR_train=1.1168 mean_SSR_val=1.4237 eq7_sigma2_N_q_r=1.4400 rel_err=-0.0113
+    M_5 (q_id=5, r=2): mean_SSR_train=1.0814 mean_SSR_val=1.4586 eq7_sigma2_N_q_r=1.4800 rel_err=-0.0144
+    M_6 (q_id=6, r=3): mean_SSR_train=1.0426 mean_SSR_val=1.4929 eq7_sigma2_N_q_r=1.5200 rel_err=-0.0178
+  arms (mean+-std across 5 CRN seeds):
+    A_ssr_train q=6.0000+-0.0000 exact=0.0000+-0.0000 under=0.0000+-0.0000 over=1.0000+-0.0000 SSR_V=1.4929+-0.0479
+    B_fpe       q=3.4813+-0.0578 exact=0.7344+-0.0398 under=0.0000+-0.0000 over=0.2656+-0.0398 SSR_V=1.4325+-0.0511
+    C_aic       q=3.4813+-0.0578 exact=0.7344+-0.0398 under=0.0000+-0.0000 over=0.2656+-0.0398 SSR_V=1.4325+-0.0511
+    D_mdl       q=3.1688+-0.0568 exact=0.9031+-0.0339 under=0.0000+-0.0000 over=0.0969+-0.0339 SSR_V=1.4096+-0.0552
+    E_val_ssr   q=3.8656+-0.0738 exact=0.5344+-0.0499 under=0.0031+-0.0070 over=0.4625+-0.0548 SSR_V=1.3708+-0.0534
+  paired_diffs (5 CRN seeds, same-sign count):
+    D_mdl-A_ssr_train  dq=-2.8312+-0.0568 (5/5) d_exact=+0.9031+-0.0339 (5/5) d_SSR_V=-0.0833+-0.0183 (5/5)
+    B_fpe-A_ssr_train  dq=-2.5187+-0.0578 (5/5) d_exact=+0.7344+-0.0398 (5/5) d_SSR_V=-0.0604+-0.0097 (5/5)
+    D_mdl-B_fpe        dq=-0.3125+-0.0931 (5/5) d_exact=+0.1688+-0.0523 (5/5) d_SSR_V=-0.0229+-0.0105 (5/5)
+    C_aic-B_fpe        dq=+0.0000+-0.0000 (0/5) d_exact=+0.0000+-0.0000 (0/5) d_SSR_V=+0.0000+-0.0000 (0/5)
+    D_mdl-C_aic        dq=-0.3125+-0.0931 (5/5) d_exact=+0.1688+-0.0523 (5/5) d_SSR_V=-0.0229+-0.0105 (5/5)
+
+regime=small_n_weak_cubic dist=gaussian N=16 sigma=0.12 sigma2=0.0144 q_true=4 theta_true=(0.40, 1.20, -0.80, 0.38) mono_violations=0 min_pivot=2.9107e-02
+  order_sweep (fixed-design Phi_V=Phi; Eq. (7) applies for q_id = q_true + r, r >= 0):
+    M_1 (q_id=1, underfit): mean_SSR_train=14.2128 mean_SSR_val=14.3317 eq7=NA(bias)
+    M_2 (q_id=2, underfit): mean_SSR_train=1.4008 mean_SSR_val=1.5125 eq7=NA(bias)
+    M_3 (q_id=3, underfit): mean_SSR_train=0.2609 mean_SSR_val=0.3508 eq7=NA(bias)
+    M_4 (q_id=4, r=0): mean_SSR_train=0.1728 mean_SSR_val=0.2939 eq7_sigma2_N_q_r=0.2880 rel_err=+0.0205
+    M_5 (q_id=5, r=1): mean_SSR_train=0.1579 mean_SSR_val=0.3080 eq7_sigma2_N_q_r=0.3024 rel_err=+0.0186
+    M_6 (q_id=6, r=2): mean_SSR_train=0.1437 mean_SSR_val=0.3213 eq7_sigma2_N_q_r=0.3168 rel_err=+0.0141
+  arms (mean+-std across 5 CRN seeds):
+    A_ssr_train q=6.0000+-0.0000 exact=0.0000+-0.0000 under=0.0000+-0.0000 over=1.0000+-0.0000 SSR_V=0.3213+-0.0098
+    B_fpe       q=4.3969+-0.0738 exact=0.5656+-0.0511 under=0.1031+-0.0237 over=0.3312+-0.0373 SSR_V=0.3169+-0.0112
+    C_aic       q=4.4531+-0.0904 exact=0.5500+-0.0557 under=0.0938+-0.0191 over=0.3563+-0.0474 SSR_V=0.3175+-0.0113
+    D_mdl       q=4.2375+-0.0419 exact=0.5906+-0.0204 under=0.1500+-0.0086 over=0.2594+-0.0178 SSR_V=0.3184+-0.0107
+    E_val_ssr   q=4.4500+-0.0997 exact=0.4688+-0.0428 under=0.1375+-0.0204 over=0.3937+-0.0404 SSR_V=0.2789+-0.0088
+  paired_diffs (5 CRN seeds, same-sign count):
+    D_mdl-A_ssr_train  dq=-1.7625+-0.0419 (5/5) d_exact=+0.5906+-0.0204 (5/5) d_SSR_V=-0.0028+-0.0020 (4/5)
+    B_fpe-A_ssr_train  dq=-1.6031+-0.0738 (5/5) d_exact=+0.5656+-0.0511 (5/5) d_SSR_V=-0.0043+-0.0022 (5/5)
+    D_mdl-B_fpe        dq=-0.1594+-0.0523 (5/5) d_exact=+0.0250+-0.0376 (3/5) d_SSR_V=+0.0015+-0.0015 (4/5)
+    C_aic-B_fpe        dq=+0.0563+-0.0407 (4/5) d_exact=-0.0156+-0.0110 (4/5) d_SSR_V=+0.0005+-0.0006 (3/5)
+    D_mdl-C_aic        dq=-0.2156+-0.0523 (5/5) d_exact=+0.0406+-0.0422 (4/5) d_SSR_V=+0.0010+-0.0017 (4/5)
+
+regime=large_n_quadratic dist=gaussian N=128 sigma=0.20 sigma2=0.0400 q_true=3 theta_true=(0.40, 1.20, -0.80) mono_violations=0 min_pivot=1.7928e-01
+  order_sweep (fixed-design Phi_V=Phi; Eq. (7) applies for q_id = q_true + r, r >= 0):
+    M_1 (q_id=1, underfit): mean_SSR_train=75.1821 mean_SSR_val=75.2131 eq7=NA(bias)
+    M_2 (q_id=2, underfit): mean_SSR_train=12.5508 mean_SSR_val=12.8254 eq7=NA(bias)
+    M_3 (q_id=3, r=0): mean_SSR_train=5.0001 mean_SSR_val=5.2415 eq7_sigma2_N_q_r=5.2400 rel_err=+0.0003
+    M_4 (q_id=4, r=1): mean_SSR_train=4.9609 mean_SSR_val=5.2782 eq7_sigma2_N_q_r=5.2800 rel_err=-0.0003
+    M_5 (q_id=5, r=2): mean_SSR_train=4.9238 mean_SSR_val=5.3141 eq7_sigma2_N_q_r=5.3200 rel_err=-0.0011
+    M_6 (q_id=6, r=3): mean_SSR_train=4.8852 mean_SSR_val=5.3534 eq7_sigma2_N_q_r=5.3600 rel_err=-0.0012
+  arms (mean+-std across 5 CRN seeds):
+    A_ssr_train q=6.0000+-0.0000 exact=0.0000+-0.0000 under=0.0000+-0.0000 over=1.0000+-0.0000 SSR_V=5.3534+-0.0923
+    B_fpe       q=3.4281+-0.1817 exact=0.7625+-0.0984 under=0.0000+-0.0000 over=0.2375+-0.0984 SSR_V=5.2965+-0.0886
+    C_aic       q=3.4281+-0.1817 exact=0.7625+-0.0984 under=0.0000+-0.0000 over=0.2375+-0.0984 SSR_V=5.2965+-0.0886
+    D_mdl       q=3.0781+-0.0552 exact=0.9500+-0.0339 under=0.0000+-0.0000 over=0.0500+-0.0339 SSR_V=5.2564+-0.0844
+    E_val_ssr   q=3.9438+-0.0922 exact=0.4781+-0.0631 under=0.0000+-0.0000 over=0.5219+-0.0631 SSR_V=5.2155+-0.0887
+  paired_diffs (5 CRN seeds, same-sign count):
+    D_mdl-A_ssr_train  dq=-2.9219+-0.0552 (5/5) d_exact=+0.9500+-0.0339 (5/5) d_SSR_V=-0.0970+-0.0160 (5/5)
+    B_fpe-A_ssr_train  dq=-2.5719+-0.1817 (5/5) d_exact=+0.7625+-0.0984 (5/5) d_SSR_V=-0.0570+-0.0113 (5/5)
+    D_mdl-B_fpe        dq=-0.3500+-0.1452 (5/5) d_exact=+0.1875+-0.0856 (5/5) d_SSR_V=-0.0400+-0.0076 (5/5)
+    C_aic-B_fpe        dq=+0.0000+-0.0000 (0/5) d_exact=+0.0000+-0.0000 (0/5) d_SSR_V=+0.0000+-0.0000 (0/5)
+    D_mdl-C_aic        dq=-0.3500+-0.1452 (5/5) d_exact=+0.1875+-0.0856 (5/5) d_SSR_V=-0.0400+-0.0076 (5/5)
+
+sensitivity_alternative (not adopted as official; matched-variance non-Gaussian uniform noise):
+regime=moderate_n_quadratic_uniform dist=uniform_matched_var N=32 sigma=0.20 sigma2=0.0400 q_true=3 theta_true=(0.40, 1.20, -0.80) mono_violations=0 min_pivot=5.1910e-02
+  order_sweep (fixed-design Phi_V=Phi; Eq. (7) applies for q_id = q_true + r, r >= 0):
+    M_1 (q_id=1, underfit): mean_SSR_train=19.6495 mean_SSR_val=19.9188 eq7=NA(bias)
+    M_2 (q_id=2, underfit): mean_SSR_train=3.2151 mean_SSR_val=3.4181 eq7=NA(bias)
+    M_3 (q_id=3, r=0): mean_SSR_train=1.1521 mean_SSR_val=1.4119 eq7_sigma2_N_q_r=1.4000 rel_err=+0.0085
+    M_4 (q_id=4, r=1): mean_SSR_train=1.1158 mean_SSR_val=1.4539 eq7_sigma2_N_q_r=1.4400 rel_err=+0.0096
+    M_5 (q_id=5, r=2): mean_SSR_train=1.0766 mean_SSR_val=1.4901 eq7_sigma2_N_q_r=1.4800 rel_err=+0.0068
+    M_6 (q_id=6, r=3): mean_SSR_train=1.0314 mean_SSR_val=1.5344 eq7_sigma2_N_q_r=1.5200 rel_err=+0.0095
+  arms (mean+-std across 5 CRN seeds):
+    A_ssr_train q=6.0000+-0.0000 exact=0.0000+-0.0000 under=0.0000+-0.0000 over=1.0000+-0.0000 SSR_V=1.5344+-0.0341
+    B_fpe       q=3.6031+-0.2003 exact=0.6813+-0.0954 under=0.0000+-0.0000 over=0.3187+-0.0954 SSR_V=1.4786+-0.0449
+    C_aic       q=3.6375+-0.1779 exact=0.6719+-0.0891 under=0.0000+-0.0000 over=0.3281+-0.0891 SSR_V=1.4796+-0.0448
+    D_mdl       q=3.1344+-0.0305 exact=0.9094+-0.0257 under=0.0000+-0.0000 over=0.0906+-0.0257 SSR_V=1.4320+-0.0276
+    E_val_ssr   q=3.8375+-0.1565 exact=0.5625+-0.0349 under=0.0000+-0.0000 over=0.4375+-0.0349 SSR_V=1.3919+-0.0288
+  paired_diffs (5 CRN seeds, same-sign count):
+    D_mdl-A_ssr_train  dq=-2.8656+-0.0305 (5/5) d_exact=+0.9094+-0.0257 (5/5) d_SSR_V=-0.1024+-0.0197 (5/5)
+    B_fpe-A_ssr_train  dq=-2.3969+-0.2003 (5/5) d_exact=+0.6813+-0.0954 (5/5) d_SSR_V=-0.0558+-0.0249 (5/5)
+    D_mdl-B_fpe        dq=-0.4688+-0.1904 (5/5) d_exact=+0.2281+-0.0967 (5/5) d_SSR_V=-0.0466+-0.0239 (5/5)
+    C_aic-B_fpe        dq=+0.0344+-0.0389 (3/5) d_exact=-0.0094+-0.0140 (2/5) d_SSR_V=+0.0010+-0.0011 (3/5)
+    D_mdl-C_aic        dq=-0.5031+-0.1659 (5/5) d_exact=+0.2375+-0.0893 (5/5) d_SSR_V=-0.0476+-0.0242 (5/5)
+```
+
+</SimOutput>
+
+**Reading the three regimes and the non-Gaussian sensitivity check:**
+- **`moderate_n_quadratic` (`N = 32`, `σ = 0.20`, `σ² = 0.0400`, true `q* = 3`):** `mono_violations = 0` (`mean_SSR_train` drops monotonically from `19.6858` at `M_1` to `1.0426` at `M_6`). Empirical `mean_SSR_val` tracks the hand-calc (`手算`) Eq. (7) predictions `1.4000, 1.4400, 1.4800, 1.5200` for `r = 0..3` within `-0.0044` to `-0.0178` relative error (`1.3938, 1.4237, 1.4586, 1.4929`). Pre-declared lose `A_ssr_train` picks `q = 6.0000+-0.0000` with `exact = 0.0000` and `SSR_V = 1.4929+-0.0479`. `B_fpe` and `C_aic` tie identically on every seed (`q = 3.4813+-0.0578`, `exact = 0.7344+-0.0398`, `SSR_V = 1.4325+-0.0511`; paired `C_aic-B_fpe` is `+0.0000+-0.0000`). `D_mdl` is clearly more parsimonious (`q = 3.1688+-0.0568`, `exact = 0.9031+-0.0339`, `SSR_V = 1.4096+-0.0552`; paired `D_mdl-B_fpe` `dq = -0.3125+-0.0931`, `d_exact = +0.1688+-0.0523`, `d_SSR_V = -0.0229+-0.0105`, all `5/5`). Note that `E_val_ssr` reports a lower `SSR_V` (`1.3708+-0.0534`) because it both selects and is scored on that validation draw, yet its exact-order rate is only `0.5344+-0.0499`.
+- **`small_n_weak_cubic` (`N = 16`, `σ = 0.12`, `σ² = 0.0144`, true `q* = 4`, `θ_4 = 0.38`):** Empirical `mean_SSR_val` again tracks Eq. (7) (`0.2939, 0.3080, 0.3213` vs `0.2880, 0.3024, 0.3168`, relative error `+0.0141` to `+0.0205`). Here the **parsimony trade-off** appears clearly: `D_mdl` underfits on `15.00 %` of trials (`under = 0.1500+-0.0086`) compared with `10.31 %` for `B_fpe` (`0.1031+-0.0237`) and `9.38 %` for `C_aic` (`0.0938+-0.0191`). On `SSR_V`, `B_fpe` (`0.3169+-0.0112`) and `C_aic` (`0.3175+-0.0113`) slightly edge out `D_mdl` (`0.3184+-0.0107`; paired `D_mdl-B_fpe` `d_SSR_V = +0.0015+-0.0015`, `4/5`, while `d_exact = +0.0250+-0.0376`, `3/5`). At small `N = 16`, `C_aic` and `B_fpe` also separate slightly (`dq = +0.0563+-0.0407`, `4/5`).
+- **`large_n_quadratic` (`N = 128`, `σ = 0.20`, `σ² = 0.0400`, true `q* = 3`):** Eq. (7) agrees to within `0.12 %` (`5.2415, 5.2782, 5.3141, 5.3534` vs `5.2400, 5.2800, 5.3200, 5.3600`). `B_fpe` and `C_aic` are identical on all 5 seeds (`q = 3.4281+-0.1817`, `exact = 0.7625+-0.0984`, `SSR_V = 5.2965+-0.0886`), confirming De Nicolao's large-`N` remark, while `D_mdl` (`ln(128) = 4.8520`) stays strictly more parsimonious (`q = 3.0781+-0.0552`, `exact = 0.9500+-0.0339`, `SSR_V = 5.2564+-0.0844`; paired `D_mdl-B_fpe` `d_SSR_V = -0.0400+-0.0076`, `5/5`).
+- **Non-Gaussian sensitivity check (`moderate_n_quadratic_uniform`, printed and not adopted as official):** Replacing Gaussian noise with matched-variance uniform noise `v ~ Uniform(−√3 σ, +√3 σ)` (`Var[v] = 0.0400`) preserves Eq. (7) within `+0.0068` to `+0.0096` relative error (`1.4119, 1.4539, 1.4901, 1.5344` vs `1.4000, 1.4400, 1.4800, 1.5200`) and keeps the same arm ordering (`A_ssr_train` loses at `SSR_V = 1.5344+-0.0341`; `D_mdl` exact `0.9094+-0.0257` vs `B_fpe` `0.6813+-0.0954`, paired `D_mdl-B_fpe` `d_SSR_V = -0.0466+-0.0239`, `5/5`), directly illustrating that Eq. (6) and Eq. (7) do not require Gaussianity.
+
+**Code change after the first run.** Official first run: `2026-12-24 23:24:05 Asia/Shanghai`. `code_change_after_first_run: comment-only` (only a trailing comment recording the verified expected sha256 was added; stdout is byte-identical, and no regime, seed, or parameter was retuned). This page **does not declare a universal winner**: `A_ssr_train` always loses by construction, `D_mdl` wins on parsimony and validation error on moderate- and large-`N` quadratic truth, and `B_fpe`/`C_aic` avoid `D_mdl`'s higher underfitting rate on the small-`N` weak cubic. Real plant or bench identification: **本页未运行**.
+
+**180-minute work plan:** 30 min read De Nicolao (1997) pp. 381–382 (*Matrioshka models and the Occam razor*, Eq. (7), `FPE`, `AIC`, `MDL`) and why training `SSR_{k+1} ≤ SSR_k` cannot select model order; 25 min work Eq. (7) `σ²(N + q + r)` for `q = 3, r = 0..3` and verify the `ln(N) > 2` crossover at `N = 8` by hand (手算); 50 min run `sysid_model_order_selection_toy.py` and read the three regimes (`moderate_n_quadratic`, `small_n_weak_cubic`, `large_n_quadratic`); 40 min compare `FPE` vs `AIC` vs `MDL` vs holdout `SSR^V` and inspect the matched-variance non-Gaussian sensitivity check; 35 min complete the exercises (`30+25+50+40+35=180`).
+
+### Exercises
+
+1. From `moderate_n_quadratic` (`N = 32`, `σ = 0.20`, `q = 3`), compute Eq. (7) `σ²(N + q + r)` for `r = 0, 1, 2, 3` by hand (`手算`) and compare each value with the printed `mean_SSR_val` and `mean_SSR_train`. Why do `mean_SSR_train` and `mean_SSR_val` move in opposite directions for `r ≥ 0`?
+2. Explain why Eq. (7) `E[SSR^V] = σ²(N + q + r)` requires fixed-design validation (`Φ_V = Φ`) to hold exactly for finite `N`, and why the matched-variance uniform noise check still obeys Eq. (7) even though the noise is not Gaussian.
+3. Verify by hand (`手算`) that `ln(7) = 1.9459 < 2` and `ln(8) = 2.0794 > 2`, and explain why De Nicolao's `AIC = (2q / N) + ln(SSR)` gives the same `argmin_q` as `(2q / N) + ln(SSR / N)`.
+4. Contrast `large_n_quadratic` (`D_mdl` exact `0.9500+-0.0339`, `under = 0.0000`) with `small_n_weak_cubic` (`D_mdl` `under = 0.1500+-0.0086` vs `B_fpe` `0.1031+-0.0237`). Why does neither `MDL` nor `FPE`/`AIC` win universally?
+5. Before any real bench identification run (`本页未运行`), write down how you would separate input-richness checks (`cond(ΦᵀΦ)` from `sysid_pe_compare_toy.py`) from nested model-order selection (`FPE`/`AIC`/`MDL` or holdout `SSR^V`), and why you must never select order from training `SSR` alone.
+
 <Summary>
 
 - With gravity feedforward the joint is `G(s) = 1 / (s (J s + B))`, a free integrator and a lag with `J/B = 0.08 s`; Month 3's 0.05 N·m/deg is 2.86 N·m/rad in the model.
@@ -1897,4 +2438,6 @@ The page **does not declare a universal winner**: on an open-loop-stable second-
 - Computed torque puts inverse dynamics in the loop: on a shared 2R arm it clearly beats PD + gravity on a fast coupled trajectory (paired rms −100.9081±33.6992 mrad, 5/5), clearly loses to it on a slow one where unmodelled friction is all that is left (+16.7587±13.6344, the declared near-tie did not hold), and with the payload left out of its model loses clearly (C−A +133.6632±28.8934) — `computed_torque_inverse_dynamics_toy.py`, a stand-in, not a lab run.
 
 Nyquist stability: on a shared deterministic contour, an open-loop-stable second-order joint-like plant is a tie between a healthy first phase margin and Z = 0 (paired B−A call 0.0000±0.0000, identical on every seed); an open-loop-unstable plant with first PM = 90.1206° still has Z = 1, so A’s single-margin accept loses (paired B−A miss -1.0000±0.0000, 5/5); a non-minimum-phase loop with one healthy PM still encircles −1 and C loses (paired C−B miss 1.0000±0.0000, 5/5, kept) — a synthetic contour, not an analyser run (本页未运行).
+
+Model-order selection for nested ("Matrioshka") models: under fixed-design validation (`Φ_V = Φ`) and Eq. (6) zero-mean uncorrelated equal-variance noise (no Gaussianity required), empirical validation error tracks De Nicolao (1997) Eq. (7) `E[SSR^V] = σ²(N + q + r)`; training `SSR` (`A_ssr_train`) always picks `q = 6` and loses, `FPE` and `AIC` match at large `N` while `MDL` stays more parsimonious (`exact = 0.9500+-0.0339` vs `0.7625+-0.0984` at `N = 128`), and on `small_n_weak_cubic` `MDL` underfits more often (`0.1500+-0.0086` vs `0.1031+-0.0237`) — synthetic fixed-design toy, real plant 本页未运行.
 </Summary>

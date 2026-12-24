@@ -41,5 +41,6 @@ check opencv_stereo_matcher_defaults_toy.txt "$PY" "$M5/camera-calibration/openc
 check lqg_kalman_lqr_separation_toy.txt "$PY" "$M5/state-space-lqr/lqg_kalman_lqr_separation_toy.py"
 check ce295_building_thermal_observability_toy.txt "$PY" "$M5/state-space-lqr/ce295_building_thermal_observability_toy.py"
 check nyquist_stability_criterion_toy.txt "$PY" "$M5/control-modelling/nyquist_stability_criterion_toy.py"
+check sysid_model_order_selection_toy.txt "$PY" "$M5/control-modelling/sysid_model_order_selection_toy.py"
 
 exit $fail
