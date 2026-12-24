@@ -45,3 +45,8 @@ python3 examples/month-5/control-modelling/computed_torque_inverse_dynamics_toy.
 
 Planar 2R arm with point masses, unmodelled friction and held measurement noise, semi-implicit Euler at 1 ms (stable step H* = 41.4214 ms for the matched error dynamics, checked at 0.98× / 1.02× and at half step); PD + gravity vs computed torque with the true model vs computed torque with the payload left out; five seeds, common random numbers. Real arm 本页未运行.
 带点质量、未建模摩擦和保持测量噪声的平面 2R 机械臂，1 ms 半隐式 Euler（模型准确时误差动态的稳定步长 H* = 41.4214 ms，在 0.98× / 1.02× 和半步长下检查）；比较 PD + 重力、模型准确的计算力矩和漏掉负载的计算力矩；5 个种子，共用随机数。真实机械臂本页未运行。
+
+## `sysid_model_order_selection_toy.py`
+
+- **Purpose / 用途:** Standard-library synthetic fixed-design (`Phi_V = Phi`) check of De Nicolao (1997) nested ("Matrioshka") polynomial model-order selection: training monotonicity `SSR_{k+1} <= SSR_k`, Equation (7) `E[SSR^V] = sigma^2(N + q + r)`, `FPE`, `AIC`, and `MDL` across five CRN seeds and three regimes (`moderate_n_quadratic`, `small_n_weak_cubic`, `large_n_quadratic`) plus a matched-variance non-Gaussian uniform noise sensitivity check. Real plant / bench 本页未运行.
+- **Expected output / 预期输出:** `../expected/sysid_model_order_selection_toy.txt` (verified by `../check.sh`).

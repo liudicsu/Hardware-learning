@@ -60,3 +60,7 @@ bash examples/month-5/check.sh
 ## control-modelling/ — Nyquist stability criterion / Nyquist 稳定性判据
 
 `control-modelling/nyquist_stability_criterion_toy.py`: standard-library synthetic Nyquist stability-criterion model (first-phase-margin-only accept, encirclement count Z = N + P, any-healthy-margin accept) on shared declared linear plants and a deterministic omega grid; not a rewrite of the Bode helpers, Smith or computed-torque toys, and not the sampling Nyquist frequency; expected output in `expected/nyquist_stability_criterion_toy.txt`, included in `check.sh`. Real plant / analyser 本页未运行. / 标准库合成的 Nyquist 稳定性判据模型，在共享的声明线性对象和确定性 ω 网格上比较只看第一个相位裕度、按 Z = N + P 计数和把任一健康裕度当成稳定的判定；不改写 Bode 辅助程序、Smith 或计算力矩玩具，也不是采样 Nyquist 频率；输出由 `check.sh` 核对。
+
+## control-modelling/ — Matrioshka model-order selection / Matrioshka 嵌套模型选阶
+
+`control-modelling/sysid_model_order_selection_toy.py`: standard-library synthetic fixed-design (`Phi_V = Phi`) check of De Nicolao (1997) Eq. (7) `E[SSR^V] = sigma^2(N + q + r)`, `FPE`, `AIC`, and `MDL` across nested polynomial models `M_1..M_6` (five CRN seeds, three regimes plus a matched-variance non-Gaussian sensitivity check; training `SSR` pre-declared lose kept); expected output in `expected/sysid_model_order_selection_toy.txt`, included in `check.sh`. Real plant / bench 本页未运行. / 标准库合成固定设计（`Phi_V = Phi`）核对 De Nicolao (1997) 式 (7) `E[SSR^V] = sigma^2(N + q + r)` 与 `FPE`、`AIC`、`MDL` 在嵌套多项式模型 `M_1..M_6` 上的表现（5 个共享随机数种子、三个工况加同方差非高斯噪声敏感性核对，保留训练集 `SSR` 落败臂），输出由 `check.sh` 核对。
