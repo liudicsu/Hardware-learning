@@ -56,4 +56,6 @@ examples/month-4/check.sh             # with ROS 2 Jazzy sourced, or: cd example
 
 `ros2-graph/qos_liveliness_lease_toy.py` prints official Compatibility of liveliness (Automatic / Manual by topic) and Compatibility of lease duration table rows, default liveliness system default, and Liveliness lost / Liveliness changed. Stdlib only. Not rmw / DDS. Expected: `expected/qos_liveliness_lease_toy.txt`.
 
+## gazebo-sim/ — SDFormat 1.11 Simbody contact restitution & harmonic combining / SDFormat 1.11 Simbody 接触恢复系数与调和合成
 
+`gazebo-sim/simbody_contact_restitution_toy.py`: standard-library CPU model of the SDFormat 1.11 `<simbody><contact>` piecewise rigid-impact restitution law (`v <= vc`, linear ramp, `v >= vp`), `vp = 0` special case, and two-surface harmonic combining rule across five Common Random Numbers regimes; expected output in `expected/simbody_contact_restitution_toy.txt`, included in `check.sh`. Official SDFormat 1.11 `physics.sdf` 以原文为准; real Gazebo / Simbody / DART engines 本页未运行. / 标准库 CPU 模型，按 SDFormat 1.11 `<simbody><contact>` 分段刚体恢复系数定律、`vp = 0` 特例与双表面调和合成规则在五个共享随机数工况下对比各臂 MAE，预期输出在 `expected/simbody_contact_restitution_toy.txt` 并纳入 `check.sh`；官方规范以原文为准，真实 Gazebo / Simbody / DART 引擎本页未运行。

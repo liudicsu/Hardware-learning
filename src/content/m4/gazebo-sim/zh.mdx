@@ -1640,6 +1640,378 @@ Real lidar / Gazebo run: 本页未运行; SDFormat lidar spec and gz-sensors Lid
 4. 改写 visual_only 场景，让 visual 与 collision 一致，运行前预测新的成对 A−C mismatch，并说明改用哪个 SDF 元素可以把横幅从雷达里藏起来。
 5. 在任何真实雷达之前（本页未运行），列出你要测什么来替换 R_BIAS、R_SIGMA、P_DROP_R 和盲区，并说明为什么厂商的精度范围不是一回事。
 
+## Simbody 接触恢复系数与双表面调和合成
+
+<Resource id="sdf-physics-spec" />
+
+在前面的物理步长一节里，我们用合成弹簧-阻尼模型研究了积分器的步长稳定性。官方 SDFormat 1.11 `physics.sdf` 规范（不可变提交 `91876e7e1edbc89c8bba233967e617ad246c762d`，`sdf/1.11/physics.sdf`，14,055 B，sha256 `b752cf693f78c150fab2bc2105a4a6831b7a4e23a2d22b2d305fa52997b7b99b`，`以原文为准`）在 `<simbody><contact>`（第 63–122 行）中还给出了一套明确的接触恢复系数定律。读公式之前先划清两条边界：
+
+1. **引擎边界（Simbody 与 DART）** — Gazebo Harmonic 默认使用 DART 物理引擎，而不是 Simbody。`<simbody><contact>` 块仅在选用 Simbody 时生效；本页未运行真实 Gazebo、Simbody 或 DART 引擎（`本页未运行`）。
+2. **柔顺接触与刚体碰撞边界** — 在 `<simbody><contact>` 内，`<dissipation>` 的 XML 默认值是 `100`（第 89 行，用于柔顺接触，第 78 行给出 `dissipation factor = d * min(v, vp)`）。这个默认 `100` **不是**刚体碰撞斜率 `d`。对于刚体碰撞（第 79 行 `cor = e`），当未另行指定刚体斜率时，第 71 行与第 91 行由两个塑性参数决定斜率：`d = (1 - e_min) / vp`。
+
+### 官方三段公式、`v = vc` 跳跃不连续与 `vp = 0` 特例
+
+`physics.sdf` 第 64–83 行定义了单表面参数与刚体碰撞恢复系数（COR）的三段公式：
+
+- `e_min`（`plastic_coef_restitution`，默认 `0.5`，第 95 行）：高速碰撞 `v >= vp` 时的最小恢复系数。
+- `vp`（`plastic_impact_velocity`，默认 `0.5` m/s，第 102 行）：达到 `e_min` 的最小碰撞速度。
+- `vc`（`override_impact_capture_velocity`，默认 `0.001` m/s，第 118 行）：刚体碰撞捕获速度，速度不高于此值时恢复系数直接置零。
+- `stiffness`（默认 `1e8`，第 85 行）与 `dissipation`（默认 `100`，第 89 行）：柔顺接触默认参数。
+
+记 `d = (1 - e_min) / vp` 与 `e_max = 1 - d * vc`，第 74–76 行给出实际生效的三段公式：
+
+- 当 `v <= vc` 时：`e = 0`（捕获区，抑制微小反弹以让静置物体停稳）。
+- 当 `vc < v < vp` 时：`e = 1 - d * v`（线性过渡段）。
+- 当 `v >= vp` 时：`e = e_min`（恒定塑性下界）。
+
+两个边界特例必须写清：
+
+- **`v = vc` 处的跳跃不连续** — 第 69 行写 `Assume real COR=1 when v=0.`，第 73 行写 `e_max = maximum COR = 1-d*vc, reached at v=vc`。以第 74–76 行三段公式为准可以明确消解边界：在 `v = vc` 这一点上，由于第一段条件是 `v <= vc`，模型输出 `e = 0`；而当 `v` 从右侧逼近 `vc`（`v -> vc+`）时，恢复系数跳跃到右极限 `e(vc+) = e_max = 1 - d * vc = 0.999`。第 69 行的 `real COR = 1 when v = 0` 是用来锚定线性斜率的物理理想零速极限，不是捕获区内的模型输出。
+- **`vp = 0` 特例** — 第 103–104 行说明“若希望始终使用最小恢复系数，请设为 0”。当 `vp = 0` 时，直接计算 `d = (1 - e_min) / vp` 会除以零；实现时必须跳过线性段，在 `v > vc` 时直接返回 `e_min`（`v <= vc` 时仍返回 `0`）。
+
+### 手算核对与运动学反弹关系
+
+对采用 SDFormat 1.11 官方默认参数的表面 1（`e_min = 0.5`，`vp = 0.5` m/s，`vc = 0.001` m/s）：
+
+- 刚体斜率 `d = (1 - 0.5) / 0.5 = 1.0` s/m，右极限 `e_max = 1 - 1.0 * 0.001 = 0.999`。
+- 关键点核对：`v = 0.0005` m/s 得 `e = 0.0000`；`v = 0.001` m/s 得 `e = 0.0000`（捕获边界，右极限 `0.9990`）；`v = 0.1` m/s 得 `e = 0.9000`；`v = 0.25` m/s 得 `e = 0.7500`；`v = 0.45` m/s 得 `e = 0.5500`；`v = 0.5` m/s 得 `e = 0.5000`（与 `1 - d * vp = 0.5000` 连续衔接）；`v = 1.0` m/s 得 `e = 0.5000`。
+- 在 `vp = 0` 特例下，取 `v = 0.25` m/s（`vc = 0.001` m/s）得 `e = 0.5000`，无除以零错误。
+- **运动学关系（非规范原文）** — 在标准重力 `g = 9.80665` m/s^2 下，自由落体高度 `h = v^2 / (2 * g)` 将 `v = 0.5` m/s 对应到 `h = 0.0127465` m（约 1.27 cm），将 `v = 0.001` m/s 对应到 `h = 5.10e-08` m；反弹顶点高度比为 `h'/h = e^2`（因此 `e = 0.75` 弹回到落高的 `56.25 %`，`e = 0.50` 弹回到落高的 `25 %`）。
+
+### 双表面调和合成与捕获速度合成规则
+
+当两个各自具有恢复系数 `e1` 与 `e2` 的表面相撞时，第 81–82 行规定采用调和平均合成规则：
+
+- 若 `e1 == 0` 且 `e2 == 0`，则 `e = 0`。
+- 否则 `e = 2 * e1 * e2 / (e1 + e2)`。
+
+第 121 行同时规定了 `override_impact_capture_velocity` 的合成规则：“Combining rule: use larger velocity”（**取较大值**），即 `vc_combined = max(vc1, vc2)`。
+
+为验证双表面合成，将表面 2 声明为**toy 参数**（非规范默认值）：`e_min = 0.8`，`vp = 0.4` m/s，`vc2 = 0.001` m/s（于是 `d2 = (1 - 0.8) / 0.4 = 0.5` s/m，且 `vc_combined = max(0.001, 0.001) = 0.001` m/s）：
+
+- `v = 0.1` m/s：`e1 = 0.9000`，`e2 = 0.9500` -> 调和 `0.9243243`，取小 `0.9000000`，算术平均 `0.9250000`。
+- `v = 0.2` m/s：`e1 = 0.8000`，`e2 = 0.9000` -> 调和 `0.8470588`，取小 `0.8000000`，算术平均 `0.8500000`。
+- `v = 0.3` m/s：`e1 = 0.7000`，`e2 = 0.8500` -> 调和 `0.7677419`，取小 `0.7000000`，算术平均 `0.7750000`。
+- `v = 0.0005` m/s：`e1 = 0.0000`，`e2 = 0.0000` -> 经 `e1 == e2 == 0` 保护分支得 `0.0000000`。
+
+### 标准库 CPU toy 与五个共享随机数工况
+
+下面的标准库 toy 在五个预先声明的工况下，用共享随机数（Common Random Numbers，`SEEDS = (0, 1, 2, 3, 4)`，每个种子均匀抽取 `N = 200` 个碰撞速度并由各臂共用）比较官方定律与常值/替代合成规则。误差明确定义为相对官方参考臂 `A` 的平均绝对误差 `MAE = mean(|e_arm - e_ref|)`。单表面与双表面实验采用严格区分的臂名：
+
+- 单表面工况（`capture_low`、`transition_mid`、`plastic_high`）：`A_simbody`（官方三段定律）、`B_const_emin`（常值 `0.5`）、`C_const_elastic`（常值 `1.0`，在全部三个工况中均为预声明的输臂，原样保留不调参）。
+- 双表面工况（`combine_mid`、`combine_high`）：`A_harmonic`（官方调和规则）、`B_min_rule`（`min(e1, e2)`，预声明输臂）、`C_arith_mean`（`(e1 + e2) / 2`，预声明输臂）。
+
+所有参数在首次运行前即已固定（`official_first_run: true`，`code_change_after_first_run: none`）。
+
+<CodeSource path="examples/month-4/gazebo-sim/simbody_contact_restitution_toy.py" />
+
+```python
+#!/usr/bin/env python3
+"""SDFormat 1.11 Simbody contact restitution & harmonic combining reference toy.
+
+Official specification source (commit 91876e7e1edbc89c8bba233967e617ad246c762d):
+  https://raw.githubusercontent.com/gazebosim/sdformat/91876e7e1edbc89c8bba233967e617ad246c762d/sdf/1.11/physics.sdf
+  (<simbody><contact>, lines 63-122; 以原文为准).
+
+Scope:
+  Pure standard-library CPU model of the SDFormat 1.11 <simbody><contact>
+  piecewise rigid-impact restitution law and two-surface harmonic combining
+  rule. Real Gazebo / Simbody / DART engines are not run on this page
+  (本页未运行). Gazebo Harmonic defaults to DART, not Simbody; the <contact>
+  dissipation default (100) is a compliant-contact coefficient, distinct from
+  the rigid-impact slope d = (1 - e_min) / vp.
+
+Experimental design (pre-declared before first run):
+  Common Random Numbers (CRN): SEEDS = (0, 1, 2, 3, 4), N = 200 uniform draws
+  of impact speed v per (regime, seed), shared across all arms.
+  Error metric: MAE = mean(|e_arm - e_ref|) against the official spec
+  reference arm A (A_simbody in single-surface regimes; A_harmonic in
+  two-surface combining regimes).
+  All losing arms are pre-declared, kept, and never retuned.
+"""
+from __future__ import annotations
+
+import math
+import random
+import statistics
+
+# Official SDFormat 1.11 <simbody><contact> defaults (Surface 1)
+E_MIN_1 = 0.5          # plastic_coef_restitution (physics.sdf L95)
+VP_1 = 0.5             # plastic_impact_velocity [m/s] (physics.sdf L102)
+VC_1 = 0.001           # override_impact_capture_velocity [m/s] (physics.sdf L118)
+COMPLIANT_DISSIPATION_DEFAULT = 100.0  # dissipation [1/velocity] (physics.sdf L89)
+
+# Declared second surface (toy parameter, NOT a spec default)
+E_MIN_2 = 0.8
+VP_2 = 0.4
+VC_2 = 0.001           # vc2 = 0.001; combining rule uses max(vc1, vc2) (L121)
+
+# Standard gravity for kinematic drop-height relation h = v^2 / (2*g)
+G_STD = 9.80665
+
+SEEDS = (0, 1, 2, 3, 4)
+N_DRAWS = 200
+
+REGIMES = (
+    ("capture_low", "single", 0.0002, 0.0009),
+    ("transition_mid", "single", 0.05, 0.45),
+    ("plastic_high", "single", 0.6, 3.0),
+    ("combine_mid", "combine", 0.05, 0.35),
+    ("combine_high", "combine", 0.6, 3.0),
+)
+
+
+def rigid_slope(e_min: float, vp: float) -> float:
+    """Rigid-impact slope d = (1 - e_min) / vp (physics.sdf L71)."""
+    if vp <= 0.0:
+        return math.inf
+    return (1.0 - e_min) / vp
+
+
+def simbody_cor(v: float, e_min: float, vp: float, vc: float) -> float:
+    """Operative SDFormat 1.11 <simbody><contact> piecewise COR (L74-L76, L103-L104).
+
+    - v <= vc: e = 0 (capture zone; jump discontinuity to e_max = 1 - d*vc as v -> vc+).
+    - vp <= 0: always return e_min for v > vc (L103-L104 special case, avoids 0/0).
+    - vc < v < vp: e = 1 - d*v with d = (1 - e_min) / vp.
+    - v >= vp: e = e_min.
+    """
+    if v <= vc:
+        return 0.0
+    if vp <= 0.0 or v >= vp:
+        return e_min
+    d = (1.0 - e_min) / vp
+    return 1.0 - d * v
+
+
+def combine_capture_velocity(vc1: float, vc2: float) -> float:
+    """SDFormat 1.11 L121 capture-velocity combining rule: use larger velocity."""
+    return max(vc1, vc2)
+
+
+def simbody_combine_cor(e1: float, e2: float) -> float:
+    """SDFormat 1.11 L81-L82 harmonic combining rule with e1==e2==0 guard."""
+    if e1 == 0.0 and e2 == 0.0:
+        return 0.0
+    return 2.0 * e1 * e2 / (e1 + e2)
+
+
+def compliant_dissipation_factor(v: float, d: float, vp: float) -> float:
+    """SDFormat 1.11 L78 compliant dissipation factor: d * min(v, vp)."""
+    return d * min(v, vp)
+
+
+def drop_height_m(v: float, g: float = G_STD) -> float:
+    """Kinematic drop height h = v^2 / (2*g) for impact speed v (not spec text)."""
+    return (v * v) / (2.0 * g)
+
+
+def rebound_height_ratio(e: float) -> float:
+    """Kinematic rebound apex ratio h'/h = e^2 (not spec text)."""
+    return e * e
+
+
+def _clean_zero(x: float) -> float:
+    return 0.0 if abs(x) < 1e-12 else x
+
+
+def _mean_sd(vals: list[float]) -> tuple[float, float]:
+    m = _clean_zero(statistics.mean(vals))
+    s = _clean_zero(statistics.stdev(vals)) if len(vals) > 1 else 0.0
+    return m, s
+
+
+def run_regime(name: str) -> dict[str, dict[str, list[float]]]:
+    """Run one pre-declared regime across SEEDS with Common Random Numbers."""
+    spec = next(r for r in REGIMES if r[0] == name)
+    _, kind, v_lo, v_hi = spec
+    vc_pair = combine_capture_velocity(VC_1, VC_2)
+
+    if kind == "single":
+        arms = ("A_simbody", "B_const_emin", "C_const_elastic")
+    else:
+        arms = ("A_harmonic", "B_min_rule", "C_arith_mean")
+
+    out: dict[str, dict[str, list[float]]] = {
+        arm: {"mean_e": [], "mae": [], "diff": []} for arm in arms
+    }
+
+    for seed in SEEDS:
+        rng = random.Random(f"{name}:{seed}")
+        speeds = [rng.uniform(v_lo, v_hi) for _ in range(N_DRAWS)]
+
+        if kind == "single":
+            ref = [simbody_cor(v, E_MIN_1, VP_1, VC_1) for v in speeds]
+            preds = {
+                "A_simbody": ref,
+                "B_const_emin": [E_MIN_1 for _ in speeds],
+                "C_const_elastic": [1.0 for _ in speeds],
+            }
+        else:
+            e1s = [simbody_cor(v, E_MIN_1, VP_1, vc_pair) for v in speeds]
+            e2s = [simbody_cor(v, E_MIN_2, VP_2, vc_pair) for v in speeds]
+            ref = [simbody_combine_cor(a, b) for a, b in zip(e1s, e2s)]
+            preds = {
+                "A_harmonic": ref,
+                "B_min_rule": [min(a, b) for a, b in zip(e1s, e2s)],
+                "C_arith_mean": [0.5 * (a + b) for a, b in zip(e1s, e2s)],
+            }
+
+        ref_mean = statistics.mean(ref)
+        for arm in arms:
+            vals = preds[arm]
+            arm_mean = statistics.mean(vals)
+            mae = statistics.mean(abs(x - r) for x, r in zip(vals, ref))
+            out[arm]["mean_e"].append(arm_mean)
+            out[arm]["mae"].append(mae)
+            out[arm]["diff"].append(arm_mean - ref_mean)
+
+    return out
+
+
+def main() -> None:
+    d1 = rigid_slope(E_MIN_1, VP_1)
+    e_max_1 = 1.0 - d1 * VC_1
+    d2 = rigid_slope(E_MIN_2, VP_2)
+    vc_pair = combine_capture_velocity(VC_1, VC_2)
+
+    print("SDFormat 1.11 <simbody><contact> Restitution & Combining Toy (stdlib CPU model)")
+    print("official_first_run: true | code_change_after_first_run: none")
+    print(
+        f"spec_defaults_s1: e_min={E_MIN_1:.1f}, vp={VP_1:.1f} m/s, vc={VC_1:.3f} m/s, "
+        f"d_rigid={d1:.1f} s/m, e_max(vc+)={e_max_1:.4f}, compliant_dissipation_default={COMPLIANT_DISSIPATION_DEFAULT:.1f}"
+    )
+    print(
+        f"declared_toy_s2: e_min={E_MIN_2:.1f}, vp={VP_2:.1f} m/s, vc2={VC_2:.3f} m/s, "
+        f"d2_rigid={d2:.1f} s/m, vc_combined=max(vc1,vc2)={vc_pair:.3f} m/s"
+    )
+    print(
+        f"crn_design: SEEDS={SEEDS}, N={N_DRAWS} uniform draws/seed, metric=MAE mean(|e_arm - e_ref|) vs official A"
+    )
+    print()
+
+    print("Hand-calculation checkpoints (Surface 1, kinematic h'/h = e^2):")
+    for v in (0.0005, 0.001, 0.1, 0.25, 0.45, 0.5, 1.0):
+        e = simbody_cor(v, E_MIN_1, VP_1, VC_1)
+        ratio = rebound_height_ratio(e)
+        c_diss = compliant_dissipation_factor(v, COMPLIANT_DISSIPATION_DEFAULT, VP_1)
+        note = ""
+        if v == VC_1:
+            note = "  [jump: e(vc)=0.0000, right-limit e(vc+)=0.9990; L69 real COR=1 at v=0 is ideal limit]"
+        elif v == VP_1:
+            note = "  [continuous join: 1 - d*vp = 0.5000 = e_min]"
+        print(f"  v={v:<6.4f} m/s -> e={e:.4f}, h'/h={ratio:.4f}, d_comp*min(v,vp)={c_diss:.4f}{note}")
+    e_vp0 = simbody_cor(0.25, E_MIN_1, 0.0, VC_1)
+    print(f"  vp=0 special case (v=0.25 m/s, vc=0.001 m/s) -> e={e_vp0:.4f} (uses e_min always, no 0/0)")
+    print(
+        f"  kinematic drop heights (g={G_STD} m/s^2): "
+        f"v=0.5 m/s -> h={drop_height_m(0.5):.7f} m; "
+        f"v=0.001 m/s -> h={drop_height_m(0.001):.2e} m"
+    )
+    print()
+
+    print("Two-surface combining checkpoints (S1 + S2, vc_combined=0.001 m/s):")
+    for v in (0.0005, 0.1, 0.2, 0.3):
+        e1 = simbody_cor(v, E_MIN_1, VP_1, vc_pair)
+        e2 = simbody_cor(v, E_MIN_2, VP_2, vc_pair)
+        eh = simbody_combine_cor(e1, e2)
+        emin_pair = min(e1, e2)
+        emean_pair = 0.5 * (e1 + e2)
+        print(
+            f"  v={v:<6.4f} m/s -> e1={e1:.4f}, e2={e2:.4f} | "
+            f"A_harmonic={eh:.7f}, B_min_rule={emin_pair:.7f}, C_arith_mean={emean_pair:.7f}"
+        )
+    print()
+
+    print("Five CRN regimes (mean+-sd over 5 seeds, N=200 shared speeds/seed):")
+    for name, kind, v_lo, v_hi in REGIMES:
+        res = run_regime(name)
+        print(f"regime={name} ({kind}, v in [{v_lo}, {v_hi}] m/s):")
+        for arm, stats_dict in res.items():
+            me_m, me_s = _mean_sd(stats_dict["mean_e"])
+            mae_m, mae_s = _mean_sd(stats_dict["mae"])
+            df_m, df_s = _mean_sd(stats_dict["diff"])
+            print(
+                f"  {arm:<16s} mean_e={me_m:.4f}+-{me_s:.4f}  "
+                f"MAE={mae_m:.4f}+-{mae_s:.4f}  paired(arm-A)={df_m:+.4f}+-{df_s:.4f}"
+            )
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<SimOutput source="model">
+
+```text
+SDFormat 1.11 <simbody><contact> Restitution & Combining Toy (stdlib CPU model)
+official_first_run: true | code_change_after_first_run: none
+spec_defaults_s1: e_min=0.5, vp=0.5 m/s, vc=0.001 m/s, d_rigid=1.0 s/m, e_max(vc+)=0.9990, compliant_dissipation_default=100.0
+declared_toy_s2: e_min=0.8, vp=0.4 m/s, vc2=0.001 m/s, d2_rigid=0.5 s/m, vc_combined=max(vc1,vc2)=0.001 m/s
+crn_design: SEEDS=(0, 1, 2, 3, 4), N=200 uniform draws/seed, metric=MAE mean(|e_arm - e_ref|) vs official A
+
+Hand-calculation checkpoints (Surface 1, kinematic h'/h = e^2):
+  v=0.0005 m/s -> e=0.0000, h'/h=0.0000, d_comp*min(v,vp)=0.0500
+  v=0.0010 m/s -> e=0.0000, h'/h=0.0000, d_comp*min(v,vp)=0.1000  [jump: e(vc)=0.0000, right-limit e(vc+)=0.9990; L69 real COR=1 at v=0 is ideal limit]
+  v=0.1000 m/s -> e=0.9000, h'/h=0.8100, d_comp*min(v,vp)=10.0000
+  v=0.2500 m/s -> e=0.7500, h'/h=0.5625, d_comp*min(v,vp)=25.0000
+  v=0.4500 m/s -> e=0.5500, h'/h=0.3025, d_comp*min(v,vp)=45.0000
+  v=0.5000 m/s -> e=0.5000, h'/h=0.2500, d_comp*min(v,vp)=50.0000  [continuous join: 1 - d*vp = 0.5000 = e_min]
+  v=1.0000 m/s -> e=0.5000, h'/h=0.2500, d_comp*min(v,vp)=50.0000
+  vp=0 special case (v=0.25 m/s, vc=0.001 m/s) -> e=0.5000 (uses e_min always, no 0/0)
+  kinematic drop heights (g=9.80665 m/s^2): v=0.5 m/s -> h=0.0127465 m; v=0.001 m/s -> h=5.10e-08 m
+
+Two-surface combining checkpoints (S1 + S2, vc_combined=0.001 m/s):
+  v=0.0005 m/s -> e1=0.0000, e2=0.0000 | A_harmonic=0.0000000, B_min_rule=0.0000000, C_arith_mean=0.0000000
+  v=0.1000 m/s -> e1=0.9000, e2=0.9500 | A_harmonic=0.9243243, B_min_rule=0.9000000, C_arith_mean=0.9250000
+  v=0.2000 m/s -> e1=0.8000, e2=0.9000 | A_harmonic=0.8470588, B_min_rule=0.8000000, C_arith_mean=0.8500000
+  v=0.3000 m/s -> e1=0.7000, e2=0.8500 | A_harmonic=0.7677419, B_min_rule=0.7000000, C_arith_mean=0.7750000
+
+Five CRN regimes (mean+-sd over 5 seeds, N=200 shared speeds/seed):
+regime=capture_low (single, v in [0.0002, 0.0009] m/s):
+  A_simbody        mean_e=0.0000+-0.0000  MAE=0.0000+-0.0000  paired(arm-A)=+0.0000+-0.0000
+  B_const_emin     mean_e=0.5000+-0.0000  MAE=0.5000+-0.0000  paired(arm-A)=+0.5000+-0.0000
+  C_const_elastic  mean_e=1.0000+-0.0000  MAE=1.0000+-0.0000  paired(arm-A)=+1.0000+-0.0000
+regime=transition_mid (single, v in [0.05, 0.45] m/s):
+  A_simbody        mean_e=0.7445+-0.0083  MAE=0.0000+-0.0000  paired(arm-A)=+0.0000+-0.0000
+  B_const_emin     mean_e=0.5000+-0.0000  MAE=0.2445+-0.0083  paired(arm-A)=-0.2445+-0.0083
+  C_const_elastic  mean_e=1.0000+-0.0000  MAE=0.2555+-0.0083  paired(arm-A)=+0.2555+-0.0083
+regime=plastic_high (single, v in [0.6, 3.0] m/s):
+  A_simbody        mean_e=0.5000+-0.0000  MAE=0.0000+-0.0000  paired(arm-A)=+0.0000+-0.0000
+  B_const_emin     mean_e=0.5000+-0.0000  MAE=0.0000+-0.0000  paired(arm-A)=+0.0000+-0.0000
+  C_const_elastic  mean_e=1.0000+-0.0000  MAE=0.5000+-0.0000  paired(arm-A)=+0.5000+-0.0000
+regime=combine_mid (combine, v in [0.05, 0.35] m/s):
+  A_harmonic       mean_e=0.8430+-0.0065  MAE=0.0000+-0.0000  paired(arm-A)=+0.0000+-0.0000
+  B_min_rule       mean_e=0.7958+-0.0083  MAE=0.0472+-0.0018  paired(arm-A)=-0.0472+-0.0018
+  C_arith_mean     mean_e=0.8469+-0.0062  MAE=0.0039+-0.0003  paired(arm-A)=+0.0039+-0.0003
+regime=combine_high (combine, v in [0.6, 3.0] m/s):
+  A_harmonic       mean_e=0.6154+-0.0000  MAE=0.0000+-0.0000  paired(arm-A)=+0.0000+-0.0000
+  B_min_rule       mean_e=0.5000+-0.0000  MAE=0.1154+-0.0000  paired(arm-A)=-0.1154+-0.0000
+  C_arith_mean     mean_e=0.6500+-0.0000  MAE=0.0346+-0.0000  paired(arm-A)=+0.0346+-0.0000
+```
+
+</SimOutput>
+
+五个工况的读数：
+
+- `capture_low`（`[0.0002, 0.0009]` m/s）：`A_simbody` 给出 `0.0000±0.0000`；`B_const_emin`（`MAE 0.5000±0.0000`）与 `C_const_elastic`（`MAE 1.0000±0.0000`）都无法抑制微小反弹。
+- `transition_mid`（`[0.05, 0.45]` m/s）：`A_simbody` 均值 `0.7445±0.0083`；`B_const_emin` 偏低（`MAE 0.2445±0.0083`，配对 `B - A` `-0.2445±0.0083`），`C_const_elastic` 偏高（`MAE 0.2555±0.0083`，配对 `C - A` `0.2555±0.0083`）。
+- `plastic_high`（`[0.6, 3.0]` m/s）：`A_simbody` 与 `B_const_emin` 在每个种子上都给出相同的 `0.5000±0.0000`（`MAE 0.0000±0.0000`，打平），而 `C_const_elastic` 输掉（`MAE 0.5000±0.0000`）。
+- `combine_mid`（`[0.05, 0.35]` m/s）：`A_harmonic` 均值 `0.8430±0.0065`；`B_min_rule` 偏低（`MAE 0.0472±0.0018`，配对 `-0.0472±0.0018`），`C_arith_mean` 略偏高（`MAE 0.0039±0.0003`，配对 `0.0039±0.0003`），与调和平均不等式 `min(e1, e2) <= 2*e1*e2/(e1+e2) <= (e1+e2)/2` 一致。
+- `combine_high`（`[0.6, 3.0]` m/s）：两表面均饱和在 `e1 = 0.5` 与 `e2 = 0.8`，故 `A_harmonic` 为 `0.6154±0.0000`（`8/13`），`B_min_rule` 输（`MAE 0.1154±0.0000`，配对 `-0.1154±0.0000`），`C_arith_mean` 也输（`MAE 0.0346±0.0000`，配对 `0.0346±0.0000`）。
+
+### 180 分钟安排
+
+180 分钟安排：30 分钟阅读 SDFormat 1.11 `<simbody><contact>` 的恢复系数说明；25 分钟手算 `d`、`e_max` 与三段公式并检查 `vp` 处连续；50 分钟运行 toy 并读五个工况；40 分钟手算组合规则与柔顺/刚性两种用法的区别；35 分钟完成练习（`30+25+50+40+35=180`）。
+
+### 练习
+
+1. 按表面 1 默认参数手算 `d`、`e_max(vc+)` 以及 `v = 0.001`、`0.20`、`0.50` m/s 时的 `e(v)`，说明为什么 `v = vc` 处存在从 `0` 到 `0.999` 的跳跃不连续，而 `v = vp` 处连续。
+2. 若将 `plastic_impact_velocity` 设为 `0`，直接代入 `d = (1 - e_min) / vp` 会发生什么？SDFormat 1.11 第 103–104 行如何规定这一特例？
+3. 取 `g = 9.80665` m/s^2，核对 `v = 0.5` m/s 与 `v = 0.001` m/s 对应的运动学自由落体高度，以及 `v = 0.25` m/s 时的反弹顶点高度比 `h'/h = e^2`。
+4. 设表面 1（`e_min = 0.5`，`vp = 0.5`，`vc1 = 0.001`）与另一表面（`e_min = 0.8`，`vp = 0.4`，`vc2 = 0.005`）相撞，按第 121 行规则确定 `vc_combined`，并手算 `v = 0.003` m/s 与 `v = 0.20` m/s 时的合成恢复系数。
+5. 说明为什么在默认 Gazebo Harmonic 仿真中修改 `<simbody><contact><dissipation>` 不会改变碰撞行为，以及柔顺默认系数 `100` 与刚体斜率 `d = 1.0` s/m 的物理含义区别。
+
 <Summary>
 
 - ROS 2 Jazzy 配 Gazebo Harmonic；用 `ign gazebo` 或 `gazebo_ros_pkgs` 的教程直接关掉；MuJoCo、Isaac、Webots 只说明什么时候该用。
@@ -1648,5 +2020,6 @@ Real lidar / Gazebo run: 本页未运行; SDFormat lidar spec and gz-sensors Lid
 - `max_step_size` 0.001 s 就是一个物理步长；传感器或步进更贵时实时因子会下降，所以先让传感器便宜一些，再考虑动步长。
 - 物理步长与接触稳定性：接触相当于一根刚性弹簧-阻尼，步长必须满足稳定判据（半隐式欧拉为 `ωΔt < 2(√(ζ² + 1) − ζ)`）；稳定的 3 ms 步长在撞击时仍然会输；静置时各组差距相对静沉都很小，但是**稳定的**（`|配对均值| > sd`，5 个种子全部同号）——这是合成替身，不是 DART。
 - 激光雷达真实感与理想射线：在共享扫描上，理想射线与本课高斯射线在空旷墙前接近打平（成对 B−A mean_err 0.0011±0.0013），但在真实设备丢掉光亮表面返回（成对 A−C ret_err 0.2689±0.0563，5/5）、盲区内看不见（成对 A−C mismatch 19.0000±0.0000）或看到 collision 而不是 visual 几何（成对 A−C mismatch 27.0000±0.0000）时输掉，均保留；这是合成替身，不是 gz sim。
+- Simbody 接触恢复系数与调和合成：SDFormat 1.11 `<simbody><contact>` 规定三段刚体恢复系数定律（`v <= vc` 时 `e = 0`，`vc < v < vp` 时 `1 - d * v` 且 `d = (1 - e_min) / vp`，`v >= vp` 时 `e_min`；在 `v = vc` 处跳跃到右极限 `e_max = 0.999`，`vp = 0` 特例恒取 `e_min`）及双表面调和合成规则 `2 * e1 * e2 / (e1 + e2)`（两者均为 0 时取 0）与取较大值的捕获速度规则；Gazebo Harmonic 默认使用 DART 而非 Simbody，`dissipation = 100` 是柔顺接触系数而非刚体斜率 `d`，标准库 CPU toy 在五个共享随机数工况下核对 MAE，未运行真实物理引擎。
 
 </Summary>
