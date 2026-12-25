@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import re
 import math
 import subprocess
 import sys
@@ -129,8 +130,12 @@ class TypeAContract(unittest.TestCase):
         self.assertIn("type_a_mean_uncertainty_toy.txt", hook)
         self.assertLess(hook.index("monotonic_vs_wallclock_timeout_toy"), hook.index("type_a_mean_uncertainty_toy"))
         self.assertLess(hook.index("type_a_mean_uncertainty_toy"), hook.index("exit $fail"))
-        self.assertGreater(hook.index("exit $fail"), hook.rindex("type_a_mean_uncertainty_toy"))
-        after_new = hook[hook.rindex("type_a_mean_uncertainty_toy") :]
+        self.assertLess(hook.index("type_a_mean_uncertainty_toy"), hook.index("max_power_transfer_toy"))
+        self.assertGreater(hook.index("exit $fail"), hook.rindex("max_power_transfer_toy"))
+        # only the max-power-transfer hook may follow the type-a hook before exit
+        between = hook[hook.rindex("type_a_mean_uncertainty_toy"):hook.index("exit $fail")]
+        self.assertEqual(re.findall(r"python3 \"\$M1/([^\"]+)\"", between), ["ohms-law/max_power_transfer_toy.py"])
+        after_new = hook[hook.rindex("max_power_transfer_toy") :]
         self.assertIn("exit $fail", after_new)
         self.assertNotRegex(after_new.split("exit $fail")[0], r"python3 \"\$M1/")
 
