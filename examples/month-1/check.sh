@@ -119,4 +119,9 @@ if python3 "$M1/bench-multimeter/type_a_mean_uncertainty_toy.py" > "$TMP/type_a_
 else
   echo "DIFF  type_a_mean_uncertainty_toy.txt"; fail=1
 fi
+if python3 "$M1/ohms-law/max_power_transfer_toy.py" > "$TMP/max_power_transfer_toy.txt" && diff -u "$M1/expected/max_power_transfer_toy.txt" "$TMP/max_power_transfer_toy.txt"; then
+  echo "same  max_power_transfer_toy.txt"
+else
+  echo "DIFF  max_power_transfer_toy.txt"; fail=1
+fi
 exit $fail

@@ -1192,6 +1192,428 @@ Real breadboard / DMM: 本页未运行; Wikipedia Y-delta transform 以原文为
 
 **180 分钟安排:** 30 分钟读维基 Y-Δ 公式和名称，并和本页的串并联笔记对照；25 分钟按原文标记写出打开的 Δ↔Y 公式，并说明串并联何时不够用；50 分钟运行模型、读懂三种情形；40 分钟在中等桥上接手做一次官方 Y-Δ 再串并联，并核对立刻印出的节点手算；35 分钟写下只做串并联的捷径何时够用、跨接边何时要紧（`30+25+50+40+35=180`）。
 
+## 最大功率传输、效率与复共轭匹配
+
+本页前面的戴维南小节只用一句话提到直流纯阻下 `R_L = R_S` 时效率为 `50 %`。如果忘了哪些量固定不变、把最大功率传输当成最高效率，或者把 `R_L = R_S` 直接照搬到含电抗的交流电路，就很容易算错。本节完整展开下方参考条目的公式与边界（所有官方公式与 `100 V / 10 Ω` 例题均以原文为准；真实实验台电源、射频信号源与矢量网络分析仪测量在本页未运行）。
+
+<Resource id="wiki-max-power-transfer" />
+
+### 纯阻微积分证明、效率极限与可变内阻警示
+
+**直流电压约定（与交流峰值相量明确区分）:** 对直流电压源 `V_S`、固定内阻 `R_S > 0` 与纯阻负载 `R_L > 0`，公式中**没有 `1/2` 系数**，如下：
+
+- 电流：`I = V_S / (R_S + R_L)`
+- 负载功率：`P_L = I² R_L = (V_S / (R_S + R_L))² R_L = V_S² / (R_S² / R_L + 2 R_S + R_L)`
+
+要使 `P_L` 最大，只需在 `R_L > 0` 上使分母 `D(R_L) = R_S² / R_L + 2 R_S + R_L` 最小：
+
+- 一阶导数：`dD / dR_L = -R_S² / R_L² + 1 = 0  ⇒  R_L = R_S`（取正根）。
+- 二阶导数：`d²D / dR_L² = 2 R_S² / R_L³ > 0`，确认分母取得极小值，因而负载功率取得极大值 `P_max = V_S² / (4 R_S)`，此时负载电压恰好等于戴维南开路电压 `V_S` 的一半。
+
+**功率效率与最大功率传输的权衡:** 负载消耗功率占电路总耗散功率的比值为：
+
+- `η = P_L / P_Total = (I² · R_L) / (I² · (R_L + R_S)) = R_L / (R_L + R_S) = 1 / (1 + R_S / R_L)`
+
+三个极限对应三种完全不同的工程目标：
+
+- `R_S / R_L → ∞  ⇒  η → 0`（`0 %`，短路：全部功率都耗散在电源内阻上）。
+- `R_S = R_L  ⇒  η = 1/2`（`50 %`，最大功率传输：一半功率耗散在电源内部）。
+- `R_S / R_L → 0  ⇒  η → 1`（`100 %`，**阻抗桥接** `R_L ≫ R_S`，音频与传感器接口常用来保住电压幅度并降低源端发热）。历史上爱迪生（Thomas Edison）与厄普顿（Francis Robbins Upton）在 1880 年指出，追求高效率应当把电源内阻降到尽量小，而不是匹配 `R_L = R_S`，由此将电机效率提升到约 `90 %`。
+
+**可变内阻 `R_S` 警示:** 上述证明的前提是电源内阻 `R_S` **固定**、只调节负载 `R_L`。如果可以降低电源内阻 `R_S`，负载功率与效率会同时大幅上升。按原文例题（以原文为准）：`100 V` 直流源在 `R_S = 10 Ω` 时向 `10 Ω` 负载输送 `250 W`（`η = 50 %`），而把 `R_S` 降到 `0 Ω` 后，向同一个 `10 Ω` 负载输送的功率升至 `1000 W`（`η = 100 %`）。
+
+### 交流电抗电路、复共轭匹配与纯阻负载推论
+
+**交流峰值相量约定（与直流明确区分）:** 对正弦交流源，设电压相量峰值为 `|V_S|`（对应有效值 `V_rms = |V_S| / √2`）、固定源阻抗 `Z_S = R_S + j X_S`、负载阻抗 `Z_L = R_L + j X_L`，则电流相量峰值为 `|I| = |V_S| / |Z_S + Z_L|`，负载平均有功功率带有 `1/2` 系数（与 Wikipedia `oldid=1351746892` 一致，以原文为准）：
+
+- `P_L = I_rms² R_L = (1/2) |I|² R_L = (1/2) |V_S|² R_L / ((R_S + R_L)² + (X_S + X_L)²)`
+
+分两步最大化 `P_L`：
+
+1. 对任意固定的 `R_L > 0`，取 `X_L = -X_S` 使电抗项 `(X_S + X_L)² = 0`，功率化简为 `(1/2) |V_S|² R_L / (R_S + R_L)²`。
+2. 再对 `R_L > 0` 求极大值，得到 `R_L = R_S`。
+
+合并 `R_L = R_S` 与 `X_L = -X_S` 即**复共轭匹配**，记作 `Z_L = Z_S^*`。
+
+**纯阻负载（`X_L = 0`）的衍生推论:** 原文证明的是 `X_L` 可自由调节时的 `Z_L = Z_S^*`；作为由同一条 `P_L` 公式在约束 `X_L = 0` 下直接推出的衍生推论，对 `(1/2) |V_S|² R_L / ((R_S + R_L)² + X_S²)` 关于 `R_L` 求导可得**模值匹配** `R_L = √(R_S² + X_S²) = |Z_S|`。只要 `X_S ≠ 0`，`R_L = |Z_S|` 在 `P_L` 上严格优于朴素 `R_L = R_S, X_L = 0`、严格低于共轭匹配 `Z_L = Z_S^*`，同时把效率提高到 `η = |Z_S| / (R_S + |Z_S|) > 50 %`。
+
+**与功率因数校正（PFC）的区别:** 两者都会抵消电抗，但固定对象与目标完全不同（以原文为准）：复共轭匹配面向**固定电抗电源**，通过调节**负载**来最大化负载有功功率 `P_L`；功率因数校正面向**固定电抗负载**，通过在负载侧补加电抗来抵消负载自身电抗，从而在有功功率不变的前提下最小化视在功率 `S` 与输电线电流。
+
+### 手算例题
+
+1. **直流固定 `R_S`、可变 `R_S` 与阻抗桥接（`V_S = 100 V` 直流，无 `1/2` 系数，`R_S = 10 Ω`）:**
+   - 匹配（`R_L = 10 Ω`）：`I = 5 A`，`P_L = 250 W`，`P_S = 250 W`，`η = 50.00 %`。
+   - 可变 `R_S`（`R_S = 0 Ω`，`R_L = 10 Ω`）：`I = 10 A`，`P_L = 1000 W`，`P_S = 0 W`，`η = 100.00 %`。
+   - 10× 桥接（`R_L = 10 R_S = 100 Ω`，`R_S = 10 Ω`）：`I = 10/11 A ≈ 0.9091 A`，`P_L = 10000/121 ≈ 82.6446 W`（占 `P_max` 的 `33.06 %`），`P_S = 1000/121 ≈ 8.2645 W`（源端发热降低 `30×` 以上），`η = 10/11 ≈ 90.91 %`。
+2. **交流电抗 3–4–5 三元组（`|V_S| = 10 V` 峰值 ⇒ `|V_S|² / 2 = 50 V²`，感性源 `Z_S = 30 + j 40 Ω`，`f_0` 处 `|Z_S| = 50 Ω`）:**
+   - `A_conjugate`（`Z_L = 30 - j 40 Ω`）：`P_L = 50 · 30 / 60² = 5/12 ≈ 0.416667 W`，`P_S = 5/12 W`，`η = 50.00 %`。
+   - `B_naive_rs`（`R_L = 30 Ω, X_L = 0`）：`|Z_S + Z_L|² = 60² + 40² = 5200 Ω²`，`P_L = 1500/5200 = 15/52 ≈ 0.288462 W`（占 `P_max` 的 `69.23 %`），`η = 50.00 %`。
+   - `C_mag_resistive`（`R_L = 50 Ω, X_L = 0`）：`|Z_S + Z_L|² = 80² + 40² = 8000 Ω²`，`P_L = 2500/8000 = 5/16 = 0.312500 W`（占 `P_max` 的 `75.00 %`），`η = 50/80 = 62.50 %`。
+   - `D_bridging_10x`（`R_L = 300 Ω, X_L = 0`）：`|Z_S + Z_L|² = 330² + 40² = 110500 Ω²`，`P_L = 15000/110500 = 30/221 ≈ 0.135747 W`（占 `P_max` 的 `32.58 %`），`P_S = 3/221 ≈ 0.013575 W`，`η = 300/330 = 10/11 ≈ 90.91 %`。
+
+### 合成模型与三种共享随机工况
+
+**模型假设:** 线性集总阻抗、纯 Python 标准库、**合成**共享随机数（CRN）仿真，每种工况 5 个种子 × 64 次试验，器件容差 `±5 %`。感性源电抗随频率按 `X_S(f) = X_{S,0} · (f / f_0)` 变化，`A_conjugate` 采用单频容性匹配 `X_L(f) = -X_{S,0} · (f_0 / f)`。预先声明的落后臂（交流工况中 `B_naive_rs` 在 `P_L` 上落后；固定内阻工况中 `D_bridging_10x` 在 `P_L` 上落后）在首次运行后原样保留，绝不反调参数。真实实验台电源 / 射频源 / 矢网测量在本页未运行。
+
+<CodeSource path="examples/month-1/ohms-law/max_power_transfer_toy.py" />
+
+```python
+#!/usr/bin/env python3
+"""Synthetic maximum power transfer model: resistive proof, bridging, and AC conjugate matching.
+
+Stdlib only. Real positive resistances and linear-circuit phasor reactances.
+Official source: Wikipedia "Maximum power transfer theorem" (oldid=1351746892), 以原文为准.
+Real bench supply / RF generator / VNA measurement: 本页未运行.
+
+Voltage conventions (separated explicitly):
+  DC:              P_L = V_S^2 * R_L / (R_S + R_L)^2              (no 1/2 factor; V_S = 100 V DC)
+  AC peak phasor:  P_L = (1/2) * |V_S|^2 * R_L / ((R_S + R_L)^2 + (X_S + X_L)^2)
+                   (V_rms = |V_S| / sqrt(2); |V_S| = 10 V peak, matching Wikipedia oldid=1351746892)
+
+Arms (4 arms, Common Random Numbers across 5 seeds x 64 trials per regime):
+  A_conjugate      nominal R_L = R_S, capacitive X_L(f_0) = -X_S0
+                   (scales with frequency as -X_S0 * (f_0 / f), while inductive X_S(f) = X_S0 * (f / f_0))
+  B_naive_rs       nominal R_L = R_S, X_L = 0
+                   (pre-declared LOSE on P_L in reactive regimes; kept after first run, never retuned)
+  C_mag_resistive  nominal R_L = |Z_S| = sqrt(R_S^2 + X_S0^2), X_L = 0
+                   (derived optimal purely resistive load; reactance-free load, NOT freq-independent P_L(f))
+  D_bridging_10x   nominal R_L = 10 * R_S, X_L = 0
+                   (pre-declared LOSE on P_L in fixed-R_S regimes; pre-declared WIN on eta and low P_S)
+
+Regimes (3 regimes declared before the first run; no universal winner):
+  dc_resistive_fixed_rs         V_S = 100 V DC, R_S = 10 ohm, X_S = 0, +-5% tolerance
+  ac_reactive_narrowband        |V_S| = 10 V peak, Z_S = 30 + j40 ohm at f_0, +-5% tol, +-2% freq jitter
+  ac_reactive_detuned_wideband  |V_S| = 10 V peak, Z_S = 30 + j40 ohm at f_0, +-5% tol, f/f_0 ~ U(0.5, 1.5)
+"""
+from __future__ import annotations
+
+import math
+import random
+
+SEEDS = (0, 1, 2, 3, 4)
+TRIALS = 64
+TOL_FRAC = 0.05
+NUM_ZERO = 1e-12
+CLEAR_FRAC = 0.10
+
+# DC nominal parameters (Wikipedia 100 V / 10 ohm worked example)
+DC_VS = 100.0
+DC_RS = 10.0
+
+# AC nominal parameters (3-4-5 reactive triple, |V_S| = 10 V peak)
+AC_VS_PEAK = 10.0
+AC_RS = 30.0
+AC_XS0 = 40.0
+
+ARMS = ("A_conjugate", "B_naive_rs", "C_mag_resistive", "D_bridging_10x")
+REGIMES = (
+    "dc_resistive_fixed_rs",
+    "ac_reactive_narrowband",
+    "ac_reactive_detuned_wideband",
+)
+
+
+def power_dc(vs: float, rs: float, rl: float) -> tuple[float, float, float, float]:
+    """Return (I, P_L, P_S, eta) for DC circuit: P_L = V_S^2 * R_L / (R_S + R_L)^2 (no 1/2 factor)."""
+    i_curr = vs / (rs + rl)
+    p_l = (i_curr * i_curr) * rl
+    p_s = (i_curr * i_curr) * rs
+    eta = rl / (rs + rl)
+    return i_curr, p_l, p_s, eta
+
+
+def power_ac_peak(
+    vs_peak: float, rs: float, xs: float, rl: float, xl: float
+) -> tuple[float, float, float, float]:
+    """Return (I_rms, P_L, P_S, eta) for AC peak-phasor |V_S|: P_L = (1/2) * |V_S|^2 * R_L / |Z_S + Z_L|^2."""
+    denom = (rs + rl) ** 2 + (xs + xl) ** 2
+    i_peak = vs_peak / math.sqrt(denom)
+    i_rms = i_peak / math.sqrt(2.0)
+    p_l = 0.5 * (vs_peak * vs_peak) * rl / denom
+    p_s = 0.5 * (vs_peak * vs_peak) * rs / denom
+    eta = rl / (rs + rl)
+    return i_rms, p_l, p_s, eta
+
+
+def mean_sd(vals: list[float]) -> tuple[float, float]:
+    m = sum(vals) / len(vals)
+    var = sum((x - m) ** 2 for x in vals) / max(1, len(vals) - 1)
+    return m, math.sqrt(var)
+
+
+def classify_paired(diffs: list[float], ref_scale: float) -> str:
+    m, s = mean_sd(diffs)
+    if all(d == 0.0 for d in diffs):
+        return "tie: identical on every seed"
+    if abs(m) < NUM_ZERO and s < NUM_ZERO:
+        return "tie: numerically zero"
+    if abs(m) <= s:
+        opp = sum(1 for d in diffs if (d * m) < 0.0)
+        return f"near-tie / small gap, within seed noise (|m| <= sd; {opp} of {len(diffs)} seeds opposite sign)"
+    same = all((d > 0.0) == (m > 0.0) for d in diffs)
+    sign_txt = f"same sign on all {len(diffs)} seeds" if same else "mixed signs across seeds"
+    if abs(m) >= CLEAR_FRAC * max(abs(ref_scale), NUM_ZERO):
+        return f"clear gap, not a tie (|m| > sd; {sign_txt})"
+    return f"small but consistent gap, not a tie (|m| > sd; {sign_txt})"
+
+
+def eval_arm_trial(
+    regime: str,
+    arm: str,
+    tol_rs: float,
+    tol_xs: float,
+    tol_rl: float,
+    tol_xl: float,
+    freq_ratio: float,
+) -> tuple[float, float, float]:
+    """Return (P_L, P_S, eta) for one CRN trial."""
+    if regime == "dc_resistive_fixed_rs":
+        rs = DC_RS * tol_rs
+        if arm in ("A_conjugate", "B_naive_rs", "C_mag_resistive"):
+            rl = DC_RS * tol_rl
+        else:
+            rl = (10.0 * DC_RS) * tol_rl
+        _, p_l, p_s, eta = power_dc(DC_VS, rs, rl)
+        return p_l, p_s, eta
+
+    # AC reactive regimes (Z_S = 30 + j40 ohm at f_0; inductive source X_S(f) = X_S0 * (f / f_0))
+    rs = AC_RS * tol_rs
+    xs = (AC_XS0 * tol_xs) * freq_ratio
+    z_mag = math.hypot(AC_RS, AC_XS0)
+    if arm == "A_conjugate":
+        rl = AC_RS * tol_rl
+        # Single-frequency capacitive match at f_0: X_L(f) = -X_S0 / (f / f_0)
+        xl = -(AC_XS0 * tol_xl) / freq_ratio
+    elif arm == "B_naive_rs":
+        rl = AC_RS * tol_rl
+        xl = 0.0
+    elif arm == "C_mag_resistive":
+        rl = z_mag * tol_rl
+        xl = 0.0
+    else:
+        rl = (10.0 * AC_RS) * tol_rl
+        xl = 0.0
+    _, p_l, p_s, eta = power_ac_peak(AC_VS_PEAK, rs, xs, rl, xl)
+    return p_l, p_s, eta
+
+
+def run_regime(regime: str) -> dict[str, dict[str, list[float]]]:
+    """Run 5 seeds x 64 CRN trials and return per-seed means for P_L, P_S, and eta."""
+    out: dict[str, dict[str, list[float]]] = {
+        arm: {"p_l": [], "p_s": [], "eta": []} for arm in ARMS
+    }
+    for seed in SEEDS:
+        rng = random.Random(1000 * (REGIMES.index(regime) + 1) + seed)
+        acc: dict[str, dict[str, float]] = {
+            arm: {"p_l": 0.0, "p_s": 0.0, "eta": 0.0} for arm in ARMS
+        }
+        for _ in range(TRIALS):
+            tol_rs = 1.0 + rng.uniform(-TOL_FRAC, TOL_FRAC)
+            tol_xs = 1.0 + rng.uniform(-TOL_FRAC, TOL_FRAC)
+            tol_rl = 1.0 + rng.uniform(-TOL_FRAC, TOL_FRAC)
+            tol_xl = 1.0 + rng.uniform(-TOL_FRAC, TOL_FRAC)
+            if regime == "dc_resistive_fixed_rs":
+                freq_ratio = 1.0
+            elif regime == "ac_reactive_narrowband":
+                freq_ratio = 1.0 + rng.uniform(-0.02, 0.02)
+            else:
+                freq_ratio = rng.uniform(0.5, 1.5)
+            for arm in ARMS:
+                p_l, p_s, eta = eval_arm_trial(
+                    regime, arm, tol_rs, tol_xs, tol_rl, tol_xl, freq_ratio
+                )
+                acc[arm]["p_l"] += p_l
+                acc[arm]["p_s"] += p_s
+                acc[arm]["eta"] += eta
+        for arm in ARMS:
+            out[arm]["p_l"].append(acc[arm]["p_l"] / TRIALS)
+            out[arm]["p_s"].append(acc[arm]["p_s"] / TRIALS)
+            out[arm]["eta"].append(acc[arm]["eta"] / TRIALS)
+    return out
+
+
+def main() -> None:
+    print("Synthetic maximum power transfer theorem model (stdlib only; real bench/RF 本页未运行)")
+    print("official_source: Wikipedia Maximum_power_transfer_theorem oldid=1351746892 (以原文为准)")
+    print("official_first_run: true | code_change_after_first_run: none")
+    print(f"protocol: seeds={len(SEEDS)} trials_per_seed={TRIALS} CRN=shared_draws tol=+-{int(TOL_FRAC * 100)}%")
+    print("convention_dc: P_L = V_S^2 * R_L / (R_S + R_L)^2 (no 1/2 factor; V_S = 100 V DC)")
+    print("convention_ac: P_L = (1/2) * |V_S|^2 * R_L / ((R_S + R_L)^2 + (X_S + X_L)^2) (|V_S| = 10 V peak, V_rms = |V_S|/sqrt(2))")
+    print("pre_declared_lose: B_naive_rs on P_L in reactive regimes; D_bridging_10x on P_L in fixed-R_S regimes (kept, never retuned)")
+    print("")
+
+    # 1. Deterministic DC hand-check
+    print("[hand_dc] V_S=100 V DC (no 1/2 factor):")
+    i_m, pl_m, ps_m, eta_m = power_dc(DC_VS, DC_RS, DC_RS)
+    i_v, pl_v, ps_v, eta_v = power_dc(DC_VS, 0.0, DC_RS)
+    i_b, pl_b, ps_b, eta_b = power_dc(DC_VS, DC_RS, 10.0 * DC_RS)
+    print(f"  matched     R_S=10 ohm R_L=10 ohm:  I={i_m:.4f} A  P_L={pl_m:.4f} W  P_S={ps_m:.4f} W  eta={eta_m * 100:.2f}%")
+    print(f"  variable_rs R_S=0 ohm  R_L=10 ohm:  I={i_v:.4f} A  P_L={pl_v:.4f} W  P_S={ps_v:.4f} W  eta={eta_v * 100:.2f}%")
+    print(
+        f"  bridging10x R_S=10 ohm R_L=100 ohm: I={i_b:.4f} A  P_L={pl_b:.4f} W ({pl_b / pl_m * 100:.2f}% P_max)  "
+        f"P_S={ps_b:.4f} W  eta={eta_b * 100:.2f}%"
+    )
+    print("")
+
+    # 2. Deterministic AC reactive 3-4-5 hand-check at f_0 (r = 1.0)
+    print("[hand_ac_f0] |V_S|=10 V peak (|V_S|^2/2=50 V^2), Z_S=30+j40 ohm (|Z_S|=50 ohm) at f/f_0=1.0:")
+    _, pl_a0, ps_a0, eta_a0 = power_ac_peak(AC_VS_PEAK, AC_RS, AC_XS0, AC_RS, -AC_XS0)
+    _, pl_b0, ps_b0, eta_b0 = power_ac_peak(AC_VS_PEAK, AC_RS, AC_XS0, AC_RS, 0.0)
+    _, pl_c0, ps_c0, eta_c0 = power_ac_peak(AC_VS_PEAK, AC_RS, AC_XS0, 50.0, 0.0)
+    _, pl_d0, ps_d0, eta_d0 = power_ac_peak(AC_VS_PEAK, AC_RS, AC_XS0, 300.0, 0.0)
+    print(f"  A_conjugate     Z_L=30-j40 ohm: P_L={pl_a0:.6f} W (5/12)   P_S={ps_a0:.6f} W  eta={eta_a0 * 100:.2f}%")
+    print(f"  B_naive_rs      Z_L=30+j0 ohm:  P_L={pl_b0:.6f} W (15/52)  P_S={ps_b0:.6f} W  eta={eta_b0 * 100:.2f}% ({pl_b0 / pl_a0 * 100:.2f}% P_max)")
+    print(f"  C_mag_resistive Z_L=50+j0 ohm:  P_L={pl_c0:.6f} W (5/16)   P_S={ps_c0:.6f} W  eta={eta_c0 * 100:.2f}% ({pl_c0 / pl_a0 * 100:.2f}% P_max)")
+    print(f"  D_bridging_10x  Z_L=300+j0 ohm: P_L={pl_d0:.6f} W (30/221) P_S={ps_d0:.6f} W  eta={eta_d0 * 100:.2f}% ({pl_d0 / pl_a0 * 100:.2f}% P_max)")
+    print("")
+
+    # 3. Deterministic detuned crossover hand-check at r = f/f_0 = 0.5 and r = 1.5
+    _, pl_a_lo, _, _ = power_ac_peak(AC_VS_PEAK, AC_RS, AC_XS0 * 0.5, AC_RS, -AC_XS0 / 0.5)
+    _, pl_b_lo, _, _ = power_ac_peak(AC_VS_PEAK, AC_RS, AC_XS0 * 0.5, AC_RS, 0.0)
+    _, pl_c_lo, _, _ = power_ac_peak(AC_VS_PEAK, AC_RS, AC_XS0 * 0.5, 50.0, 0.0)
+    _, pl_d_lo, _, _ = power_ac_peak(AC_VS_PEAK, AC_RS, AC_XS0 * 0.5, 300.0, 0.0)
+    _, pl_c_hi, _, _ = power_ac_peak(AC_VS_PEAK, AC_RS, AC_XS0 * 1.5, 50.0, 0.0)
+    print("[hand_ac_detuned] deterministic frequency-drift endpoints (X_S(r)=40*r; C/D have X_L=0, NOT freq-independent P_L):")
+    print(
+        f"  r=0.5 crossover: A_conjugate={pl_a_lo:.4f} W < C_mag_resistive={pl_c_lo:.4f} W < B_naive_rs={pl_b_lo:.4f} W "
+        f"(D_bridging_10x={pl_d_lo:.4f} W)"
+    )
+    print(f"  C_mag_resistive span across r in [0.5, 1.5]: P_L(0.5)={pl_c_lo:.4f} W -> P_L(1.5)={pl_c_hi:.4f} W")
+    print("")
+
+    # 4. Three CRN regimes
+    for regime in REGIMES:
+        res = run_regime(regime)
+        print(f"[regime:{regime}]")
+        for arm in ARMS:
+            pl_m_v, pl_s_v = mean_sd(res[arm]["p_l"])
+            ps_m_v, ps_s_v = mean_sd(res[arm]["p_s"])
+            et_m_v, et_s_v = mean_sd([e * 100.0 for e in res[arm]["eta"]])
+            print(
+                f"  {arm:16s} P_L={pl_m_v:8.4f}+-{pl_s_v:.4f} W  "
+                f"P_S={ps_m_v:8.4f}+-{ps_s_v:.4f} W  eta={et_m_v:6.2f}+-{et_s_v:.2f}%"
+            )
+
+        # Paired seed-level comparisons
+        if regime == "dc_resistive_fixed_rs":
+            d_ab = [a - b for a, b in zip(res["A_conjugate"]["p_l"], res["B_naive_rs"]["p_l"])]
+            d_ac = [a - c for a, c in zip(res["A_conjugate"]["p_l"], res["C_mag_resistive"]["p_l"])]
+            d_ad = [a - d for a, d in zip(res["A_conjugate"]["p_l"], res["D_bridging_10x"]["p_l"])]
+            d_eta_da = [(d - a) * 100.0 for d, a in zip(res["D_bridging_10x"]["eta"], res["A_conjugate"]["eta"])]
+            m_ab, s_ab = mean_sd(d_ab)
+            m_ac, s_ac = mean_sd(d_ac)
+            m_ad, s_ad = mean_sd(d_ad)
+            m_ed, s_ed = mean_sd(d_eta_da)
+            print(f"  paired A-B P_L: {m_ab:.4f}+-{s_ab:.4f} W -> {classify_paired(d_ab, 250.0)}")
+            print(f"  paired A-C P_L: {m_ac:.4f}+-{s_ac:.4f} W -> {classify_paired(d_ac, 250.0)}")
+            print(f"  paired A-D P_L: {m_ad:.4f}+-{s_ad:.4f} W -> {classify_paired(d_ad, 82.6446)}")
+            print(f"  paired D-A eta: {m_ed:.2f}+-{s_ed:.2f} pp -> {classify_paired(d_eta_da, 50.0)}")
+        elif regime == "ac_reactive_narrowband":
+            d_ac = [a - c for a, c in zip(res["A_conjugate"]["p_l"], res["C_mag_resistive"]["p_l"])]
+            d_cb = [c - b for c, b in zip(res["C_mag_resistive"]["p_l"], res["B_naive_rs"]["p_l"])]
+            d_bd = [b - d for b, d in zip(res["B_naive_rs"]["p_l"], res["D_bridging_10x"]["p_l"])]
+            d_eta_dc = [(d - c) * 100.0 for d, c in zip(res["D_bridging_10x"]["eta"], res["C_mag_resistive"]["eta"])]
+            m_ac, s_ac = mean_sd(d_ac)
+            m_cb, s_cb = mean_sd(d_cb)
+            m_bd, s_bd = mean_sd(d_bd)
+            m_ed, s_ed = mean_sd(d_eta_dc)
+            print(f"  paired A-C P_L: {m_ac:.4f}+-{s_ac:.4f} W -> {classify_paired(d_ac, 0.3125)}")
+            print(f"  paired C-B P_L: {m_cb:.4f}+-{s_cb:.4f} W -> {classify_paired(d_cb, 0.2885)}")
+            print(f"  paired B-D P_L: {m_bd:.4f}+-{s_bd:.4f} W -> {classify_paired(d_bd, 0.1357)}")
+            print(f"  paired D-C eta: {m_ed:.2f}+-{s_ed:.2f} pp -> {classify_paired(d_eta_dc, 62.5)}")
+        else:
+            d_ac = [a - c for a, c in zip(res["A_conjugate"]["p_l"], res["C_mag_resistive"]["p_l"])]
+            d_cb = [c - b for c, b in zip(res["C_mag_resistive"]["p_l"], res["B_naive_rs"]["p_l"])]
+            m_ac, s_ac = mean_sd(d_ac)
+            m_cb, s_cb = mean_sd(d_cb)
+            print(f"  paired A-C P_L (mean across U(0.5,1.5)): {m_ac:.4f}+-{s_ac:.4f} W -> {classify_paired(d_ac, 0.3113)}")
+            print(f"  paired C-B P_L (mean across U(0.5,1.5)): {m_cb:.4f}+-{s_cb:.4f} W -> {classify_paired(d_cb, 0.2900)}")
+        print("")
+
+    print("No universal winner declared: conjugate matching wins P_L at resonance, bridging wins eta and source heating, and low-frequency detuning flips A < C < B at r=0.5.")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<SimOutput source="model">
+
+```text
+Synthetic maximum power transfer theorem model (stdlib only; real bench/RF 本页未运行)
+official_source: Wikipedia Maximum_power_transfer_theorem oldid=1351746892 (以原文为准)
+official_first_run: true | code_change_after_first_run: none
+protocol: seeds=5 trials_per_seed=64 CRN=shared_draws tol=+-5%
+convention_dc: P_L = V_S^2 * R_L / (R_S + R_L)^2 (no 1/2 factor; V_S = 100 V DC)
+convention_ac: P_L = (1/2) * |V_S|^2 * R_L / ((R_S + R_L)^2 + (X_S + X_L)^2) (|V_S| = 10 V peak, V_rms = |V_S|/sqrt(2))
+pre_declared_lose: B_naive_rs on P_L in reactive regimes; D_bridging_10x on P_L in fixed-R_S regimes (kept, never retuned)
+
+[hand_dc] V_S=100 V DC (no 1/2 factor):
+  matched     R_S=10 ohm R_L=10 ohm:  I=5.0000 A  P_L=250.0000 W  P_S=250.0000 W  eta=50.00%
+  variable_rs R_S=0 ohm  R_L=10 ohm:  I=10.0000 A  P_L=1000.0000 W  P_S=0.0000 W  eta=100.00%
+  bridging10x R_S=10 ohm R_L=100 ohm: I=0.9091 A  P_L=82.6446 W (33.06% P_max)  P_S=8.2645 W  eta=90.91%
+
+[hand_ac_f0] |V_S|=10 V peak (|V_S|^2/2=50 V^2), Z_S=30+j40 ohm (|Z_S|=50 ohm) at f/f_0=1.0:
+  A_conjugate     Z_L=30-j40 ohm: P_L=0.416667 W (5/12)   P_S=0.416667 W  eta=50.00%
+  B_naive_rs      Z_L=30+j0 ohm:  P_L=0.288462 W (15/52)  P_S=0.288462 W  eta=50.00% (69.23% P_max)
+  C_mag_resistive Z_L=50+j0 ohm:  P_L=0.312500 W (5/16)   P_S=0.187500 W  eta=62.50% (75.00% P_max)
+  D_bridging_10x  Z_L=300+j0 ohm: P_L=0.135747 W (30/221) P_S=0.013575 W  eta=90.91% (32.58% P_max)
+
+[hand_ac_detuned] deterministic frequency-drift endpoints (X_S(r)=40*r; C/D have X_L=0, NOT freq-independent P_L):
+  r=0.5 crossover: A_conjugate=0.2083 W < C_mag_resistive=0.3676 W < B_naive_rs=0.3750 W (D_bridging_10x=0.1372 W)
+  C_mag_resistive span across r in [0.5, 1.5]: P_L(0.5)=0.3676 W -> P_L(1.5)=0.2500 W
+
+[regime:dc_resistive_fixed_rs]
+  A_conjugate      P_L=249.9092+-1.0647 W  P_S=249.7616+-1.1957 W  eta= 50.02+-0.20%
+  B_naive_rs       P_L=249.9092+-1.0647 W  P_S=249.7616+-1.1957 W  eta= 50.02+-0.20%
+  C_mag_resistive  P_L=249.9092+-1.0647 W  P_S=249.7616+-1.1957 W  eta= 50.02+-0.20%
+  D_bridging_10x   P_L= 82.5879+-0.2903 W  P_S=  8.2655+-0.0940 W  eta= 90.91+-0.07%
+  paired A-B P_L: 0.0000+-0.0000 W -> tie: identical on every seed
+  paired A-C P_L: 0.0000+-0.0000 W -> tie: identical on every seed
+  paired A-D P_L: 167.3213+-1.2265 W -> clear gap, not a tie (|m| > sd; same sign on all 5 seeds)
+  paired D-A eta: 40.89+-0.13 pp -> clear gap, not a tie (|m| > sd; same sign on all 5 seeds)
+
+[regime:ac_reactive_narrowband]
+  A_conjugate      P_L=  0.4158+-0.0020 W  P_S=  0.4168+-0.0014 W  eta= 49.94+-0.11%
+  B_naive_rs       P_L=  0.2883+-0.0011 W  P_S=  0.2889+-0.0009 W  eta= 49.94+-0.11%
+  C_mag_resistive  P_L=  0.3123+-0.0010 W  P_S=  0.1879+-0.0006 W  eta= 62.44+-0.10%
+  D_bridging_10x   P_L=  0.1359+-0.0004 W  P_S=  0.0136+-0.0001 W  eta= 90.88+-0.04%
+  paired A-C P_L: 0.1035+-0.0012 W -> clear gap, not a tie (|m| > sd; same sign on all 5 seeds)
+  paired C-B P_L: 0.0241+-0.0004 W -> small but consistent gap, not a tie (|m| > sd; same sign on all 5 seeds)
+  paired B-D P_L: 0.1524+-0.0010 W -> clear gap, not a tie (|m| > sd; same sign on all 5 seeds)
+  paired D-C eta: 28.44+-0.07 pp -> clear gap, not a tie (|m| > sd; same sign on all 5 seeds)
+
+[regime:ac_reactive_detuned_wideband]
+  A_conjugate      P_L=  0.3626+-0.0034 W  P_S=  0.3628+-0.0042 W  eta= 49.99+-0.06%
+  B_naive_rs       P_L=  0.2898+-0.0067 W  P_S=  0.2899+-0.0066 W  eta= 49.99+-0.06%
+  C_mag_resistive  P_L=  0.3113+-0.0051 W  P_S=  0.1869+-0.0030 W  eta= 62.48+-0.06%
+  D_bridging_10x   P_L=  0.1356+-0.0005 W  P_S=  0.0136+-0.0001 W  eta= 90.90+-0.02%
+  paired A-C P_L (mean across U(0.5,1.5)): 0.0513+-0.0051 W -> clear gap, not a tie (|m| > sd; same sign on all 5 seeds)
+  paired C-B P_L (mean across U(0.5,1.5)): 0.0215+-0.0017 W -> small but consistent gap, not a tie (|m| > sd; same sign on all 5 seeds)
+
+No universal winner declared: conjugate matching wins P_L at resonance, bridging wins eta and source heating, and low-frequency detuning flips A < C < B at r=0.5.
+```
+
+</SimOutput>
+
+### 读懂三种工况与低频反转
+
+- **`dc_resistive_fixed_rs`（`V_S = 100 V` 直流、`R_S = 10 Ω`、`X_S = 0`、`±5 %` 容差）:** `A_conjugate`、`B_naive_rs` 与 `C_mag_resistive` 全部退化为 `R_L = 10 Ω, X_L = 0`，在 5 个种子上完全**打平**（`P_L = 249.9092+-1.0647 W`，`η = 50.02+-0.20 %`）。`D_bridging_10x` 在 `P_L` 上明显落后（`82.5879+-0.2903 W`），但效率明显胜出（`90.91+-0.07 %`），源端发热 `P_S` 降至约 `1/30`（`8.2655 W` 对 `249.7616 W`）。
+- **`ac_reactive_narrowband`（`|V_S| = 10 V` 峰值、`f_0` 处 `Z_S = 30 + j 40 Ω`、`±5 %` 容差、`±2 %` 频偏）:** 负载功率呈严格排序 `A_conjugate (0.4158 W) > C_mag_resistive (0.3123 W) > B_naive_rs (0.2883 W，预先声明落后) > D_bridging_10x (0.1359 W)`，而效率顺序反转为 `D (90.88 %) > C (62.44 %) > A ≈ B (49.94 %)`。
+- **`ac_reactive_detuned_wideband`（`f / f_0 ~ Uniform(0.5, 1.5)`，`f_0` 处同为 `Z_S = 30 + j 40 Ω`）:** `C_mag_resistive` 与 `D_bridging_10x` 是**无电抗负载**（`X_L = 0`），**并非**输出功率 `P_L(f)` 与频率无关——感性源电抗 `X_S(f) = 40 · (f / f_0)` 仍留在分母中，因此 `C_mag_resistive` 从 `r = 0.5` 时的 `0.3676 W` 降到 `r = 1.5` 时的 `0.2500 W`。在整个均匀频带均值上，`A_conjugate` 从 `0.4167 W` 降至 `0.3626+-0.0034 W`，均值仍高于 `C_mag_resistive`（`0.3113+-0.0051 W`，配对 `A - C = 0.0513+-0.0051 W`）；但在确定性低频端点 `r = 0.5`（`X_S = 20 Ω`，`X_L = -80 Ω`，净电抗 `-60 Ω`）处发生反转：`A_conjugate = 0.2083 W < C_mag_resistive = 0.3676 W < B_naive_rs = 0.3750 W`。
+
+本节不宣布普遍赢家：谐振附近共轭匹配赢得 `P_L`，阻抗桥接赢得效率与源端热裕量，而宽带低频失谐会让单频固定电容匹配反而输给纯阻负载。
+
+### 练习
+
+1. 手动对 `D(R_L) = R_S² / R_L + 2 R_S + R_L` 求一阶和二阶导数，验证 `R_L = R_S` 与 `d²D / dR_L² = 2 R_S² / R_L³ > 0`，再说明为何在 `100 V` 直流源接 `10 Ω` 负载时把 `R_S` 从 `10 Ω` 降到 `0 Ω` 会让 `P_L` 从 `250 W` 跳升到 `1000 W`。
+2. 用交流峰值相量公式（`|V_S| = 10 V` 峰值、`Z_S = 30 + j 40 Ω`）重算四个有理数功率 `5/12 W`、`15/52 W`、`5/16 W` 与 `30/221 W`，并与 `[hand_ac_f0]` 核对。
+3. 在约束 `X_L = 0` 下对 `P_L(R_L) = (1/2) |V_S|² R_L / ((R_S + R_L)² + X_S²)` 关于 `R_L` 求导，推出衍生推论 `R_L = |Z_S|`，并在 3–4–5 三元组上验证 `η = |Z_S| / (R_S + |Z_S|) = 62.50 %`。
+4. 在宽带失谐工况的 `r = f / f_0 = 0.5` 处，说明为何 `C_mag_resistive` 尽管 `X_L = 0` 仍随频率变化，并手算核对 `A = 0.2083 W < C = 0.3676 W < B = 0.3750 W`。
+5. 对比复共轭匹配与功率因数校正（PFC）：两者分别固定电路的哪一侧，优化的目标量（`P_L` 与视在功率 `S`、线路电流）有何不同？
+
+**180 分钟安排:** 30 分钟读懂纯阻微积分证明、效率极限（`η = 0 %`、`50 %`、`100 %`）、阻抗桥接与 `100 V / 10 Ω` 可变内阻警示；25 分钟手算 3–4–5 交流电抗例题（`5/12 W`、`15/52 W`、`5/16 W`、`30/221 W`）；50 分钟运行并读懂 `max_power_transfer_toy.py` 在三种 CRN 工况下的输出；40 分钟比较功率传输与效率、源端自热及 `r = 0.5` 低频失谐反转；35 分钟完成练习并核对复共轭匹配与 PFC 的区别（`30+25+50+40+35=180`）。
+
 <Summary>
 
 **本课要点**
@@ -1205,6 +1627,7 @@ Real breadboard / DMM: 本页未运行; Wikipedia Y-delta transform 以原文为
 - 戴维南 / 诺顿：练习分压器可以压缩成 `Vth = 1.5986 V` 串 `Rth ≈ 3.2 kΩ`（诺顿形式 0.5 mA ∥ 3.2 kΩ），`V_L = Vth × RL / (Rth + RL)` 在 10 kΩ 下复现 1.21 V；RL ≫ Rth 时戴维南与诺顿**接近打平、差距很小**，单看 `Voc` 也只落后一个小而稳定的差距（不是打平）——不是实验台实验。
 - 叠加定理：在共享的双源线性网上，联合节点求解与单源响应之和是**打平**（每个种子都相同），电压为 `3.7142857143 V`（手算 `26/7 V`）；1 mV 表噪声是**接近打平**（`-0.0001±0.0003 V`，5 个种子里有 1 个反号）；串入二极管后叠加以**明显的** `0.1750±0.0000 V` 残差失败（5 个种子全部同号）——不是面包板实验。
 - Y-Δ / Δ-Y：在纯串并联梯形上，官方 Y-Δ 再串并联与只做串并联是**打平**（`2446.1538+-0.0000 ohm`，每个种子都相同）；跨接非常大时捷径只是**小而稳定的**差距（`24.3794+-0.0000 ohm`，5 个种子全部同号）；在中等的五电阻桥上，官方化简**明显更好**（`4757.7670+-0.0000 ohm`），方向接反的公式**输掉**（`-258.9083+-0.0000 ohm`，5 个种子全部同号）——不是惠斯通测量电桥，不是实验台实验。
+- 最大功率传输与复共轭匹配：直流约定（`V_S = 100 V`，无 `1/2` 系数）下固定 `R_S = 10 Ω` 在 `R_L = 10 Ω` 取得 `250 W`（`η = 50 %`），降 `R_S → 0 Ω` 升至 `1000 W`（`100 %`），10× 阻抗桥接以 `82.64 W` 换取 `90.91 %` 效率与约 1/30 源端发热；交流峰值相量（`|V_S| = 10 V` 峰值，含 `1/2` 系数，`Z_S = 30 + j 40 Ω`）下谐振附近 `Z_L = Z_S^*`（`5/12 W`）优于纯阻模值匹配 `R_L = |Z_S|`（`5/16 W`、`62.50 %`）与朴素 `R_L = R_S`（`15/52 W`），而宽带失谐到 `r = 0.5` 时翻转为 `A (0.2083 W) < C (0.3676 W) < B (0.3750 W)`——不是实验台或射频实测。
 
 **常见错误**
 
