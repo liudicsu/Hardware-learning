@@ -12,3 +12,4 @@ bash examples/month-12/check.sh
 | Lesson / 课程 | Folder / 目录 | What it checks / 校验内容 |
 | --- | --- | --- |
 | 12.1 CAN-FD bit timing & TDC | `canfd-bittiming-tdc/` | Linux SocketCAN `can_calc_bittiming` / `can_calc_tdco` integer checkpoints and 3-regime TDC eye-margin toy / Linux SocketCAN 位时序与 TDC 整数检核及三工况眼图裕量玩具 |
+| 12.2 Capstan drives & tendon-driven mechanisms | `capstan-tendon-mechanisms/` | Euler-Eytelwein capstan & routing checkpoints (C1-C6) and 3-regime antagonistic pretension toy / Euler-Eytelwein 绞盘与导向检核点（C1-C6）及三工况拮抗预紧玩具 |

@@ -11,13 +11,13 @@ external resources are shown as cards with a link, and their copyright stays wit
 
 ## What the site contains / 网站内容
 
-Twelve months, 72 lessons (about 50 400 minutes of study time), all in Chinese (default, `/zh`) and English (`/en`).
+Twelve months, 73 lessons (about 50 580 minutes of study time), all in Chinese (default, `/zh`) and English (`/en`).
 Months 1–6 follow the original course; Months 7–12 are site supplements written here and are not part of it.
-Month 12 is open: 1 of 6 lessons.
+Month 12 is open: 2 of 6 lessons.
 Month 11 is complete: 7 of 7 lessons.
 Month 10 is complete: 7 of 7 lessons.
 
-十二个月、72 课（约 50 400 分钟）；第 1–6 个月沿用原课程，第 7–12 个月是本站补充内容；第 12 个月已开启（1/6 课），第 11 个月 7 课已全部写完。
+十二个月、73 课（约 50 580 分钟）；第 1–6 个月沿用原课程，第 7–12 个月是本站补充内容；第 12 个月已开启（2/6 课），第 11 个月 7 课已全部写完。
 
 | Month | Topic | Lessons |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ Month 10 is complete: 7 of 7 lessons.
 | 9 | Long-horizon tasks, contact control & mobile manipulation (site supplement) / 长时程任务、接触力控与移动操作（本站补充） | 9 |
 | 10 | Generative policies, real-time inference & real-world RL (site supplement) / 生成式策略、实时推理与真实世界强化学习（本站补充） | 7 |
 | 11 | Actuator hardware, tactile contact & cross-embodiment collection (site supplement) / 执行器硬件、触觉接触与跨本体采集（本站补充） | 7 |
-| 12 | Frontier robot hardware: deterministic buses, tendon & QDD mechanisms, event vision & safe field operation (site supplement) / 前沿机器人硬件：确定性总线、肌腱与准直驱机构、事件视觉与现场安全运行（本站补充） | 1 |
+| 12 | Frontier robot hardware: deterministic buses, tendon & QDD mechanisms, event vision & safe field operation (site supplement) / 前沿机器人硬件：确定性总线、肌腱与准直驱机构、事件视觉与现场安全运行（本站补充） | 2 |
 
 Each lesson has an explanation, worked examples, quizzes with instant feedback, a hands-on task checklist and
 resource cards; Month 1 embeds the official [Falstad](https://www.falstad.com/circuit/) circuit simulator.
@@ -56,7 +56,7 @@ npm run dev         # http://localhost:3000 → redirects to /zh; /en for Englis
 Production build:
 
 ```bash
-npm run build       # prerenders every page (2 locales × home, about, resources, 12 months, 72 lessons)
+npm run build       # prerenders every page (2 locales × home, about, resources, 12 months, 73 lessons)
 npm start           # serves the build on http://localhost:3000 (npm start -- -p 3100 for another port)
 ```
 
