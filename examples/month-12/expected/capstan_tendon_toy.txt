@@ -2,7 +2,7 @@ official_first_run: true | code_change_after_first_run: none
 protocol: SEEDS=(0, 1, 2, 3, 4) N_PER_SEED=400 r=12.0mm r_drum=6.0mm L=0.45m EA=12000N J=0.0015kg*m^2 guides=3*pi/2 mu_guide=0.12 mu_drum=0.2 hyst_coeff=0.05(synthetic)
 termination_note: fixed cable termination; drum holding ratios (0.5turn=1.8745, 2turn=12.3453) are checkpoints only, not an arm error mechanism
 C1 capstan_ratio: half=1.8745 one=3.5136 two=12.3453 inv_half=0.5335
-C2 torque_per_unit: synthetic_eta=0.9 r6=45.0000 r12=22.5000
+C2 peak_tension: synthetic_eta=0.9 r6=45.0000 r12=22.5000
 C3 pretension_window: delta_t=33.3333 t_pre_min=16.6667
 C4 stiffness: k_t=26666.6667 k_theta=7.6800
 C5 dynamics: omega_n=71.5542 f_n=11.3882

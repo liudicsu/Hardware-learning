@@ -163,7 +163,7 @@ def main() -> None:
         f"inv_half={ckpt['c1_inv_half']:.4f}"
     )
     print(
-        f"C2 torque_per_unit: synthetic_eta={ETA_C2_SYNTH:.1f} "
+        f"C2 peak_tension: synthetic_eta={ETA_C2_SYNTH:.1f} "
         f"r6={ckpt['c2_r6']:.4f} r12={ckpt['c2_r12']:.4f}"
     )
     print(

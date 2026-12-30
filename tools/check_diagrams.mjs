@@ -14318,8 +14318,8 @@ print("protocol pass")
   ok(/run_diff capstan_tendon_toy /.test(m12Check), "b56p1 examples/month-12/check.sh: capstan_tendon_toy hook");
   const toyPy = read("examples/month-12/capstan-tendon-mechanisms/capstan_tendon_toy.py");
   const toyExp = read("examples/month-12/expected/capstan_tendon_toy.txt");
-  ok(sha(toyPy) === "e0c78cd3be0f088c4c5aff488c26d9f177ae582ded54630bebd900a02c268d7d", "b56p1 toy py sha256 lock");
-  ok(sha(toyExp) === "ec5369677a22c7e8c0701bd1c060b1e8e75f85df248a6fec91f179a1b629b36a", "b56p1 toy expected sha256 lock");
+  ok(sha(toyPy) === "2780ccf98b435f0f6b8f9052fecf578fc2434f961182ce6060cc405728c935dc", "b56p1 toy py sha256 lock");
+  ok(sha(toyExp) === "b6765179cfd98ac91138f6f403fb57c95af5f2cb01879f95641c58e58d7151ec", "b56p1 toy expected sha256 lock");
   ok(toyExp.includes("official_first_run: true | code_change_after_first_run: none"), "b56p1 toy official_first_run line");
   ok(toyExp.includes("C_high_pretension") && toyExp.includes("R3_creep_relaxation_lose") && toyExp.includes("lowest_error_arm=C_high_pretension"), "b56p1 toy: C_high_pretension wins R3_creep_relaxation_lose");
   const en = read("src/content/m12/capstan-tendon-mechanisms/en.mdx");
