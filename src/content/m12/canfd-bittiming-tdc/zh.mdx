@@ -57,7 +57,7 @@ SSP = TDCV + absolute TDCO
 
 ## 玩具仿真：TDC-AUTO、无 TDC 与手动固定 TDCV 对照
 
-`canfd_bittiming_tdc_toy.py` 用纯 Python 标准库逐行复现 `can_calc_bittiming`、`can_calc_tdco` 与 `can_get_relative_tdco`，校验全部六个核验点（上表 4 项及上文 500 kbit/s 与 1 Mbit/s 钳位 2 项），并在 `4 Mbit/s`（`T_bit = 250.0 ns`、`T_clk = 12.5 ns`、`tdco = 15` 即 `187.5 ns`、RX 有效眼图窗口 `[100.0, 225.0] ns` 即单比特的 `40 %` 到 `90 %`）下用 5 组共享随机数种子（`SEEDS = (0, 1, 2, 3, 4)`，每组 `N_FRAMES = 200` 帧）比较三臂：
+`canfd_bittiming_tdc_toy.py` 用纯 Python 标准库逐行复现 `can_calc_bittiming`、`can_calc_tdco` 与 `can_get_relative_tdco`，校验全部六个核验点（上表 4 项，以及上文 4 Mbit/s 的 `tdco_min` 下限守卫与 1 Mbit/s 的 `tdco_max` 钳位 2 项），并在 `4 Mbit/s`（`T_bit = 250.0 ns`、`T_clk = 12.5 ns`、`tdco = 15` 即 `187.5 ns`、RX 有效眼图窗口 `[100.0, 225.0] ns` 即单比特的 `40 %` 到 `90 %`）下用 5 组共享随机数种子（`SEEDS = (0, 1, 2, 3, 4)`，每组 `N_FRAMES = 200` 帧）比较三臂：
 
 - **`A_tdc_auto`** — 每帧按时钟周期动态测量 `TDCV`（`round((tau_loop + eps_tdcv) / 12.5)`，钳位在 `0..127`），在 `SSP = (TDCV + 15) * 12.5 ns` 处采样。
 - **`B_no_tdc`** — 关闭 TDC，仅在相对 TX 起始 `187.5 ns` 的主采样点采样。

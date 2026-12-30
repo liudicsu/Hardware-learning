@@ -57,7 +57,7 @@ In `drivers/net/can/dev/calc_bittiming.c:174–200`, `can_calc_tdco` does **not*
 
 ## Toy simulation: TDC-AUTO vs no-TDC vs manual fixed TDCV
 
-`canfd_bittiming_tdc_toy.py` implements `can_calc_bittiming`, `can_calc_tdco`, and `can_get_relative_tdco` verbatim in pure Python, verifies all six checkpoints (the four table entries plus the 500 kbit/s and 1 Mbit/s clamping cases above), and then runs a 5-seed Common Random Numbers (CRN) Monte Carlo test (`SEEDS = (0, 1, 2, 3, 4)`, `N_FRAMES = 200` per seed) at `4 Mbit/s` (`T_bit = 250.0 ns`, `T_clk = 12.5 ns`, `tdco = 15` -> `187.5 ns`, open RX eye `[100.0, 225.0] ns`, i.e. `40 %` to `90 %` of the bit):
+`canfd_bittiming_tdc_toy.py` implements `can_calc_bittiming`, `can_calc_tdco`, and `can_get_relative_tdco` verbatim in pure Python, verifies all six checkpoints (the four table entries plus the 4 Mbit/s `tdco_min` guard and 1 Mbit/s `tdco_max` clamping cases above), and then runs a 5-seed Common Random Numbers (CRN) Monte Carlo test (`SEEDS = (0, 1, 2, 3, 4)`, `N_FRAMES = 200` per seed) at `4 Mbit/s` (`T_bit = 250.0 ns`, `T_clk = 12.5 ns`, `tdco = 15` -> `187.5 ns`, open RX eye `[100.0, 225.0] ns`, i.e. `40 %` to `90 %` of the bit):
 
 - **`A_tdc_auto`**: dynamically measures `TDCV` in clock periods each frame (`round((tau_loop + eps_tdcv) / 12.5)`, clamped to `0..127`) and samples at `SSP = (TDCV + 15) * 12.5 ns`.
 - **`B_no_tdc`**: TDC disabled; samples at the primary sample point `187.5 ns` relative to TX.
