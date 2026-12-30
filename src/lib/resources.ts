@@ -7425,6 +7425,40 @@ export const resources: Record<string, Resource> = {
     license: { zh: "预印本（arXiv 非独占分发许可），© 原作者；仅提供外链", en: "Preprint (arXiv non-exclusive distribution license), © the authors; external link only" },
     extra: true,
   },
+  "linux-can-calc-bittiming": {
+    id: "linux-can-calc-bittiming",
+    url: "https://raw.githubusercontent.com/torvalds/linux/b5746b3e8ea4a8a4df776e0864322028d4f5e4b1/drivers/net/can/dev/calc_bittiming.c",
+    title: {
+      zh: "Linux SocketCAN 位时序与 TDCO 计算源码（calc_bittiming.c 与 bittiming.h）",
+      en: "Linux SocketCAN bit-timing & TDCO calculation source (calc_bittiming.c & bittiming.h)",
+    },
+    author: "Linux kernel CAN / SocketCAN contributors (Marc Kleine-Budde, Vincent Mailhol, Wolfgang Grandegger et al.)",
+    kind: "software",
+    cost: { zh: "免费", en: "Free" },
+    summary: {
+      zh: "固定提交 torvalds/linux b5746b3e8ea4a8a4df776e0864322028d4f5e4b1 的 drivers/net/can/dev/calc_bittiming.c（sha256 df606bee…）与 include/linux/can/bittiming.h（sha256 e0cc566e…），定义 can_update_sample_point、can_calc_bittiming、can_calc_tdco、struct can_tdc 与 can_get_relative_tdco。以原文为准；真实硬件 CAN-FD 收发器与示波器测量本页未运行。",
+      en: "Pinned torvalds/linux commit b5746b3e8ea4a8a4df776e0864322028d4f5e4b1 drivers/net/can/dev/calc_bittiming.c (sha256 df606bee…) and include/linux/can/bittiming.h (sha256 e0cc566e…), defining can_update_sample_point, can_calc_bittiming, can_calc_tdco, struct can_tdc, and can_get_relative_tdco. Upstream source is authoritative (以原文为准); physical CAN-FD transceivers and bus scopes are not run on this page (本页未运行).",
+    },
+    license: { zh: "GPL-2.0-only，© Linux 内核贡献者；仅提供外链", en: "GPL-2.0-only, © Linux kernel contributors; external link only" },
+    extra: true,
+  },
+  "linux-socketcan-tdc-doc": {
+    id: "linux-socketcan-tdc-doc",
+    url: "https://raw.githubusercontent.com/torvalds/linux/b5746b3e8ea4a8a4df776e0864322028d4f5e4b1/Documentation/networking/can.rst",
+    title: {
+      zh: "Linux SocketCAN 官方文档：CAN-FD 与发送器延迟补偿（can.rst）",
+      en: "Linux SocketCAN documentation: CAN-FD & Transmitter Delay Compensation (can.rst)",
+    },
+    author: "Linux kernel SocketCAN documentation maintainers",
+    kind: "guide",
+    cost: { zh: "免费", en: "Free" },
+    summary: {
+      zh: "固定提交 torvalds/linux b5746b3e8ea4a8a4df776e0864322028d4f5e4b1 的 Documentation/networking/can.rst（sha256 6437139d…），覆盖 CAN-FD 双比特率、ISO/非 ISO 模式、tdc-mode（omitted/off/auto/manual）、tdco/tdcv/tdcf 参数与 ES582.1/ES584.1 80 MHz ip -details 示例（含 L1506–1507 正文 5 Mbit/s 与 L1511/L1522 实际 4 Mbit/s 差异说明）。以原文为准；本页未运行实车或真实 CAN 总线。",
+      en: "Pinned torvalds/linux commit b5746b3e8ea4a8a4df776e0864322028d4f5e4b1 Documentation/networking/can.rst (sha256 6437139d…), covering CAN-FD dual bit rates, ISO/non-ISO modes, tdc-mode (omitted/off/auto/manual), tdco/tdcv/tdcf parameters, and the ES582.1/ES584.1 80 MHz ip -details example (disclosing the L1506–1507 '5 Mbit/s' prose vs L1511/L1522 '4 Mbit/s' command/output mismatch). Upstream source is authoritative (以原文为准); no physical CAN bus is run here (本页未运行).",
+    },
+    license: { zh: "GPL-2.0-only，© Linux 内核贡献者；仅提供外链", en: "GPL-2.0-only, © Linux kernel contributors; external link only" },
+    extra: true,
+  },
 
 }
 

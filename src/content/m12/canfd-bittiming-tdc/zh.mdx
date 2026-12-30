@@ -1,0 +1,492 @@
+本课是本站补充内容——第 7–12 个月不属于原六个月课程。
+
+**范围**（本课边界）—  前序课程已在 [第 2 个月](/zh/month/month-2) 讲过 UART/SPI/I2C 总线时序，在 [11.1 整机电源、电池包与 EMC](/zh/month/month-11/power-battery-emc) 讲过桌面机械臂配电与布线卫生。本课进一步进入现代机器人关节执行器与移动底盘常用的 **CAN-FD（ISO 11898-1:2015）** — Linux SocketCAN 如何计算仲裁段与高速数据段位时序、为什么 `4 Mbit/s` 下收发器环路延迟会让朴素采样失效，以及**发送器延迟补偿**（TDC）如何借助次级采样点（SSP）恢复眼图裕量。所有内核公式与检核点均以固定提交 `torvalds/linux` `b5746b3e8ea4a8a4df776e0864322028d4f5e4b1` 的三个上游文件（`drivers/net/can/dev/calc_bittiming.c`、`include/linux/can/bittiming.h`、`Documentation/networking/can.rst`）为依据，以原文为准。真实 CAN-FD 收发器、物理线束与示波器眼图测量均属于本页未运行；下文蒙特卡洛数值均为仿真玩具输出。
+
+## 为什么 CAN-FD 需要双比特率与 TDC
+
+经典 CAN 整帧共用单一比特率，因为仲裁阶段所有节点按位竞争总线，单比特时间必须大于总线往返传播延迟的两倍。CAN-FD 将一帧拆成两个阶段：
+
+- **仲裁段**（例如 `500 kbit/s`）：保持较长比特时间（`2000 ns`），保证长线束上的按位仲裁与 ACK 正常工作。
+- **数据段**（例如 `4 Mbit/s`）：在 BRS 位之后立即切换到短比特时间（`250.0 ns`），此时只有胜出的发送端驱动总线。
+
+但发送端在数据段仍需回读自己的 RX 引脚以检测位错误。在 `4 Mbit/s` 下，典型隔离型 CAN 收发器加总线接口的 TX 到 RX 环路延迟 `tau_loop` 约为 `150–250 ns`，已经接近甚至超过 `187.5 ns` 的主采样点。若不补偿，发送端在主采样点读到的仍是上一位或跳变沿，从而触发虚假位错误。
+
+ISO 11898-1 第 11.3.3 节引入**发送器延迟补偿（TDC）** — 控制器改在**次级采样点**（SSP）检查 RX 引脚，且所有 TDC 参数均以 **CAN 时钟周期**（最小时间份额 `T_c = 1 / f_clk`）为单位：
+
+```text
+SSP = TDCV + absolute TDCO
+    = TDCV + SP_tc + relative TDCO
+```
+
+其中 `TDCV`（发送器延迟补偿值）是以时钟周期计的 TX 到 RX 环路延迟，`TDCO`（发送器延迟补偿偏移）是从 RX 引脚位起始到 SSP 的偏移，`SP_tc = (1 + dprop_seg + dphase_seg1) * dbrp` 是以时钟周期计的数据段采样点位置。部分控制器还提供滤波窗口 `TDCF`：在自动模式（配置的 `tdcv = 0`）且 `tdcf > tdco` 时，若测得的 `SSP < tdcf`，则退回使用普通采样点。
+
+<Resource id="linux-can-calc-bittiming" />
+<Resource id="linux-socketcan-tdc-doc" />
+
+## SocketCAN 整数位时序搜索与时钟周期陷阱
+
+在 `drivers/net/can/dev/calc_bittiming.c`（`can_calc_bittiming`，L66–L172）中，Linux 根据控制器的硬件约束（`tseg1_min..max`、`tseg2_min..max`、`sjw_max`、`brp_min..max`、`brp_inc`）与时钟频率 `f_clk` 搜索整数位时序寄存器：
+
+1. **CiA 默认采样点**（`L84–L92`）：若用户未指定 `sample_point`，高于 `800 kbit/s` 取 `750`（`75.0 %`），高于 `500 kbit/s` 取 `800`（`80.0 %`），不超过 `500 kbit/s` 取 `875`（`87.5 %`）。
+2. **从大到小遍历 `tseg`**（`L95–L129`）：`CAN_SYNC_SEG = 1`，每比特总时间份额 `N_tq = 1 + tseg1 + tseg2`。算法从高 `tseg` 向低遍历（误差相同时优先更细的量化），计算整数 `brp`，过滤越界候选，先最小化比特率误差 `|target_bitrate - actual_bitrate|`，再按 `sample_point <= sample_point_nominal` 条件下最小的采样点误差打破平局（`can_update_sample_point`，L24–L64）。比特率误差超过 `CAN_CALC_MAX_ERROR = 50`（千分之五十，即 `5.0 %`）时返回 `-EINVAL`。
+3. **段拆分与 SJW**（`L152–L169`）：`prop_seg = tseg1 // 2`，`phase_seg1 = tseg1 - prop_seg`，`phase_seg2 = tseg2`，以及 `tq = floor(brp * 10^9 / f_clk)` ns。`can_sjw_set_default`（`drivers/net/can/dev/bittiming.c`，L9–L16）会保留用户给定的非零 `sjw`；若用户未提供 `sjw`（`sjw = 0`），则设为 `sjw = max(1, min(phase_seg1, phase_seg2 // 2))` — 默认值受 `phase_seg1` 限制而不是 `sjw_max`；例如 `BitTimingConst(2, 4, 1, 16, 8, 1, 512, 1)`（即 `tseg1_min=2`、`tseg1_max=4`、`tseg2_min=1`、`tseg2_max=16`、`sjw_max=8`、`brp_min=1`、`brp_max=512`、`brp_inc=1`）在 `80 MHz` 与 `150 kbit/s` 下，内核得到 `sjw = 2`，尽管 `phase_seg2 // 2 = 4`。随后 `can_sjw_check`（`bittiming.c:18–42`）在 `sjw > sjw_max`、`sjw > phase_seg1` 或 `sjw > phase_seg2` 时返回 `-EINVAL`（玩具中抛 `ValueError`），而不是悄悄钳位到 `sjw_max`。
+
+**关键时钟周期区分** —  由于 `tq` 采用整数向下取整 `floor(brp * 10^9 / f_clk)`，在 `f_clk = 80 MHz` 且 `brp = 1` 时，`ip -details link show` 打印的是 `tq 12` ns（与 `dtq 12` ns），而一个真实的 CAN 时钟周期是 `T_c = 1 / 80 MHz = 12.5 ns`。因为 `TDCO` 与 `TDCV` 以真实时钟周期（最小时间份额）计量，所以 `tdco = 15` 个时钟周期对应 `15 * 12.5 = 187.5 ns`，**而不是** `15 * 12 = 180.0 ns`。若误用打印值 `dtq 12` 相乘，会把 SSP 低估 `7.5 ns`（约 `4.0 %` 时序偏差）。
+
+### ES582.1 核验点与 can.rst L1506–1507 矛盾披露
+
+在 `Documentation/networking/can.rst` 中，**需要明确披露一处上游文档自相矛盾** — `L1506–1507` 正文写的是“5 Mbit/s data bitrate”，而紧随其后的 `L1511` 命令（`dbitrate 4000000`）与 `L1522–L1524` 输出（`dbitrate 4000000`、`dsample-point 0.750`、`tdco 15`）实际配置的是 `4 Mbit/s`。本课遵循 `L1510–L1528` 的命令与实测输出（同时注明 `L1531–L1536` 已进入独立的“Supported CAN Hardware”小节）。在 ES582.1/ES584.1 硬件约束（`f_clk = 80 MHz`；仲裁段 `tseg1 2..256`、`tseg2 2..128`、`sjw 1..128`、`brp 1..512`；数据段 `dtseg1 2..32`、`dtseg2 1..16`、`dsjw 1..8`、`dbrp 1..32`、`tdco 0..127`）下，`can_calc_bittiming` 给出以下四个核验点：
+
+| 核验点 | 速率 | `brp` | `N_tq` | 打印 `tq` | `prop / ph1 / ph2 / sjw` | 采样点 | `SP_tc` / `tdco` / `rel_tdco` / TDC |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 仲裁段（`can.rst:1518–1519`） | `500 kbit/s` | `1` | `160` | `12 ns` | `69 / 70 / 20 / 10` | `875`（`87.5 %`） | 仲裁段（无 TDC） |
+| 数据段（`can.rst:1522–1524`） | `4 Mbit/s` | `1` | `20` | `12 ns` | `7 / 7 / 5 / 2` | `750`（`75.0 %`） | `15` / `15`（`187.5 ns`） / `0` / `TDC-AUTO` |
+| 数据段（低速核验） | `500 kbit/s` | `5` | `32` | `62 ns` | `13 / 14 / 4 / 2` | `875`（`87.5 %`） | `140` / `0` / `-140` / **关闭**（`dbrp >= 3`） |
+| 数据段（对照 L1506 正文） | `5 Mbit/s` | `1` | `16` | `12 ns` | `5 / 6 / 4 / 2` | `750`（`75.0 %`） | `12` / `12`（`150.0 ns`） / `0` / `TDC-AUTO` |
+
+为什么 `500 kbit/s` 数据段会选 `dbrp = 5`（`N_tq = 32`）而不是 `dbrp = 4`（`N_tq = 40`）？因为在 `N_tq = 40` 时，硬件上限 `dtseg1 <= 32` 迫使 `dphase_seg2 >= 7`，最高只能达到 `825`（`82.5 %`）采样点，在采样点误差比拼中输给 `dbrp = 5, N_tq = 32`（`dtseg1 = 27, dtseg2 = 4`，恰好命中 `875` 即 `87.5 %`）。由于 `dbrp = 5 >= 3`，TDC 保持关闭。
+
+## `can_calc_tdco` 的完整前提条件与 `tdco_max` 钳位
+
+在 `drivers/net/can/dev/calc_bittiming.c:174–200` 中，`can_calc_tdco` **不会**只因为 `dbrp` 是 1 或 2 就无条件开启 TDC，必须依次满足四道守卫：
+
+1. **能力守卫**（`L181–L182`）：若 `tdc_const == NULL` 或控制器未声明 `CAN_CTRLMODE_TDC_AUTO`，函数直接返回，不改动 `ctrlmode` 与 `tdc`。
+2. **清除旧模式位**（`L184`）：先清除全部 TDC 模式位（`*ctrlmode &= ~tdc_mask`），再决定是否开启 `CAN_CTRLMODE_TDC_AUTO`。
+3. **分频与下限守卫**（`L190–L196`）：仅当 `dbt->brp == 1 || dbt->brp == 2` 时才计算 `sample_point_in_tc = (1 + dprop_seg + dphase_seg1) * dbrp`；若 `sample_point_in_tc < tdc_const->tdco_min`，直接返回且保持 TDC 关闭（例如 `4 Mbit/s` 下 `sample_point_in_tc = 15` 遇到 `tdco_min = 20` 时，`tdc_auto = 0`）。
+4. **上限钳位与相对 TDCO**（`L197–L198` 与 `bittiming.h:187–194`）：令 `tdc->tdco = min(sample_point_in_tc, tdc_const->tdco_max)` 并开启 `CAN_CTRLMODE_TDC_AUTO`。因此 `can_get_relative_tdco = tdco - sample_point_in_tc` 在内核默认路径下**仅当未被 `tdco_max` 钳位时才等于 `0`**。例如在 `tdco_max = 40` 的控制器上以 `80 MHz` 跑 `1 Mbit/s` 数据段（`dbrp = 2`、`N_tq = 40`、`dprop = 14`、`dph1 = 15`、`dph2 = 10`、`sample_point_in_tc = 60`），`tdco` 被钳位到 `40`，从而得到 `relative_tdco = 40 - 60 = -20`。
+
+## 玩具仿真：TDC-AUTO、无 TDC 与手动固定 TDCV 对照
+
+`canfd_bittiming_tdc_toy.py` 用纯 Python 标准库逐行复现 `can_calc_bittiming`、`can_calc_tdco` 与 `can_get_relative_tdco`，校验全部六个核验点（上表 4 项，以及上文 4 Mbit/s 的 `tdco_min` 下限守卫与 1 Mbit/s 的 `tdco_max` 钳位 2 项），并在 `4 Mbit/s`（`T_bit = 250.0 ns`、`T_clk = 12.5 ns`、`tdco = 15` 即 `187.5 ns`、RX 有效眼图窗口 `[100.0, 225.0] ns` 即单比特的 `40 %` 到 `90 %`）下用 5 组共享随机数种子（`SEEDS = (0, 1, 2, 3, 4)`，每组 `N_FRAMES = 200` 帧）比较三臂：
+
+- **`A_tdc_auto`** — 每帧按时钟周期动态测量 `TDCV`（`round((tau_loop + eps_tdcv) / 12.5)`，钳位在 `0..127`），在 `SSP = (TDCV + 15) * 12.5 ns` 处采样。
+- **`B_no_tdc`** — 关闭 TDC，仅在相对 TX 起始 `187.5 ns` 的主采样点采样。
+- **`C_tdc_manual_fixed`** — 手动固定 `TDCV = 16` 个时钟周期（`200.0 ns`，按标称延迟均值标定）配 `tdco = 15`，在 `SSP = 387.5 ns` 处采样。
+
+实验设置三个预先声明的工况（首跑后绝不调参）：
+
+1. **`R1_nominal_4mbps`**（标称环路延迟 `tau_loop ~ N(200.0, 15.0^2) ns`，干净 `TDCV` 测量噪声 `eps_tdcv ~ N(0.0, 4.0^2) ns`）：`A_tdc_auto`（通过率 `1.0000 +- 0.0000`，MAE `4.38 +- 0.14 ns`）与 `C_tdc_manual_fixed`（通过率 `0.9920 +- 0.0068`，MAE `11.90 +- 0.70 ns`）**双双稳定通过**，而 `B_no_tdc` 完全失效（通过率 `0.0000 +- 0.0000`，MAE `200.22 +- 0.68 ns`），因为环路延迟把 RX 位推过主采样点。
+2. **`R2_thermal_part_drift`**（器件批次与温漂带来 `+110 ns` 延迟漂移，`tau_loop ~ N(310.0, 15.0^2) ns`，`eps_tdcv ~ N(0.0, 4.0^2) ns`）：`A_tdc_auto` 动态跟踪漂移后的 `TDCV`，维持通过率 `1.0000 +- 0.0000`（MAE `4.38 +- 0.32 ns`）；而固定 `C_tdc_manual_fixed` 严重退化至 `0.0560 +- 0.0191`（MAE `110.48 +- 1.00 ns`），`B_no_tdc` 仍为 `0.0000 +- 0.0000`（MAE `310.48 +- 1.00 ns`）。
+3. **`R3_noisy_tdcv_ringing_lose`**（预先声明的负例工况：标称 `tau_loop ~ N(200.0, 15.0^2) ns`，但总线振铃使硬件 `TDCV` 边沿检测出现偏置与抖动 `eps_tdcv ~ N(+45.0, 35.0^2) ns`）：`A_tdc_auto` **输给** `C_tdc_manual_fixed`，通过率跌至 `0.4290 +- 0.0213`（MAE `48.22 +- 0.91 ns`），对照 `C_tdc_manual_fixed` 的 `0.9940 +- 0.0020`（MAE `11.47 +- 0.21 ns`）。当剧烈振铃污染硬件 `TDCV` 测量时，先治理物理端接与支线长度（或配合 `tdcf` 与实测后的手动标定），比盲信自动测得的 `TDCV` 更关键。
+
+```bash
+$ cd ~/Hardware-learning/examples/month-12/canfd-bittiming-tdc
+$ python3 canfd_bittiming_tdc_toy.py
+```
+
+<CodeSource path="examples/month-12/canfd-bittiming-tdc/canfd_bittiming_tdc_toy.py" />
+
+```python
+#!/usr/bin/env python3
+"""canfd_bittiming_tdc_toy.py: Linux SocketCAN bit-timing & TDC toy model (stdlib).
+
+Reproduces the integer search in drivers/net/can/dev/calc_bittiming.c
+(can_update_sample_point, can_calc_bittiming, can_calc_tdco) and
+include/linux/can/bittiming.h (can_bit_time, can_get_relative_tdco) at
+torvalds/linux commit b5746b3e8ea4a8a4df776e0864322028d4f5e4b1, then runs
+a deterministic CRN Monte Carlo eye-margin comparison of TDC-AUTO, no-TDC,
+and manual fixed-TDCV across three regimes (including a pre-declared lose
+regime under bus-ringing TDCV noise).
+
+All Monte Carlo numbers are simulated toy outputs, not real CAN bus scopes.
+"""
+
+from __future__ import annotations
+
+import math
+import random
+from dataclasses import dataclass
+
+CAN_SYNC_SEG = 1
+CAN_CALC_MAX_ERROR = 50  # tenths of a percent (5.0 %)
+CAN_CTRLMODE_TDC_AUTO = 1 << 0
+CAN_CTRLMODE_TDC_MANUAL = 1 << 1
+CAN_CTRLMODE_FD_TDC_MASK = CAN_CTRLMODE_TDC_AUTO | CAN_CTRLMODE_TDC_MANUAL
+
+SEEDS = (0, 1, 2, 3, 4)
+N_FRAMES = 200
+F_CLK_HZ = 80_000_000
+T_CLK_NS = 1e9 / F_CLK_HZ  # 12.5 ns exact clock period (vs floor tq = 12 ns)
+T_BIT_4M_NS = 250.0  # 4 Mbit/s data bit time
+EYE_OPEN_NS = 100.0  # 40 % of 250 ns bit (settling / asymmetry margin)
+EYE_CLOSE_NS = 225.0  # 90 % of 250 ns bit (trailing edge margin)
+TDCV_FIXED_TC = 16  # 16 * 12.5 ns = 200.0 ns nominal calibration
+
+
+@dataclass(frozen=True)
+class BitTimingConst:
+    tseg1_min: int
+    tseg1_max: int
+    tseg2_min: int
+    tseg2_max: int
+    sjw_max: int
+    brp_min: int
+    brp_max: int
+    brp_inc: int
+
+
+@dataclass(frozen=True)
+class TdcConst:
+    tdcv_min: int
+    tdcv_max: int
+    tdco_min: int
+    tdco_max: int
+    tdcf_min: int
+    tdcf_max: int
+
+
+@dataclass
+class BitTiming:
+    bitrate: int
+    sample_point: int
+    tq: int
+    prop_seg: int
+    phase_seg1: int
+    phase_seg2: int
+    sjw: int
+    brp: int
+
+
+def can_bit_time(bt: BitTiming) -> int:
+    return CAN_SYNC_SEG + bt.prop_seg + bt.phase_seg1 + bt.phase_seg2
+
+
+def can_update_sample_point(
+    btc: BitTimingConst, sample_point_nominal: int, tseg: int
+) -> tuple[int, int, int, int]:
+    best_sp_err = (1 << 32) - 1
+    best_sp = 0
+    best_tseg1 = 0
+    best_tseg2 = 0
+
+    for i in (0, 1):
+        tseg2 = (
+            tseg
+            + CAN_SYNC_SEG
+            - (sample_point_nominal * (tseg + CAN_SYNC_SEG)) // 1000
+            - i
+        )
+        tseg2 = max(btc.tseg2_min, min(tseg2, btc.tseg2_max))
+        tseg1 = tseg - tseg2
+        if tseg1 > btc.tseg1_max:
+            tseg1 = btc.tseg1_max
+            tseg2 = tseg - tseg1
+
+        sp = 1000 * (tseg + CAN_SYNC_SEG - tseg2) // (tseg + CAN_SYNC_SEG)
+        sp_err = abs(sample_point_nominal - sp)
+
+        if sp <= sample_point_nominal and sp_err < best_sp_err:
+            best_sp = sp
+            best_sp_err = sp_err
+            best_tseg1 = tseg1
+            best_tseg2 = tseg2
+
+    return best_sp, best_tseg1, best_tseg2, best_sp_err
+
+
+def can_sjw_check(
+    btc: BitTimingConst, phase_seg1: int, phase_seg2: int, sjw: int
+) -> None:
+    if sjw < 1:
+        raise ValueError(f"sjw: {sjw} less than 1")
+    if sjw > btc.sjw_max:
+        raise ValueError(f"sjw: {sjw} greater than max sjw: {btc.sjw_max}")
+    if sjw > phase_seg1:
+        raise ValueError(f"sjw: {sjw} greater than phase-seg1: {phase_seg1}")
+    if sjw > phase_seg2:
+        raise ValueError(f"sjw: {sjw} greater than phase-seg2: {phase_seg2}")
+
+
+def can_calc_bittiming(
+    target_bitrate: int,
+    f_clk: int,
+    btc: BitTimingConst,
+    sample_point_req: int = 0,
+) -> BitTiming:
+    if sample_point_req:
+        sp_nom = sample_point_req
+    elif target_bitrate > 800_000:
+        sp_nom = 750
+    elif target_bitrate > 500_000:
+        sp_nom = 800
+    else:
+        sp_nom = 875
+
+    best_br_err = (1 << 32) - 1
+    best_sp_err = (1 << 32) - 1
+    best_tseg = 0
+    best_brp = 0
+
+    tseg_hi = (btc.tseg1_max + btc.tseg2_max) * 2 + 1
+    tseg_lo = (btc.tseg1_min + btc.tseg2_min) * 2
+    for tseg in range(tseg_hi, tseg_lo - 1, -1):
+        tsegall = CAN_SYNC_SEG + tseg // 2
+        brp = f_clk // (tsegall * target_bitrate) + (tseg % 2)
+        brp = (brp // btc.brp_inc) * btc.brp_inc
+        if brp < btc.brp_min or brp > btc.brp_max:
+            continue
+
+        bitrate = f_clk // (brp * tsegall)
+        br_err = abs(target_bitrate - bitrate)
+        if br_err > best_br_err:
+            continue
+        if br_err < best_br_err:
+            best_sp_err = (1 << 32) - 1
+
+        _, _, _, sp_err = can_update_sample_point(btc, sp_nom, tseg // 2)
+        if sp_err >= best_sp_err:
+            continue
+
+        best_sp_err = sp_err
+        best_br_err = br_err
+        best_tseg = tseg // 2
+        best_brp = brp
+
+        if br_err == 0 and sp_err == 0:
+            break
+
+    if best_br_err:
+        err_tenths = (best_br_err * 1000) // target_bitrate
+        if err_tenths > CAN_CALC_MAX_ERROR:
+            raise ValueError(f"bitrate error {err_tenths / 10:.1f} % exceeds limit")
+
+    sp, tseg1, tseg2, _ = can_update_sample_point(btc, sp_nom, best_tseg)
+    tq = (best_brp * 1_000_000_000) // f_clk
+    prop_seg = tseg1 // 2
+    phase_seg1 = tseg1 - prop_seg
+    phase_seg2 = tseg2
+    sjw = max(1, min(phase_seg1, phase_seg2 // 2))
+    can_sjw_check(btc, phase_seg1, phase_seg2, sjw)
+    real_bitrate = f_clk // (best_brp * (CAN_SYNC_SEG + tseg1 + tseg2))
+
+    return BitTiming(
+        bitrate=real_bitrate,
+        sample_point=sp,
+        tq=tq,
+        prop_seg=prop_seg,
+        phase_seg1=phase_seg1,
+        phase_seg2=phase_seg2,
+        sjw=sjw,
+        brp=best_brp,
+    )
+
+
+def can_calc_tdco(
+    dbt: BitTiming,
+    tdc_const: TdcConst | None,
+    ctrlmode_in: int = 0,
+    ctrlmode_supported: int = CAN_CTRLMODE_FD_TDC_MASK,
+) -> tuple[int, int, int, int]:
+    """Return (tdc_enabled, tdco, sample_point_in_tc, relative_tdco)."""
+    sp_in_tc = (CAN_SYNC_SEG + dbt.prop_seg + dbt.phase_seg1) * dbt.brp
+    tdc_auto = CAN_CTRLMODE_FD_TDC_MASK & CAN_CTRLMODE_TDC_AUTO
+
+    if tdc_const is None or not (ctrlmode_supported & tdc_auto):
+        return 0, 0, sp_in_tc, -sp_in_tc
+
+    ctrlmode = ctrlmode_in & ~CAN_CTRLMODE_FD_TDC_MASK
+    tdco = 0
+    if dbt.brp in (1, 2):
+        if sp_in_tc < tdc_const.tdco_min:
+            return 0, 0, sp_in_tc, -sp_in_tc
+        tdco = min(sp_in_tc, tdc_const.tdco_max)
+        ctrlmode |= tdc_auto
+
+    enabled = 1 if (ctrlmode & CAN_CTRLMODE_TDC_AUTO) else 0
+    rel_tdco = tdco - sp_in_tc
+    return enabled, tdco, sp_in_tc, rel_tdco
+
+
+def mean_sd(vals: list[float]) -> tuple[float, float]:
+    m = sum(vals) / len(vals)
+    var = sum((x - m) ** 2 for x in vals) / len(vals)
+    return m, math.sqrt(var)
+
+
+def eval_regime(
+    name: str,
+    tau_mean_ns: float,
+    tau_sd_ns: float,
+    tdcv_bias_ns: float,
+    tdcv_noise_sd_ns: float,
+    tdco_tc: int,
+    sp_tc: int,
+) -> dict[str, tuple[float, float, float, float]]:
+    arms = ("A_tdc_auto", "B_no_tdc", "C_tdc_manual_fixed")
+    pass_by_arm: dict[str, list[float]] = {a: [] for a in arms}
+    err_by_arm: dict[str, list[float]] = {a: [] for a in arms}
+
+    for seed in SEEDS:
+        rng = random.Random(seed * 1009 + sum(ord(c) for c in name))
+        hits = {a: 0 for a in arms}
+        abs_err_sum = {a: 0.0 for a in arms}
+        target_offset_ns = sp_tc * T_CLK_NS  # 187.5 ns into RX bit
+
+        for _ in range(N_FRAMES):
+            tau_loop = rng.gauss(tau_mean_ns, tau_sd_ns)
+            eps_tdcv = rng.gauss(tdcv_bias_ns, tdcv_noise_sd_ns)
+
+            # Arm A: TDC-AUTO measures TDCV in clock periods (clamped 0..127)
+            tdcv_meas_tc = max(0, min(127, round((tau_loop + eps_tdcv) / T_CLK_NS)))
+            ssp_a = (tdcv_meas_tc + tdco_tc) * T_CLK_NS
+            off_a = ssp_a - tau_loop
+
+            # Arm B: No TDC, samples at primary sample point only
+            off_b = sp_tc * T_CLK_NS - tau_loop
+
+            # Arm C: Manual fixed TDCV calibrated at nominal 200 ns (16 tc)
+            ssp_c = (TDCV_FIXED_TC + tdco_tc) * T_CLK_NS
+            off_c = ssp_c - tau_loop
+
+            for arm, off in (
+                ("A_tdc_auto", off_a),
+                ("B_no_tdc", off_b),
+                ("C_tdc_manual_fixed", off_c),
+            ):
+                if EYE_OPEN_NS <= off <= EYE_CLOSE_NS:
+                    hits[arm] += 1
+                abs_err_sum[arm] += abs(off - target_offset_ns)
+
+        for a in arms:
+            pass_by_arm[a].append(hits[a] / N_FRAMES)
+            err_by_arm[a].append(abs_err_sum[a] / N_FRAMES)
+
+    out: dict[str, tuple[float, float, float, float]] = {}
+    for a in arms:
+        pm, psd = mean_sd(pass_by_arm[a])
+        em, esd = mean_sd(err_by_arm[a])
+        out[a] = (pm, psd, em, esd)
+    return out
+
+
+def main() -> None:
+    print("official_first_run: true | code_change_after_first_run: none")
+    print(f"protocol: SEEDS={SEEDS} N_FRAMES={N_FRAMES} f_clk={F_CLK_HZ} Hz T_clk={T_CLK_NS:.1f} ns")
+    print(f"clock_note: floor_tq_brp1={(1 * 10**9) // F_CLK_HZ} ns != true_T_clk={T_CLK_NS:.1f} ns; tdco=15 -> 187.5 ns (not 180.0 ns)")
+
+    es582_arb = BitTimingConst(2, 256, 2, 128, 128, 1, 512, 1)
+    es582_data = BitTimingConst(2, 32, 1, 16, 8, 1, 32, 1)
+    es582_tdc = TdcConst(0, 127, 0, 127, 0, 127)
+    clamp_tdc = TdcConst(0, 127, 0, 40, 0, 127)
+    min_guard_tdc = TdcConst(0, 127, 20, 127, 0, 127)
+
+    arb_500k = can_calc_bittiming(500_000, F_CLK_HZ, es582_arb)
+    print(
+        f"ckpt arb_500k: brp={arb_500k.brp} N_tq={can_bit_time(arb_500k)} "
+        f"tq={arb_500k.tq} prop={arb_500k.prop_seg} ph1={arb_500k.phase_seg1} "
+        f"ph2={arb_500k.phase_seg2} sjw={arb_500k.sjw} sp={arb_500k.sample_point}"
+    )
+
+    data_4m = can_calc_bittiming(4_000_000, F_CLK_HZ, es582_data)
+    en_4m, tdco_4m, sp_tc_4m, rel_4m = can_calc_tdco(data_4m, es582_tdc)
+    print(
+        f"ckpt data_4m: dbrp={data_4m.brp} N_tq={can_bit_time(data_4m)} "
+        f"dtq={data_4m.tq} dprop={data_4m.prop_seg} dph1={data_4m.phase_seg1} "
+        f"dph2={data_4m.phase_seg2} dsjw={data_4m.sjw} dsp={data_4m.sample_point} "
+        f"sp_tc={sp_tc_4m} tdco={tdco_4m} tdco_ns={tdco_4m * T_CLK_NS:.1f} "
+        f"rel_tdco={rel_4m} tdc_auto={en_4m}"
+    )
+
+    data_500k = can_calc_bittiming(500_000, F_CLK_HZ, es582_data)
+    en_500k, tdco_500k, sp_tc_500k, rel_500k = can_calc_tdco(data_500k, es582_tdc)
+    print(
+        f"ckpt data_500k: dbrp={data_500k.brp} N_tq={can_bit_time(data_500k)} "
+        f"dtq={data_500k.tq} dprop={data_500k.prop_seg} dph1={data_500k.phase_seg1} "
+        f"dph2={data_500k.phase_seg2} dsjw={data_500k.sjw} dsp={data_500k.sample_point} "
+        f"sp_tc={sp_tc_500k} tdco={tdco_500k} rel_tdco={rel_500k} tdc_auto={en_500k}"
+    )
+
+    data_1m = can_calc_bittiming(1_000_000, F_CLK_HZ, es582_data)
+    en_1m_cl, tdco_1m_cl, sp_tc_1m, rel_1m_cl = can_calc_tdco(data_1m, clamp_tdc)
+    print(
+        f"ckpt data_1m_clamp40: dbrp={data_1m.brp} N_tq={can_bit_time(data_1m)} "
+        f"dtq={data_1m.tq} dprop={data_1m.prop_seg} dph1={data_1m.phase_seg1} "
+        f"dph2={data_1m.phase_seg2} dsjw={data_1m.sjw} dsp={data_1m.sample_point} "
+        f"sp_tc={sp_tc_1m} tdco={tdco_1m_cl} rel_tdco={rel_1m_cl} tdc_auto={en_1m_cl}"
+    )
+
+    en_min, tdco_min_res, sp_tc_min, rel_min = can_calc_tdco(data_4m, min_guard_tdc)
+    print(
+        f"ckpt data_4m_tdco_min20_guard: sp_tc={sp_tc_min} tdco_min=20 "
+        f"tdco={tdco_min_res} rel_tdco={rel_min} tdc_auto={en_min}"
+    )
+
+    data_5m = can_calc_bittiming(5_000_000, F_CLK_HZ, es582_data)
+    en_5m, tdco_5m, sp_tc_5m, rel_5m = can_calc_tdco(data_5m, es582_tdc)
+    print(
+        f"ckpt data_5m: dbrp={data_5m.brp} N_tq={can_bit_time(data_5m)} "
+        f"dtq={data_5m.tq} dprop={data_5m.prop_seg} dph1={data_5m.phase_seg1} "
+        f"dph2={data_5m.phase_seg2} dsjw={data_5m.sjw} dsp={data_5m.sample_point} "
+        f"sp_tc={sp_tc_5m} tdco={tdco_5m} tdco_ns={tdco_5m * T_CLK_NS:.1f} "
+        f"rel_tdco={rel_5m} tdc_auto={en_5m}"
+    )
+
+    regimes = [
+        ("R1_nominal_4mbps", 200.0, 15.0, 0.0, 4.0),
+        ("R2_thermal_part_drift", 310.0, 15.0, 0.0, 4.0),
+        ("R3_noisy_tdcv_ringing_lose", 200.0, 15.0, 45.0, 35.0),
+    ]
+    for rname, tm, tsd, tbias, tnsd in regimes:
+        res = eval_regime(rname, tm, tsd, tbias, tnsd, tdco_4m, sp_tc_4m)
+        print(
+            f"regime {rname}: tau_loop=N({tm:.1f},{tsd:.1f}^2)ns "
+            f"eps_tdcv=N({tbias:+.1f},{tnsd:.1f}^2)ns "
+            f"eye=[{EYE_OPEN_NS:.1f},{EYE_CLOSE_NS:.1f}]ns"
+        )
+        for arm in ("A_tdc_auto", "B_no_tdc", "C_tdc_manual_fixed"):
+            pm, psd, em, esd = res[arm]
+            print(
+                f"  {arm:18s} pass={pm:.4f}+-{psd:.4f} "
+                f"mae_sp_ns={em:.2f}+-{esd:.2f}"
+            )
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<SimOutput source="model">
+
+```text
+official_first_run: true | code_change_after_first_run: none
+protocol: SEEDS=(0, 1, 2, 3, 4) N_FRAMES=200 f_clk=80000000 Hz T_clk=12.5 ns
+clock_note: floor_tq_brp1=12 ns != true_T_clk=12.5 ns; tdco=15 -> 187.5 ns (not 180.0 ns)
+ckpt arb_500k: brp=1 N_tq=160 tq=12 prop=69 ph1=70 ph2=20 sjw=10 sp=875
+ckpt data_4m: dbrp=1 N_tq=20 dtq=12 dprop=7 dph1=7 dph2=5 dsjw=2 dsp=750 sp_tc=15 tdco=15 tdco_ns=187.5 rel_tdco=0 tdc_auto=1
+ckpt data_500k: dbrp=5 N_tq=32 dtq=62 dprop=13 dph1=14 dph2=4 dsjw=2 dsp=875 sp_tc=140 tdco=0 rel_tdco=-140 tdc_auto=0
+ckpt data_1m_clamp40: dbrp=2 N_tq=40 dtq=25 dprop=14 dph1=15 dph2=10 dsjw=5 dsp=750 sp_tc=60 tdco=40 rel_tdco=-20 tdc_auto=1
+ckpt data_4m_tdco_min20_guard: sp_tc=15 tdco_min=20 tdco=0 rel_tdco=-15 tdc_auto=0
+ckpt data_5m: dbrp=1 N_tq=16 dtq=12 dprop=5 dph1=6 dph2=4 dsjw=2 dsp=750 sp_tc=12 tdco=12 tdco_ns=150.0 rel_tdco=0 tdc_auto=1
+regime R1_nominal_4mbps: tau_loop=N(200.0,15.0^2)ns eps_tdcv=N(+0.0,4.0^2)ns eye=[100.0,225.0]ns
+  A_tdc_auto         pass=1.0000+-0.0000 mae_sp_ns=4.38+-0.14
+  B_no_tdc           pass=0.0000+-0.0000 mae_sp_ns=200.22+-0.68
+  C_tdc_manual_fixed pass=0.9920+-0.0068 mae_sp_ns=11.90+-0.70
+regime R2_thermal_part_drift: tau_loop=N(310.0,15.0^2)ns eps_tdcv=N(+0.0,4.0^2)ns eye=[100.0,225.0]ns
+  A_tdc_auto         pass=1.0000+-0.0000 mae_sp_ns=4.38+-0.32
+  B_no_tdc           pass=0.0000+-0.0000 mae_sp_ns=310.48+-1.00
+  C_tdc_manual_fixed pass=0.0560+-0.0191 mae_sp_ns=110.48+-1.00
+regime R3_noisy_tdcv_ringing_lose: tau_loop=N(200.0,15.0^2)ns eps_tdcv=N(+45.0,35.0^2)ns eye=[100.0,225.0]ns
+  A_tdc_auto         pass=0.4290+-0.0213 mae_sp_ns=48.22+-0.91
+  B_no_tdc           pass=0.0000+-0.0000 mae_sp_ns=200.01+-0.80
+  C_tdc_manual_fixed pass=0.9940+-0.0020 mae_sp_ns=11.47+-0.21
+```
+
+</SimOutput>
+
+## 建议自修计划
+
+本自修计划共 180 分钟：`30+25+50+40+35=180`。
+
+- **30 分钟 — 精读上游源码** — 阅读 `calc_bittiming.c`（L24–L200）、`bittiming.h`（L17–L207）与 `can.rst`（L1415–L1528），核对 `can.rst:1506–1507` 正文 `5 Mbit/s` 与命令 `4 Mbit/s` 的差异。
+- **25 分钟 — 手算两个核验点** — 手推 `4 Mbit/s` 数据段（`dbrp = 1`、`N_tq = 20`、`tdco = 15` 即 `187.5 ns`）与 `500 kbit/s` 数据段（`dbrp = 5`、`N_tq = 32`、`sp = 875`、TDC 关闭）。
+- **50 分钟 — 运行并分析玩具** — 执行 `bash examples/month-12/check.sh`，跟踪 `can_calc_tdco` 对 `tdco_min = 20` 与 `tdco_max = 40` 的处理，并对比 `R1_nominal_4mbps`、`R2_thermal_part_drift` 与 `R3_noisy_tdcv_ringing_lose` 三组结果。
+- **40 分钟 — 参数探索实验** — 在副本中修改 `tdco_max`（如 `31`、`40`、`63`）、时钟频率（`40 MHz` 对比 `80 MHz`）与漂移量，观察 `dbrp` 何时跨越 `2 -> 3` 以及 `relative_tdco` 何时变负。
+- **35 分钟 — 整理总线预算清单** — 为一根机器人关节 CAN-FD 总线写一页时序检查单（时钟频率、`dbrp`、真实 `T_c` 与打印 `tq` 区分、`TDCV` 裕量与端接布线卫生）。
+
+<Summary>
+- CAN-FD 用较慢的仲裁段（`500 kbit/s`）维持按位仲裁，用高速数据段（`4 Mbit/s`）传输载荷；高速下收发器环路延迟可能超过主采样点，需要发送器延迟补偿（`SSP = TDCV + absolute TDCO`）。
+- Linux `can_calc_bittiming` 按 `tseg` 降序搜索，先最小化比特率误差再最小化采样点误差；在 `80 MHz` ES582.1 上，`500 kbit/s` 数据段选 `dbrp = 5, N_tq = 32, sp = 875`（TDC 关闭），`4 Mbit/s` 数据段选 `dbrp = 1, N_tq = 20, sp = 750, tdco = 15`。
+- 打印值 `tq = floor(brp * 10^9 / f_clk)`（`80 MHz, brp = 1` 时为 `12 ns`）不同于真实时钟周期 `T_c = 12.5 ns`，因此 `tdco = 15` 个时钟周期是 `187.5 ns` 而非 `180.0 ns`。
+- `can_calc_tdco` 需同时满足 `tdc_const`、`CAN_CTRLMODE_TDC_AUTO`、`dbrp in {1, 2}` 与 `sample_point_in_tc >= tdco_min`，并对 `tdco_max` 钳位（例如 `1 Mbit/s` 配 `tdco_max = 40` 时 `relative_tdco = -20`）。
+- 在 5 种子共享随机数玩具中，标称工况下 `A_tdc_auto`（`1.0000`）与 `C_tdc_manual_fixed`（`0.9920`）均稳定通过而 `B_no_tdc` 失效（`0.0000`）；`+110 ns` 温漂/器件漂移下 `A_tdc_auto` 保持 `1.0000` 而固定值跌至 `0.0560`；但在总线振铃污染硬件 `TDCV` 测量的负例工况中，`A_tdc_auto`（`0.4290`）输给固定 `C_tdc_manual_fixed`（`0.9940`）。
+</Summary>

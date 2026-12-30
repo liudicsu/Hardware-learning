@@ -2071,6 +2071,50 @@ const month11Lessons: Lesson[] = [
 ];
 
 
+const month12Lessons: Lesson[] = [
+  {
+    slug: "canfd-bittiming-tdc",
+    title: {
+      zh: "CAN-FD 位时序与发送器延迟补偿（TDC）",
+      en: "CAN-FD bit timing & Transmitter Delay Compensation (TDC)",
+    },
+    summary: {
+      zh: "拆解 Linux SocketCAN 的 can_calc_bittiming 与 can_calc_tdco 整数搜索、区分打印 tq（12 ns）与真实时钟周期（12.5 ns），并在三工况 CRN 玩具上对比 TDC-AUTO、无 TDC 与手动固定 TDCV。",
+      en: "Walk through Linux SocketCAN's can_calc_bittiming and can_calc_tdco integer search, distinguish printed tq (12 ns) from the true clock period (12.5 ns), and compare TDC-AUTO, no-TDC, and fixed manual TDCV on a 3-regime CRN toy.",
+    },
+    minutes: 180,
+    objectives: [
+      {
+        zh: "能写出 CAN-FD 仲裁段与数据段双比特率的原因，以及次级采样点公式 SSP = TDCV + absolute TDCO = TDCV + SP_tc + relative TDCO。",
+        en: "Explain why CAN-FD splits arbitration and data bit rates and write SSP = TDCV + absolute TDCO = TDCV + SP_tc + relative TDCO.",
+      },
+      {
+        zh: "能按 calc_bittiming.c 复现 80 MHz ES582.1 上 500 kbit/s 仲裁段、4 Mbit/s 数据段（tdco=15）与 500 kbit/s 数据段（dbrp=5, N_tq=32, sp=875, TDC 关闭）核验点。",
+        en: "Reproduce the 80 MHz ES582.1 checkpoints from calc_bittiming.c: 500 kbit/s arbitration, 4 Mbit/s data (tdco=15), and 500 kbit/s data (dbrp=5, N_tq=32, sp=875, TDC off).",
+      },
+      {
+        zh: "能区分 floor(brp*1e9/f_clk) 打印的 tq=12 ns 与真实时钟周期 T_c=12.5 ns（tdco=15 为 187.5 ns 而非 180.0 ns），并说明 can_calc_tdco 的全部前置守卫与 tdco_max 钳位。",
+        en: "Distinguish printed floor tq=12 ns from the true 12.5 ns clock period (tdco=15 is 187.5 ns, not 180.0 ns), and state all can_calc_tdco preconditions and tdco_max clamping.",
+      },
+      {
+        zh: "能在三工况玩具上对比标称、+110 ns 温漂/器件漂移与总线振铃污染 TDCV 负例工况下三臂的表现。",
+        en: "Compare all three arms across nominal delay, +110 ns thermal/part drift, and the bus-ringing noisy-TDCV lose regime on the stdlib toy.",
+      },
+    ],
+    prereqs: ["power-battery-emc", "motors-drivers"],
+    resources: ["linux-can-calc-bittiming", "linux-socketcan-tdc-doc"],
+    tasks: [
+      {
+        id: "canfd-bittiming-tdc",
+        text: {
+          zh: "运行 examples/month-12/canfd-bittiming-tdc/canfd_bittiming_tdc_toy.py，核对 6 个 SocketCAN 检核点（含 500 kbit/s 数据段 dbrp=5 与 1 Mbit/s 钳位 rel_tdco=-20）以及三工况结果（含振铃负例）与 expected/canfd_bittiming_tdc_toy.txt 逐字节一致。",
+          en: "Run examples/month-12/canfd-bittiming-tdc/canfd_bittiming_tdc_toy.py and verify all 6 SocketCAN checkpoints (including 500 kbit/s data dbrp=5 and 1 Mbit/s clamped rel_tdco=-20) plus all 3 regimes (including the ringing lose regime) match expected/canfd_bittiming_tdc_toy.txt byte-for-byte.",
+        },
+      },
+    ],
+  },
+];
+
 export const months: Month[] = [
   {
     id: 1,
@@ -2346,6 +2390,31 @@ export const months: Month[] = [
       { zh: "比较相对 / 绝对 / 增量轨迹在标定噪声下的终点误差，报告一张合成 OXE 失衡表的 top-4 占比，并读完 ASAP 式 delta-action 对齐段落", en: "Compare relative / absolute / delta trajectory end error under calibration noise, report top-4 share on a synthetic OXE imbalance table, and finish the ASAP delta-action alignment section" },
     ],
     lessons: month11Lessons,
+  },
+  {
+    id: 12,
+    slug: "month-12",
+    title: {
+      zh: "前沿机器人硬件：确定性总线、肌腱与准直驱机构、事件视觉与现场安全运行",
+      en: "Frontier robot hardware: deterministic buses, tendon & QDD mechanisms, event vision & safe field operation",
+    },
+    goal: {
+      zh: "掌握前沿机器人本体与现场部署的关键硬件定量方法：先从 Linux SocketCAN CAN-FD 位时序与发送器延迟补偿（TDC）入手，后续课程将陆续扩展肌腱传动、准直驱执行器、事件相机、BMS 热降额与协作机器人生物力学限值。",
+      en: "Build quantitative mastery of frontier robot hardware and field operation: starting with Linux SocketCAN CAN-FD bit timing and Transmitter Delay Compensation (TDC), with future lessons extending to tendon drives, QDD actuators, event vision, BMS thermal derating, and cobot PFL biomechanics.",
+    },
+    topics: [
+      {
+        zh: "CAN-FD 位时序整数搜索与发送器延迟补偿（TDC / SSP）",
+        en: "CAN-FD integer bit-timing search & Transmitter Delay Compensation (TDC / SSP)",
+      },
+    ],
+    milestones: [
+      {
+        zh: "复现 Linux SocketCAN 的 can_calc_bittiming / can_calc_tdco 全部核验点（含 dbrp=5 关闭 TDC 与 tdco_max 钳位），并在三工况玩具上验证温漂收益与总线振铃负例。",
+        en: "Reproduce all Linux SocketCAN can_calc_bittiming / can_calc_tdco checkpoints (including dbrp=5 TDC-off and tdco_max clamping) and verify thermal-drift gain vs bus-ringing lose regime on the stdlib toy.",
+      },
+    ],
+    lessons: month12Lessons,
   },
 ];
 
