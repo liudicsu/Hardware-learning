@@ -1,0 +1,21 @@
+official_first_run: true | code_change_after_first_run: none
+protocol: SEEDS=(0, 1, 2, 3, 4) N_FRAMES=200 f_clk=80000000 Hz T_clk=12.5 ns
+clock_note: floor_tq_brp1=12 ns != true_T_clk=12.5 ns; tdco=15 -> 187.5 ns (not 180.0 ns)
+ckpt arb_500k: brp=1 N_tq=160 tq=12 prop=69 ph1=70 ph2=20 sjw=10 sp=875
+ckpt data_4m: dbrp=1 N_tq=20 dtq=12 dprop=7 dph1=7 dph2=5 dsjw=2 dsp=750 sp_tc=15 tdco=15 tdco_ns=187.5 rel_tdco=0 tdc_auto=1
+ckpt data_500k: dbrp=5 N_tq=32 dtq=62 dprop=13 dph1=14 dph2=4 dsjw=2 dsp=875 sp_tc=140 tdco=0 rel_tdco=-140 tdc_auto=0
+ckpt data_1m_clamp40: dbrp=2 N_tq=40 dtq=25 dprop=14 dph1=15 dph2=10 dsjw=5 dsp=750 sp_tc=60 tdco=40 rel_tdco=-20 tdc_auto=1
+ckpt data_4m_tdco_min20_guard: sp_tc=15 tdco_min=20 tdco=0 rel_tdco=-15 tdc_auto=0
+ckpt data_5m: dbrp=1 N_tq=16 dtq=12 dprop=5 dph1=6 dph2=4 dsjw=2 dsp=750 sp_tc=12 tdco=12 tdco_ns=150.0 rel_tdco=0 tdc_auto=1
+regime R1_nominal_4mbps: tau_loop=N(200.0,15.0^2)ns eps_tdcv=N(+0.0,4.0^2)ns eye=[100.0,225.0]ns
+  A_tdc_auto         pass=1.0000+-0.0000 mae_sp_ns=4.38+-0.14
+  B_no_tdc           pass=0.0000+-0.0000 mae_sp_ns=200.22+-0.68
+  C_tdc_manual_fixed pass=0.9920+-0.0068 mae_sp_ns=11.90+-0.70
+regime R2_thermal_part_drift: tau_loop=N(310.0,15.0^2)ns eps_tdcv=N(+0.0,4.0^2)ns eye=[100.0,225.0]ns
+  A_tdc_auto         pass=1.0000+-0.0000 mae_sp_ns=4.38+-0.32
+  B_no_tdc           pass=0.0000+-0.0000 mae_sp_ns=310.48+-1.00
+  C_tdc_manual_fixed pass=0.0560+-0.0191 mae_sp_ns=110.48+-1.00
+regime R3_noisy_tdcv_ringing_lose: tau_loop=N(200.0,15.0^2)ns eps_tdcv=N(+45.0,35.0^2)ns eye=[100.0,225.0]ns
+  A_tdc_auto         pass=0.4290+-0.0213 mae_sp_ns=48.22+-0.91
+  B_no_tdc           pass=0.0000+-0.0000 mae_sp_ns=200.01+-0.80
+  C_tdc_manual_fixed pass=0.9940+-0.0020 mae_sp_ns=11.47+-0.21
