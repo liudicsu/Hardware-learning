@@ -14274,15 +14274,17 @@ print("protocol pass")
   ok(/examples\/month-12\/check\.sh[\s\S]*exit \$fail/.test(repro), "b55p1 reproduce.sh: Month 12 hook before exit");
   const toyPy = read("examples/month-12/canfd-bittiming-tdc/canfd_bittiming_tdc_toy.py");
   const toyExp = read("examples/month-12/expected/canfd_bittiming_tdc_toy.txt");
-  ok(sha(toyPy) === "d954c1277edcc42638746cdaa87c62bb37d6949c7165d16d8102d0bcfbeba1b6", "b55p1 toy py sha256 lock");
+  ok(sha(toyPy) === "35628984b82d0cdbe204d3c864ed21a32d309cc5cbf1477ca830f967f0b7eb72", "b55p1 toy py sha256 lock");
   ok(sha(toyExp) === "05de6b0a0c099855b986c8213ab7a98c7232c453b53a0c2b3a28421ca40d2c9e", "b55p1 toy expected sha256 lock");
   ok(toyExp.includes("official_first_run: true | code_change_after_first_run: none"), "b55p1 toy official_first_run line");
+  ok(toyPy.includes("def can_sjw_check(") && toyPy.includes("sjw = max(1, min(phase_seg1, phase_seg2 // 2))"), "b55p1 toy py: kernel sjw default + check");
   const en = read("src/content/m12/canfd-bittiming-tdc/en.mdx");
   const zh = read("src/content/m12/canfd-bittiming-tdc/zh.mdx");
   for (const [lang, md] of [["en", en], ["zh", zh]]) {
     ok(md.includes('<Resource id="linux-can-calc-bittiming" />') && md.includes('<Resource id="linux-socketcan-tdc-doc" />'), "b55p1 " + lang + ": both inline Resources cited");
     ok(md.includes(toyPy.trim()) && md.includes(toyExp.trim()), "b55p1 " + lang + ": exact toy & stdout quoted");
     ok(md.includes("dbrp = 5") && md.includes("187.5 ns") && md.includes("180.0 ns") && md.includes("-20") && md.includes("R2_thermal_part_drift") && md.includes("R3_noisy_tdcv_ringing_lose"), "b55p1 " + lang + ": binding amendments present");
+    ok(md.includes("can_sjw_set_default") && md.includes("can_sjw_check") && md.includes("sjw = max(1, min(phase_seg1, phase_seg2 // 2))"), "b55p1 " + lang + ": kernel sjw default + check explained");
     ok(!/b55p1|batch-55|batch 55|第 55 批|本批|this batch/i.test(md), "b55p1 " + lang + ": zero process labels");
   }
   ok((en.match(/```/g) || []).length === (zh.match(/```/g) || []).length && (en.match(/^#{2,3} /gm) || []).length === (zh.match(/^#{2,3} /gm) || []).length, "b55p1 canfd-bittiming-tdc: en/zh structurally symmetric");

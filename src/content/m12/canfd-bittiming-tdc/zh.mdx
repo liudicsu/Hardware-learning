@@ -29,7 +29,7 @@ SSP = TDCV + absolute TDCO
 
 1. **CiA 默认采样点**（`L84–L92`）：若用户未指定 `sample_point`，高于 `800 kbit/s` 取 `750`（`75.0 %`），高于 `500 kbit/s` 取 `800`（`80.0 %`），不超过 `500 kbit/s` 取 `875`（`87.5 %`）。
 2. **从大到小遍历 `tseg`**（`L95–L129`）：`CAN_SYNC_SEG = 1`，每比特总时间份额 `N_tq = 1 + tseg1 + tseg2`。算法从高 `tseg` 向低遍历（误差相同时优先更细的量化），计算整数 `brp`，过滤越界候选，先最小化比特率误差 `|target_bitrate - actual_bitrate|`，再按 `sample_point <= sample_point_nominal` 条件下最小的采样点误差打破平局（`can_update_sample_point`，L24–L64）。比特率误差超过 `CAN_CALC_MAX_ERROR = 50`（千分之五十，即 `5.0 %`）时返回 `-EINVAL`。
-3. **段拆分与 SJW**（`L152–L169`）：`prop_seg = tseg1 // 2`，`phase_seg1 = tseg1 - prop_seg`，`phase_seg2 = tseg2`，默认 `sjw = clamp(phase_seg2 // 2, 1, sjw_max)`，以及 `tq = floor(brp * 10^9 / f_clk)` ns。
+3. **段拆分与 SJW**（`L152–L169`）：`prop_seg = tseg1 // 2`，`phase_seg1 = tseg1 - prop_seg`，`phase_seg2 = tseg2`，以及 `tq = floor(brp * 10^9 / f_clk)` ns。`can_sjw_set_default`（`drivers/net/can/dev/bittiming.c`，L9–L16）会保留用户给定的非零 `sjw`；若用户未提供 `sjw`（`sjw = 0`），则设为 `sjw = max(1, min(phase_seg1, phase_seg2 // 2))` — 默认值受 `phase_seg1` 限制而不是 `sjw_max`；例如 `BitTimingConst(2, 4, 1, 16, 8, 1, 512, 1)`（即 `tseg1_min=2`、`tseg1_max=4`、`tseg2_min=1`、`tseg2_max=16`、`sjw_max=8`、`brp_min=1`、`brp_max=512`、`brp_inc=1`）在 `80 MHz` 与 `150 kbit/s` 下，内核得到 `sjw = 2`，尽管 `phase_seg2 // 2 = 4`。随后 `can_sjw_check`（`bittiming.c:18–42`）在 `sjw > sjw_max`、`sjw > phase_seg1` 或 `sjw > phase_seg2` 时返回 `-EINVAL`（玩具中抛 `ValueError`），而不是悄悄钳位到 `sjw_max`。
 
 **关键时钟周期区分** —  由于 `tq` 采用整数向下取整 `floor(brp * 10^9 / f_clk)`，在 `f_clk = 80 MHz` 且 `brp = 1` 时，`ip -details link show` 打印的是 `tq 12` ns（与 `dtq 12` ns），而一个真实的 CAN 时钟周期是 `T_c = 1 / 80 MHz = 12.5 ns`。因为 `TDCO` 与 `TDCV` 以真实时钟周期（最小时间份额）计量，所以 `tdco = 15` 个时钟周期对应 `15 * 12.5 = 187.5 ns`，**而不是** `15 * 12 = 180.0 ns`。若误用打印值 `dtq 12` 相乘，会把 SSP 低估 `7.5 ns`（约 `4.0 %` 时序偏差）。
 
@@ -57,7 +57,7 @@ SSP = TDCV + absolute TDCO
 
 ## 玩具仿真：TDC-AUTO、无 TDC 与手动固定 TDCV 对照
 
-`canfd_bittiming_tdc_toy.py` 用纯 Python 标准库逐行复现 `can_calc_bittiming`、`can_calc_tdco` 与 `can_get_relative_tdco`，校验上述全部六个核验点，并在 `4 Mbit/s`（`T_bit = 250.0 ns`、`T_clk = 12.5 ns`、`tdco = 15` 即 `187.5 ns`、RX 有效眼图窗口 `[100.0, 225.0] ns` 即单比特的 `40 %` 到 `90 %`）下用 5 组共享随机数种子（`SEEDS = (0, 1, 2, 3, 4)`，每组 `N_FRAMES = 200` 帧）比较三臂：
+`canfd_bittiming_tdc_toy.py` 用纯 Python 标准库逐行复现 `can_calc_bittiming`、`can_calc_tdco` 与 `can_get_relative_tdco`，校验全部六个核验点（上表 4 项及上文 500 kbit/s 与 1 Mbit/s 钳位 2 项），并在 `4 Mbit/s`（`T_bit = 250.0 ns`、`T_clk = 12.5 ns`、`tdco = 15` 即 `187.5 ns`、RX 有效眼图窗口 `[100.0, 225.0] ns` 即单比特的 `40 %` 到 `90 %`）下用 5 组共享随机数种子（`SEEDS = (0, 1, 2, 3, 4)`，每组 `N_FRAMES = 200` 帧）比较三臂：
 
 - **`A_tdc_auto`** — 每帧按时钟周期动态测量 `TDCV`（`round((tau_loop + eps_tdcv) / 12.5)`，钳位在 `0..127`），在 `SSP = (TDCV + 15) * 12.5 ns` 处采样。
 - **`B_no_tdc`** — 关闭 TDC，仅在相对 TX 起始 `187.5 ns` 的主采样点采样。
@@ -184,6 +184,19 @@ def can_update_sample_point(
     return best_sp, best_tseg1, best_tseg2, best_sp_err
 
 
+def can_sjw_check(
+    btc: BitTimingConst, phase_seg1: int, phase_seg2: int, sjw: int
+) -> None:
+    if sjw < 1:
+        raise ValueError(f"sjw: {sjw} less than 1")
+    if sjw > btc.sjw_max:
+        raise ValueError(f"sjw: {sjw} greater than max sjw: {btc.sjw_max}")
+    if sjw > phase_seg1:
+        raise ValueError(f"sjw: {sjw} greater than phase-seg1: {phase_seg1}")
+    if sjw > phase_seg2:
+        raise ValueError(f"sjw: {sjw} greater than phase-seg2: {phase_seg2}")
+
+
 def can_calc_bittiming(
     target_bitrate: int,
     f_clk: int,
@@ -242,7 +255,8 @@ def can_calc_bittiming(
     prop_seg = tseg1 // 2
     phase_seg1 = tseg1 - prop_seg
     phase_seg2 = tseg2
-    sjw = max(1, min(phase_seg2 // 2, btc.sjw_max))
+    sjw = max(1, min(phase_seg1, phase_seg2 // 2))
+    can_sjw_check(btc, phase_seg1, phase_seg2, sjw)
     real_bitrate = f_clk // (best_brp * (CAN_SYNC_SEG + tseg1 + tseg2))
 
     return BitTiming(

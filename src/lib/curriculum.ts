@@ -2399,7 +2399,7 @@ export const months: Month[] = [
       en: "Frontier robot hardware: deterministic buses, tendon & QDD mechanisms, event vision & safe field operation",
     },
     goal: {
-      zh: "掌握前沿机器人本体与现场部署的关键硬件定量方法：先从 Linux SocketCAN CAN-FD 位时序与发送器延迟补偿（TDC）入手，后续按批扩展肌腱传动、准直驱执行器、事件相机、BMS 热降额与协作机器人生物力学限值。",
+      zh: "掌握前沿机器人本体与现场部署的关键硬件定量方法：先从 Linux SocketCAN CAN-FD 位时序与发送器延迟补偿（TDC）入手，后续课程将陆续扩展肌腱传动、准直驱执行器、事件相机、BMS 热降额与协作机器人生物力学限值。",
       en: "Build quantitative mastery of frontier robot hardware and field operation: starting with Linux SocketCAN CAN-FD bit timing and Transmitter Delay Compensation (TDC), with future lessons extending to tendon drives, QDD actuators, event vision, BMS thermal derating, and cobot PFL biomechanics.",
     },
     topics: [

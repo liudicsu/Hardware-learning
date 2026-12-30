@@ -29,7 +29,7 @@ In `drivers/net/can/dev/calc_bittiming.c` (`can_calc_bittiming`, L66–L172), Li
 
 1. **CiA default sample point** (`L84–L92`): if the user omits `sample_point`, Linux targets `750` (`75.0 %`) above `800 kbit/s`, `800` (`80.0 %`) above `500 kbit/s`, and `875` (`87.5 %`) at or below `500 kbit/s`.
 2. **Descending `tseg` search** (`L95–L129`): `CAN_SYNC_SEG = 1`, `N_tq = 1 + tseg1 + tseg2`. Linux sweeps `tseg` from high to low (preferring finer quantization when errors tie), computes integer `brp`, rejects candidates outside `brp_min..brp_max`, minimizes `|target_bitrate - actual_bitrate|`, and breaks ties by smallest `|sample_point_nominal - sample_point|` with `sample_point <= sample_point_nominal` (`can_update_sample_point`, L24–L64). Bitrate error above `CAN_CALC_MAX_ERROR = 50` tenths of a percent (`5.0 %`) returns `-EINVAL`.
-3. **Segment split and SJW** (`L152–L169`): `prop_seg = tseg1 // 2`, `phase_seg1 = tseg1 - prop_seg`, `phase_seg2 = tseg2`, default `sjw = clamp(phase_seg2 // 2, 1, sjw_max)`, and `tq = floor(brp * 10^9 / f_clk)` ns.
+3. **Segment split and SJW** (`L152–L169`): `prop_seg = tseg1 // 2`, `phase_seg1 = tseg1 - prop_seg`, `phase_seg2 = tseg2`, and `tq = floor(brp * 10^9 / f_clk)` ns. `can_sjw_set_default` (`drivers/net/can/dev/bittiming.c`, L9–L16) keeps a user-provided nonzero `sjw` as-is; if the user supplies no `sjw` (`sjw = 0`), it sets `sjw = max(1, min(phase_seg1, phase_seg2 // 2))` — the default is limited by `phase_seg1`, not `sjw_max`; for example, with `BitTimingConst(2, 4, 1, 16, 8, 1, 512, 1)` (`tseg1_min=2`, `tseg1_max=4`, `tseg2_min=1`, `tseg2_max=16`, `sjw_max=8`, `brp_min=1`, `brp_max=512`, `brp_inc=1`) at 80 MHz and 150 kbit/s, the kernel gives `sjw = 2` even though `phase_seg2 // 2 = 4`. Then `can_sjw_check` (`bittiming.c:18–42`) rejects with `-EINVAL` (the toy raises `ValueError`) if `sjw > sjw_max`, `sjw > phase_seg1`, or `sjw > phase_seg2`, instead of silently clamping to `sjw_max`.
 
 **Critical clock-period distinction.** Because `tq` is integer-truncated via `floor(brp * 10^9 / f_clk)`, at `f_clk = 80 MHz` and `brp = 1` the `ip -details link show` output prints `tq 12` ns (and `dtq 12` ns), whereas one true CAN clock period is `T_c = 1 / 80 MHz = 12.5 ns`. Since `TDCO` and `TDCV` are measured in true clock periods (minimum time quanta), `tdco = 15` clock periods equals `15 * 12.5 = 187.5 ns` — **not** `15 * 12 = 180.0 ns`. Multiplying `tdco` by the printed `dtq 12` underestimates the SSP by `7.5 ns` (a `4.0 %` timing error).
 
@@ -57,7 +57,7 @@ In `drivers/net/can/dev/calc_bittiming.c:174–200`, `can_calc_tdco` does **not*
 
 ## Toy simulation: TDC-AUTO vs no-TDC vs manual fixed TDCV
 
-`canfd_bittiming_tdc_toy.py` implements `can_calc_bittiming`, `can_calc_tdco`, and `can_get_relative_tdco` verbatim in pure Python, verifies all six checkpoints above, and then runs a 5-seed Common Random Numbers (CRN) Monte Carlo test (`SEEDS = (0, 1, 2, 3, 4)`, `N_FRAMES = 200` per seed) at `4 Mbit/s` (`T_bit = 250.0 ns`, `T_clk = 12.5 ns`, `tdco = 15` -> `187.5 ns`, open RX eye `[100.0, 225.0] ns`, i.e. `40 %` to `90 %` of the bit):
+`canfd_bittiming_tdc_toy.py` implements `can_calc_bittiming`, `can_calc_tdco`, and `can_get_relative_tdco` verbatim in pure Python, verifies all six checkpoints (the four table entries plus the 500 kbit/s and 1 Mbit/s clamping cases above), and then runs a 5-seed Common Random Numbers (CRN) Monte Carlo test (`SEEDS = (0, 1, 2, 3, 4)`, `N_FRAMES = 200` per seed) at `4 Mbit/s` (`T_bit = 250.0 ns`, `T_clk = 12.5 ns`, `tdco = 15` -> `187.5 ns`, open RX eye `[100.0, 225.0] ns`, i.e. `40 %` to `90 %` of the bit):
 
 - **`A_tdc_auto`**: dynamically measures `TDCV` in clock periods each frame (`round((tau_loop + eps_tdcv) / 12.5)`, clamped to `0..127`) and samples at `SSP = (TDCV + 15) * 12.5 ns`.
 - **`B_no_tdc`**: TDC disabled; samples at the primary sample point `187.5 ns` relative to TX.
@@ -184,6 +184,19 @@ def can_update_sample_point(
     return best_sp, best_tseg1, best_tseg2, best_sp_err
 
 
+def can_sjw_check(
+    btc: BitTimingConst, phase_seg1: int, phase_seg2: int, sjw: int
+) -> None:
+    if sjw < 1:
+        raise ValueError(f"sjw: {sjw} less than 1")
+    if sjw > btc.sjw_max:
+        raise ValueError(f"sjw: {sjw} greater than max sjw: {btc.sjw_max}")
+    if sjw > phase_seg1:
+        raise ValueError(f"sjw: {sjw} greater than phase-seg1: {phase_seg1}")
+    if sjw > phase_seg2:
+        raise ValueError(f"sjw: {sjw} greater than phase-seg2: {phase_seg2}")
+
+
 def can_calc_bittiming(
     target_bitrate: int,
     f_clk: int,
@@ -242,7 +255,8 @@ def can_calc_bittiming(
     prop_seg = tseg1 // 2
     phase_seg1 = tseg1 - prop_seg
     phase_seg2 = tseg2
-    sjw = max(1, min(phase_seg2 // 2, btc.sjw_max))
+    sjw = max(1, min(phase_seg1, phase_seg2 // 2))
+    can_sjw_check(btc, phase_seg1, phase_seg2, sjw)
     real_bitrate = f_clk // (best_brp * (CAN_SYNC_SEG + tseg1 + tseg2))
 
     return BitTiming(

@@ -63,6 +63,19 @@ class TestCanfdBittimingTdcToy(unittest.TestCase):
         min_guard = mod.TdcConst(0, 127, 20, 127, 0, 127)
         self.assertEqual(mod.can_calc_tdco(dbt_4m, min_guard), (0, 0, 15, -15))
 
+    def test_sjw_uses_phase_seg1_before_phase_seg2_halving(self) -> None:
+        btc = mod.BitTimingConst(2, 4, 1, 16, 8, 1, 512, 1)
+        bt = mod.can_calc_bittiming(150_000, 80_000_000, btc)
+        self.assertLess(bt.phase_seg1, bt.phase_seg2 // 2)
+        self.assertEqual(bt.sjw, bt.phase_seg1)
+        self.assertEqual(bt.sjw, 2)
+        self.assertNotEqual(bt.sjw, bt.phase_seg2 // 2)
+
+    def test_sjw_over_sjw_max_raises_instead_of_clamping(self) -> None:
+        btc = mod.BitTimingConst(2, 256, 2, 128, 1, 1, 512, 1)
+        with self.assertRaisesRegex(ValueError, r"sjw.*max sjw"):
+            mod.can_calc_bittiming(500_000, 80_000_000, btc)
+
     def test_regimes_ordering_and_lose_regime(self) -> None:
         r1 = mod.eval_regime("R1_nominal_4mbps", 200.0, 15.0, 0.0, 4.0, 15, 15)
         self.assertGreater(r1["A_tdc_auto"][0], 0.99)

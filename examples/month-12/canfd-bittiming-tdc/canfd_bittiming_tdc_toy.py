@@ -105,6 +105,19 @@ def can_update_sample_point(
     return best_sp, best_tseg1, best_tseg2, best_sp_err
 
 
+def can_sjw_check(
+    btc: BitTimingConst, phase_seg1: int, phase_seg2: int, sjw: int
+) -> None:
+    if sjw < 1:
+        raise ValueError(f"sjw: {sjw} less than 1")
+    if sjw > btc.sjw_max:
+        raise ValueError(f"sjw: {sjw} greater than max sjw: {btc.sjw_max}")
+    if sjw > phase_seg1:
+        raise ValueError(f"sjw: {sjw} greater than phase-seg1: {phase_seg1}")
+    if sjw > phase_seg2:
+        raise ValueError(f"sjw: {sjw} greater than phase-seg2: {phase_seg2}")
+
+
 def can_calc_bittiming(
     target_bitrate: int,
     f_clk: int,
@@ -163,7 +176,8 @@ def can_calc_bittiming(
     prop_seg = tseg1 // 2
     phase_seg1 = tseg1 - prop_seg
     phase_seg2 = tseg2
-    sjw = max(1, min(phase_seg2 // 2, btc.sjw_max))
+    sjw = max(1, min(phase_seg1, phase_seg2 // 2))
+    can_sjw_check(btc, phase_seg1, phase_seg2, sjw)
     real_bitrate = f_clk // (best_brp * (CAN_SYNC_SEG + tseg1 + tseg2))
 
     return BitTiming(
