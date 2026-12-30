@@ -2113,7 +2113,49 @@ const month12Lessons: Lesson[] = [
       },
     ],
   },
+  {
+    slug: "capstan-tendon-mechanisms",
+    title: {
+      zh: "绞盘驱动与腱传动机构",
+      en: "Capstan drives & tendon-driven mechanisms",
+    },
+    summary: {
+      zh: "从 Euler-Eytelwein 绞盘摩擦方程与边界条件出发，推导拮抗腱预紧阈值、导向分段摩擦效率与关节等效刚度/固有频率，并在三工况 CRN 玩具上对比均衡预紧、欠预紧与高预紧方案（含蠕变松弛负例）。",
+      en: "Derive antagonistic pretension thresholds, multi-guide routing efficiency, and joint stiffness/natural frequency from the Euler-Eytelwein capstan equation and its boundary conditions, then compare balanced, under-pretensioned, and high-pretension arms across three CRN regimes (including a creep-relaxation lose regime).",
+    },
+    minutes: 180,
+    objectives: [
+      {
+        zh: "能写出 Euler-Eytelwein 绞盘方程 T_load = T_hold exp(μ φ)，说明包角必须用弧度、张力比与半径无关，以及纵向不可伸长与无弯曲刚度两条边界条件（并指出 Bowden 线不满足后者的注意事项）。",
+        en: "Write the Euler-Eytelwein capstan equation T_load = T_hold exp(μ φ), explain that the wrap angle is in radians and the ratio is radius-independent, and state both boundary conditions (longitudinally inextensible and no bending stiffness, noting the Bowden-cable caveat).",
+      },
+      {
+        zh: "能推导拮抗腱的预紧平衡条件 T_pre > ΔT/2 与单边只拉不推的张力约束，并给出多导向分段的摩擦效率 exp(-Σ μ_i φ_i)。",
+        en: "Derive the antagonistic pretension equilibrium T_pre > ΔT/2 and the unilateral pull-only tension constraint, and give the multi-guide segment friction efficiency exp(-Σ μ_i φ_i).",
+      },
+      {
+        zh: "能计算腱轴向刚度 k_t = EA/L、张紧与松弛两种关节刚度 K_theta = 2 k_t r^2 与 k_t r^2、固有频率 omega_n = sqrt(K_theta/J)，并定性说明 UHMWPE 蠕变与钢丝绳 D/d 限制。",
+        en: "Compute tendon axial stiffness k_t = EA/L, taut vs slack joint stiffness K_theta = 2 k_t r^2 vs k_t r^2, and natural frequency omega_n = sqrt(K_theta/J), and qualitatively describe UHMWPE creep and wire-rope D/d limits.",
+      },
+      {
+        zh: "能复现检核点 C1–C6，并在标称、高负载与蠕变松弛负例三工况 CRN 玩具上比较均衡预紧、欠预紧与高预紧三臂。",
+        en: "Reproduce checkpoints C1–C6 and compare the balanced, under-pretensioned, and high-pretension arms on the 3-regime CRN toy (nominal, high load, and creep-relaxation lose regime).",
+      },
+    ],
+    prereqs: ["transmissions", "canfd-bittiming-tdc"],
+    resources: ["wikipedia-capstan-equation", "arxiv-mujocable-tendon-routing", "arxiv-pact-tendon-hand"],
+    tasks: [
+      {
+        id: "capstan-tendon-mechanisms",
+        text: {
+          zh: "运行 examples/month-12/capstan-tendon-mechanisms/capstan_tendon_toy.py，核对 C1–C6 检核点与三工况 CRN 结果（标称与高负载下 A 胜出，蠕变松弛负例下 C 胜出且 A 的 4.7356° 高于 C 的 4.4317°），并与 expected/capstan_tendon_toy.txt 逐字节一致。",
+          en: "Run examples/month-12/capstan-tendon-mechanisms/capstan_tendon_toy.py, verify checkpoints C1–C6 and all 3 CRN regimes (A wins nominal and high load; C wins the creep-relaxation lose regime with A at 4.7356° above C at 4.4317°), and match expected/capstan_tendon_toy.txt byte-for-byte.",
+        },
+      },
+    ],
+  },
 ];
+
 
 export const months: Month[] = [
   {
@@ -2407,11 +2449,19 @@ export const months: Month[] = [
         zh: "CAN-FD 位时序整数搜索与发送器延迟补偿（TDC / SSP）",
         en: "CAN-FD integer bit-timing search & Transmitter Delay Compensation (TDC / SSP)",
       },
+      {
+        zh: "绞盘方程、拮抗腱预紧、导向摩擦与关节刚度/固有频率",
+        en: "Capstan equation, antagonistic tendon pretension, guide friction & joint stiffness/natural frequency",
+      },
     ],
     milestones: [
       {
         zh: "复现 Linux SocketCAN 的 can_calc_bittiming / can_calc_tdco 全部核验点（含 dbrp=5 关闭 TDC 与 tdco_max 钳位），并在三工况玩具上验证温漂收益与总线振铃负例。",
         en: "Reproduce all Linux SocketCAN can_calc_bittiming / can_calc_tdco checkpoints (including dbrp=5 TDC-off and tdco_max clamping) and verify thermal-drift gain vs bus-ringing lose regime on the stdlib toy.",
+      },
+      {
+        zh: "从 Euler-Eytelwein 方程与边界条件推出预紧阈值 T_pre > ΔT/2、多导向段效率 exp(-Σ μ_i φ_i) 与关节刚度/固有频率，并复现 C1–C6 与三工况 CRN 玩具（含蠕变松弛负例）。",
+        en: "Derive T_pre > ΔT/2, multi-guide efficiency exp(-Σ μ_i φ_i), and joint stiffness/natural frequency from the Euler-Eytelwein equation and boundary conditions, then reproduce C1–C6 and the 3-regime CRN toy (including the creep-relaxation lose regime).",
       },
     ],
     lessons: month12Lessons,

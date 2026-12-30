@@ -7459,6 +7459,57 @@ export const resources: Record<string, Resource> = {
     license: { zh: "GPL-2.0-only，© Linux 内核贡献者；仅提供外链", en: "GPL-2.0-only, © Linux kernel contributors; external link only" },
     extra: true,
   },
+  "wikipedia-capstan-equation": {
+    id: "wikipedia-capstan-equation",
+    url: "https://en.wikipedia.org/w/index.php?title=Capstan_equation&oldid=1381413639",
+    title: {
+      zh: "维基百科：绞盘方程（Capstan equation，固定版本 oldid 1381413639）",
+      en: "Wikipedia: Capstan equation (pinned revision oldid 1381413639)",
+    },
+    author: "Wikipedia contributors",
+    kind: "guide",
+    cost: { zh: "免费", en: "Free" },
+    summary: {
+      zh: "固定版本 oldid 1381413639（2026-10-22）给出 Euler-Eytelwein 方程 T_load = T_hold exp(mu phi)、弧度包角、半径无关性、无滑移区间与两条边界条件（纵向不可伸长与无弯曲刚度，指出 Bowden 线不满足该假设）。以原文为准；本页未运行实物试验台。",
+      en: "Pinned revision oldid 1381413639 (2026-10-22) stating the Euler-Eytelwein equation T_load = T_hold exp(mu phi), radian wrap angle, radius independence, no-slip band, and both boundary conditions (longitudinally inextensible and flexurally compliant, noting Bowden cables violate the latter). Upstream source is authoritative (以原文为准); no physical rig is run on this page (本页未运行).",
+    },
+    license: { zh: "CC BY-SA 4.0，© 维基百科贡献者；仅提供外链", en: "CC BY-SA 4.0, © Wikipedia contributors; external link only" },
+    extra: true,
+  },
+  "arxiv-mujocable-tendon-routing": {
+    id: "arxiv-mujocable-tendon-routing",
+    url: "https://arxiv.org/abs/2609.09612v2",
+    title: {
+      zh: "MuJoCable：面向仿生肌腱与绳驱机器人的单边张力与分段绞盘摩擦建模（2026）",
+      en: "MuJoCable: Unilateral Tendon Tension and Directional Capstan Segment Friction for Cable-Driven Robots (2026)",
+    },
+    author: "Yi Zhang, Qi Shao, Yicong Lin, Muyuan Ma, Tao Sun, Yue Xie",
+    kind: "textbook",
+    cost: { zh: "免费（arXiv）", en: "Free (arXiv)" },
+    summary: {
+      zh: "arXiv 2609.09612v2。给出单边只拉不推张力律 T = clip_[0,T_max](kappa psi_a(e) + d eta_a(e) L_dot)、有向分段绞盘摩擦 T_i = T_{i-1} exp(sigma_i mu_i phi_i) 与 SpiRobs 导向摩擦仿真扫描。数值以原文为准；本页未运行 MuJoCable 仿真或实物。",
+      en: "arXiv 2609.09612v2. Presents the unilateral pull-only tension law T = clip_[0,T_max](kappa psi_a(e) + d eta_a(e) L_dot), directional segment capstan friction T_i = T_{i-1} exp(sigma_i mu_i phi_i), and SpiRobs guide-friction simulation sweep. Upstream paper is authoritative (以原文为准); neither MuJoCable nor physical hardware is run on this page (本页未运行).",
+    },
+    license: { zh: "预印本（arXiv 非独占分发许可），© 原作者；仅提供外链", en: "Preprint (arXiv non-exclusive distribution licence), © authors; external link only" },
+    extra: true,
+  },
+  "arxiv-pact-tendon-hand": {
+    id: "arxiv-pact-tendon-hand",
+    url: "https://arxiv.org/abs/2611.05302v1",
+    title: {
+      zh: "PACT：腱驱灵巧手协同设计与导向传动损耗实测（2026）",
+      en: "PACT: Tendon-Driven Hand Co-Design and Measured Routing Losses (2026)",
+    },
+    author: "Prashant Kumar, Rachael Granberry, Taylor Niehues, Andrew A. Stanley, Gabe Pirie",
+    kind: "textbook",
+    cost: { zh: "免费（arXiv）", en: "Free (arXiv)" },
+    summary: {
+      zh: "arXiv 2611.05302v1。分析绞盘半径与腱力/速度的权衡（T_peak = tau_peak * eta / r_c），报告 MCP/PIP/DIP 实测累积力矩损耗约 14 %、24 %、32 %（有效效率 0.86、0.76、0.68）与指尖力偏低约 24.5 %、方向误差 14.82°。数值以原文为准；本页未运行实物灵巧手。",
+      en: "arXiv 2611.05302v1. Analyzes the capstan radius vs tendon force/speed trade-off (T_peak = tau_peak * eta / r_c) and reports measured cumulative torque losses of about 14 %, 24 %, and 32 % at MCP/PIP/DIP (effective efficiencies 0.86, 0.76, 0.68) plus fingertip force ~24.5 % below frictionless prediction and 14.82° directional error. Upstream paper is authoritative (以原文为准); no physical hand is run on this page (本页未运行).",
+    },
+    license: { zh: "预印本（arXiv 非独占分发许可），© 原作者；仅提供外链", en: "Preprint (arXiv non-exclusive distribution licence), © authors; external link only" },
+    extra: true,
+  },
 
 }
 

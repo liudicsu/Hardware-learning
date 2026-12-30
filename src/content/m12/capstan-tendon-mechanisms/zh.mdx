@@ -1,0 +1,324 @@
+本课是本站补充内容——第 7–12 个月不属于原 6 个月课程。
+
+**范围** — [M3.3 传动](/zh/month/month-3/transmissions) 把电机放在皮带和齿轮箱上游；本课把电机移离关节，用绞盘驱动的腱传动。内容包括 Euler-Eytelwein 绞盘方程及其边界条件、电机绞盘鼓与腱端接、拮抗预紧、导向分段摩擦损耗、腱与关节刚度及共振、手算检核点 C1–C6，以及一个用标准库编写的 CRN 玩具，对比均衡预紧、欠预紧与高预紧三臂。官方来源为准（以原文为准）；本页未运行实物腱试验台（本页未运行）。
+
+## 为什么要把电机移离关节
+
+远端关节对质量和惯量敏感，而电机较重，适合靠近机身或肩部。把电机放在上游并用腱传力可以保持远端连杆轻量；M3.3 已经为皮带和远端电机布置讲过这个理由，但皮带主要是在速度和扭矩之间取舍，并带来拉伸。腱经过导向和绞盘鼓还会引入 M3.3 没有的四个效应：指数形式的 **Euler-Eytelwein 保持比** `T_load = T_hold exp(mu phi)`、**腱轴向刚度** `k_t = E A / L`、相对腱之间的**拮抗预紧**，以及每个包角段上的**导向摩擦**。把区别说准确——M3.3 没有 Euler-Eytelwein 比、没有腱轴向刚度、没有拮抗预紧、也没有导向摩擦；不要把它的刚性传动比直觉直接套到腱关节上。PACT 讨论了远端执行器布置（L86）与走线损耗（L155）。
+
+## 绞盘摩擦：Euler-Eytelwein 方程
+
+固定版本的维基百科条目（oldid 1381413639）在 L13 写出 Euler-Eytelwein 关系 `T_load = T_hold exp(mu phi)`，L19 说明 `phi` 是以弧度计的包角，1 整圈 = `2 pi`。L23 指出张力比与鼓半径无关。L27 的无滑移区间为 `exp(-mu phi) <= T_2 / T_1 <= exp(mu phi)`。对旋转绞盘，L37 给出切向力 `F = T_1 - T_2`。L50–L51 列出边界条件：绳索纵向不可伸长且不是弯曲刚性的；Bowden 线会违反第二条假设，因为外鞘限制弯曲，所以不要把 Bowden 外鞘当作自由绞盘包角。L114 明确把 V 带排除在适用范围之外。
+
+自己核对 L63–L80 的算例表：L80 处 2 圈、`mu = 0.7` 的行印出 6 661，而 `exp(0.7 * 4 * pi) = 6610.80`，四舍五入应为 6 611。这是表中的排印不一致；应采用方程值 6 611。
+
+<Resource id="wikipedia-capstan-equation" />
+
+## 电机绞盘鼓与腱端接
+
+电机鼓用包角放大保持张力：当 `mu = 0.20` 时，比值 `exp(mu phi)` 在 0.5 圈为 1.8745，1 圈为 3.5136，2 圈为 12.3453；半圈倒数为 0.5335。因此圈数越多保持载荷越大，但也会占用鼓面长度并增加阻力。PACT L86 指出，在相同电机扭矩下，更小的绞盘半径 `r_c` 会带来更高的腱力和更低的腱速。L280–L282 的峰值腱力关系为 `T_peak = tau_peak * eta / r_c`。PACT 原型的绞盘直径分别为 12.7、11.0、13.0 和 36.0 mm（L797）。
+
+玩具把缆绳端接固定：不建模绳结、接头或套箍滑移，也没有端接效率项。因此半圈 1.8745 与 2 圈 12.3453 的比值**只是检核点**，不是蒙特卡洛对比中的臂误差机制。
+
+<Resource id="arxiv-pact-tendon-hand" />
+
+## 拮抗腱与预紧力
+
+**以下为推导** — 非原文引用。在关节两侧各放一根腱，关节半径为 `r`。关节扭矩 `tau` 需要腱张力差 `Delta T = tau / r`。在对称预紧 `T_pre` 下，两根腱分别承受 `T_high = T_pre + Delta T / 2` 与 `T_low = T_pre - Delta T / 2`。只有两侧张力都为正时关节才保持张紧，因此张紧条件为 `T_pre > Delta T / 2`。
+
+MuJoCable 明确写出只拉不推限制：L208 定义自由长度 `L_f = L_0 - c - p` 与伸长量 `e = L - L_f - s`；L212–L214 的张力为单边形式 `T = clip_[0,T_max](kappa psi_a(e) + d eta_a(e) L_dot)`；L220 指出原生 MuJoCo 腱既能推也能拉。真实缆绳不能推，因此拮抗腱对需要预紧来让回程侧保持张紧。
+
+<Resource id="arxiv-mujocable-tendon-routing" />
+
+## 导向与分段摩擦
+
+每个导向包角都会按分段因子降低张力。MuJoCable L225–L228 写出 `T_i = T_{i-1} exp(sigma_i mu_i phi_i)`，L284 给出相对速度接近零、符号变化时的正则化形式 `exp(mu beta tanh(v_rel / v_s))`。在 L372–L378 的 SpiRobs 扫描中，**仿真数值**为 `mu = 0.00 -> 1.856 N`、`mu = 0.30 -> 6.553 N`、`mu = 0.60 -> 7.951 N`；这些是仿真值，不是硬件实测。
+
+PACT 报告在 MCP、PIP、DIP 处实测的累积扭矩损耗分别为 14 %、24 %、32 %（L947–L949），对应有效效率 0.86、0.76、0.68。L956–L957 指出指尖力比无摩擦预测低 24.5 %，方向误差为 14.82 deg。PACT L999 与 L1013 说明无摩擦模型忽略了预紧与柔顺性，因此仅含摩擦的估计不是完整的腱关节模型。
+
+## 腱刚度、关节刚度与共振
+
+**以下为推导** — 非原文引用。长度为 `L`、抗拉刚度为 `E A`（`N`）、模量为 `E` 的腱具有轴向刚度 `k_t = E A / L`（`N/m`）。对半径为 `r` 的关节，两根腱在张紧时并联，得到 `K_theta = 2 k_t r^2`；当一根腱松弛时只剩一侧参与，得到 `K_theta = k_t r^2`。无阻尼固有频率为 `omega_n = sqrt(K_theta / J)` 与 `f_n = omega_n / (2 pi)`，其中 `J` 为连杆惯量。
+
+这里的材料限制只作定性说明。维基百科 UHMWPE（oldid 1388854674）在 L18 与 L22 提到持续拉伸载荷下的蠕变和 90 C 上限。维基百科 Wire rope（oldid 1393724723）在 L50 与 L58 讨论运行弯曲应力以及 Donandt 力随 `D/d` 的变化。这些是选择腱材料和绳轮直径时要检查的限制；本课不编造 `D/d` 表，也不编造未经核实的弯曲应力公式。
+
+## 手算核验点
+
+合成参数：`r = 12.0 mm`、`r_drum = 6.0 mm`、`L = 0.45 m`、`EA = 12000 N`、`J = 0.0015 kg*m^2`、3 个导向且每个 `phi = pi/2`、`mu_guide = 0.12`、`mu_drum = 0.20`。用这些值得到下面的检核点；C2 中的效率 `eta = 0.9` 是**合成声明效率**，不是 PACT 实测值——请与 PACT 实测有效效率 0.86、0.76、0.68 对照。
+
+| 检核点 | 量 | 数值 | 说明 |
+|---|---|---|---|
+| C1 | 绞盘张力比 | 半圈 1.8745，一圈 3.5136，两圈 12.3453，半圈倒数 0.5335 | `exp(mu_drum * phi)` |
+| C2 | 峰值腱张力 | `r_drum = 6.0 mm`：45.0000 N；`r = 12.0 mm`：22.5000 N | `0.30 * eta / r`，`eta = 0.9` 为合成值 |
+| C3 | 预紧窗口 | `Delta T = 33.3333 N`，`T_pre_min = 16.6667 N` | 在 `tau = 0.40 N*m` |
+| C4 | 刚度 | `k_t = 26666.6667 N/m`，`K_theta = 7.6800 N*m/rad` | 张紧双腱，2 根腱 |
+| C5 | 动力学 | `omega_n = 71.5542 rad/s`，`f_n = 11.3882 Hz` | 取 `J = 0.0015 kg*m^2` |
+| C6 | 导向效率 | `eta_route = 0.5681` | `exp(-3 * 0.12 * pi/2)` |
+
+`T_pre_min = tau / (2 r)` 给出 0.30 N*m 时的 12.5000 N 与 0.55 N*m 时的 22.9167 N。按 0.70 蠕变保持率，预紧力变为 A 21.0 N（在 0.55 N*m 载荷下松弛）、B 8.4 N（松弛）、C 42.0 N（张紧）。
+
+## 玩具仿真
+
+玩具显式区分两个物理分支，而不是加一个笼统误差。在**张紧分支**（`Delta T <= 2 T_pre`）上，弹性关节误差为 `Delta T / (2 k_t r)`，且 `T_high = T_pre + Delta T / 2`。在**松弛分支**（`Delta T > 2 T_pre`）上，误差为 `(Delta T - T_pre) / (k_t r)`，且 `T_high = Delta T`。除了这些表达式之外**没有额外的收紧项**。导向滞回额外加上 `0.05 * g * T_high / (k_t r)`，其中 `g = 3 * mu_guide * pi/2`，常数 `0.05` 与 `0.70` 是合成的声明值（滞回系数与蠕变保持率）。注意松弛分支中的 `T_pre` 是经过蠕变乘子后的保持预紧力。
+
+三个臂为 `A_balanced_pretension_2turn`、`B_under_pretensioned_2turn`、`C_high_pretension`；三个工况为 `R1_nominal`、`R2_high_load`、`R3_creep_relaxation_lose`。`A_balanced_pretension_2turn` 在 `R1_nominal` 与 `R2_high_load` 下平均误差最低，但在 `R3_creep_relaxation_lose` 下输给 `C_high_pretension`：4.7356 deg 对 4.4317 deg。
+
+在仓库根目录运行 `python3 examples/month-12/capstan-tendon-mechanisms/capstan_tendon_toy.py` 或 `bash examples/month-12/check.sh`。下面的脚本与预期输出均为逐字原文：
+
+```python
+#!/usr/bin/env python3
+"""Capstan drives and tendon-driven mechanisms toy model (stdlib only).
+
+Computes Euler-Eytelwein capstan and guide-routing checkpoints (C1-C6) and
+runs a deterministic 5-seed CRN Monte Carlo comparison of three antagonistic
+tendon pretension arms across three load/creep regimes.
+
+All numbers are simulated toy outputs, not measurements on physical hardware.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import math
+import random
+import statistics
+
+SEEDS = (0, 1, 2, 3, 4)
+N_PER_SEED = 400
+
+R_JOINT = 0.012          # m (12.0 mm synthetic joint radius)
+R_DRUM = 0.006           # m (6.0 mm synthetic motor capstan drum radius)
+L_TENDON = 0.45          # m (synthetic tendon free length)
+EA_TENDON = 12000.0      # N (synthetic axial rigidity EA)
+J_LINK = 0.0015          # kg*m^2 (synthetic link inertia)
+N_GUIDES = 3
+PHI_GUIDE = math.pi / 2.0
+MU_GUIDE = 0.12
+MU_DRUM = 0.20
+G_ROUTE = N_GUIDES * MU_GUIDE * PHI_GUIDE
+HYST_COEFF = 0.05        # synthetic declared hysteresis constant
+CREEP_RETENTION = 0.70   # synthetic declared creep pretension retention
+ETA_C2_SYNTH = 0.9       # synthetic declared efficiency for C2
+
+
+def capstan_ratio(mu: float, phi: float) -> float:
+    return math.exp(mu * phi)
+
+
+def routing_efficiency(n_guides: int, mu_guide: float, phi_guide: float) -> float:
+    return math.exp(-n_guides * mu_guide * phi_guide)
+
+
+def compute_checkpoints() -> dict[str, float]:
+    c1_half = capstan_ratio(MU_DRUM, math.pi)
+    c1_one = capstan_ratio(MU_DRUM, 2.0 * math.pi)
+    c1_two = capstan_ratio(MU_DRUM, 4.0 * math.pi)
+    c1_inv_half = capstan_ratio(MU_DRUM, -math.pi)
+    c2_r6 = 0.30 * ETA_C2_SYNTH / R_DRUM
+    c2_r12 = 0.30 * ETA_C2_SYNTH / R_JOINT
+    c3_delta_t = 0.40 / R_JOINT
+    c3_t_pre_min = 0.5 * c3_delta_t
+    c4_k_t = EA_TENDON / L_TENDON
+    c4_k_theta = 2.0 * c4_k_t * (R_JOINT ** 2)
+    c5_omega_n = math.sqrt(c4_k_theta / J_LINK)
+    c5_f_n = c5_omega_n / (2.0 * math.pi)
+    c6_eta_route = routing_efficiency(N_GUIDES, MU_GUIDE, PHI_GUIDE)
+    return {
+        "c1_half": c1_half,
+        "c1_one": c1_one,
+        "c1_two": c1_two,
+        "c1_inv_half": c1_inv_half,
+        "c2_r6": c2_r6,
+        "c2_r12": c2_r12,
+        "c3_delta_t": c3_delta_t,
+        "c3_t_pre_min": c3_t_pre_min,
+        "c4_k_t": c4_k_t,
+        "c4_k_theta": c4_k_theta,
+        "c5_omega_n": c5_omega_n,
+        "c5_f_n": c5_f_n,
+        "c6_eta_route": c6_eta_route,
+    }
+
+
+@dataclass(frozen=True)
+class Arm:
+    name: str
+    t_pre: float
+    drum_turns: float
+
+
+ARMS = (
+    Arm("A_balanced_pretension_2turn", 30.0, 2.0),
+    Arm("B_under_pretensioned_2turn", 12.0, 2.0),
+    Arm("C_high_pretension", 60.0, 0.5),
+)
+
+REGIMES = (
+    ("R1_nominal", 0.30, 0.05, 1.00),
+    ("R2_high_load", 0.55, 0.06, 1.00),
+    ("R3_creep_relaxation_lose", 0.55, 0.06, CREEP_RETENTION),
+)
+
+
+def joint_error_deg(tau: float, arm: Arm, retention: float, k_t: float) -> tuple[float, bool]:
+    delta_t = abs(tau) / R_JOINT
+    t_pre_eff = arm.t_pre * retention
+    if delta_t <= 2.0 * t_pre_eff:
+        elastic_rad = delta_t / (2.0 * k_t * R_JOINT)
+        t_high = t_pre_eff + 0.5 * delta_t
+        is_slack = False
+    else:
+        elastic_rad = (delta_t - t_pre_eff) / (k_t * R_JOINT)
+        t_high = delta_t
+        is_slack = True
+    hyst_rad = HYST_COEFF * G_ROUTE * t_high / (k_t * R_JOINT)
+    return math.degrees(elastic_rad + hyst_rad), is_slack
+
+
+def eval_regime(
+    tau_mean: float, tau_sd: float, retention: float, k_t: float
+) -> dict[str, tuple[float, float, float, list[float]]]:
+    err_totals = {arm.name: 0.0 for arm in ARMS}
+    slack_totals = {arm.name: 0 for arm in ARMS}
+    seed_means = {arm.name: [] for arm in ARMS}
+
+    for seed in SEEDS:
+        rng = random.Random(seed)
+        torques = [rng.gauss(tau_mean, tau_sd) for _ in range(N_PER_SEED)]
+        for arm in ARMS:
+            seed_err_sum = 0.0
+            seed_slack = 0
+            for tau in torques:
+                err_deg, is_slack = joint_error_deg(tau, arm, retention, k_t)
+                seed_err_sum += err_deg
+                if is_slack:
+                    seed_slack += 1
+            seed_mean = seed_err_sum / N_PER_SEED
+            seed_means[arm.name].append(seed_mean)
+            err_totals[arm.name] += seed_err_sum
+            slack_totals[arm.name] += seed_slack
+
+    total_samples = len(SEEDS) * N_PER_SEED
+    out: dict[str, tuple[float, float, float, list[float]]] = {}
+    for arm in ARMS:
+        overall_mean = err_totals[arm.name] / total_samples
+        seed_sd = statistics.stdev(seed_means[arm.name])
+        slack_frac = slack_totals[arm.name] / total_samples
+        out[arm.name] = (overall_mean, seed_sd, slack_frac, seed_means[arm.name])
+    return out
+
+
+def main() -> None:
+    ckpt = compute_checkpoints()
+
+    print("official_first_run: true | code_change_after_first_run: none")
+    print(
+        f"protocol: SEEDS={SEEDS} N_PER_SEED={N_PER_SEED} "
+        f"r={R_JOINT * 1000.0:.1f}mm r_drum={R_DRUM * 1000.0:.1f}mm "
+        f"L={L_TENDON}m EA={EA_TENDON:.0f}N J={J_LINK}kg*m^2 "
+        f"guides={N_GUIDES}*pi/2 mu_guide={MU_GUIDE} mu_drum={MU_DRUM} "
+        f"hyst_coeff={HYST_COEFF}(synthetic)"
+    )
+    print(
+        "termination_note: fixed cable termination; drum holding ratios "
+        "(0.5turn=1.8745, 2turn=12.3453) are checkpoints only, "
+        "not an arm error mechanism"
+    )
+
+    print(
+        f"C1 capstan_ratio: half={ckpt['c1_half']:.4f} "
+        f"one={ckpt['c1_one']:.4f} two={ckpt['c1_two']:.4f} "
+        f"inv_half={ckpt['c1_inv_half']:.4f}"
+    )
+    print(
+        f"C2 peak_tension: synthetic_eta={ETA_C2_SYNTH:.1f} "
+        f"r6={ckpt['c2_r6']:.4f} r12={ckpt['c2_r12']:.4f}"
+    )
+    print(
+        f"C3 pretension_window: delta_t={ckpt['c3_delta_t']:.4f} "
+        f"t_pre_min={ckpt['c3_t_pre_min']:.4f}"
+    )
+    print(
+        f"C4 stiffness: k_t={ckpt['c4_k_t']:.4f} "
+        f"k_theta={ckpt['c4_k_theta']:.4f}"
+    )
+    print(
+        f"C5 dynamics: omega_n={ckpt['c5_omega_n']:.4f} "
+        f"f_n={ckpt['c5_f_n']:.4f}"
+    )
+    print(f"C6 routing_efficiency: eta_route={ckpt['c6_eta_route']:.4f}")
+
+    for name, tau_mean, tau_sd, retention in REGIMES:
+        res = eval_regime(tau_mean, tau_sd, retention, ckpt["c4_k_t"])
+        print(
+            f"regime {name}: tau_mean={tau_mean:.2f} tau_sd={tau_sd:.2f} "
+            f"retention={retention:.2f}"
+        )
+        for arm in ARMS:
+            mean_deg, seed_sd_deg, slack_frac, per_seed = res[arm.name]
+            seeds_text = ", ".join(f"{value:.4f}" for value in per_seed)
+            print(
+                f"  {arm.name} mean_deg={mean_deg:.4f} "
+                f"seed_sd_deg={seed_sd_deg:.4f} slack_frac={slack_frac:.4f} "
+                f"seed_means=[{seeds_text}]"
+            )
+        lowest_arm = min(ARMS, key=lambda arm: res[arm.name][0])
+        print(f"  lowest_error_arm={lowest_arm.name}")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<SimOutput source="model">
+
+```text
+official_first_run: true | code_change_after_first_run: none
+protocol: SEEDS=(0, 1, 2, 3, 4) N_PER_SEED=400 r=12.0mm r_drum=6.0mm L=0.45m EA=12000N J=0.0015kg*m^2 guides=3*pi/2 mu_guide=0.12 mu_drum=0.2 hyst_coeff=0.05(synthetic)
+termination_note: fixed cable termination; drum holding ratios (0.5turn=1.8745, 2turn=12.3453) are checkpoints only, not an arm error mechanism
+C1 capstan_ratio: half=1.8745 one=3.5136 two=12.3453 inv_half=0.5335
+C2 peak_tension: synthetic_eta=0.9 r6=45.0000 r12=22.5000
+C3 pretension_window: delta_t=33.3333 t_pre_min=16.6667
+C4 stiffness: k_t=26666.6667 k_theta=7.6800
+C5 dynamics: omega_n=71.5542 f_n=11.3882
+C6 routing_efficiency: eta_route=0.5681
+regime R1_nominal: tau_mean=0.30 tau_sd=0.05 retention=1.00
+  A_balanced_pretension_2turn mean_deg=2.4531 seed_sd_deg=0.0261 slack_frac=0.0000 seed_means=[2.4489, 2.4808, 2.4320, 2.4245, 2.4793]
+  B_under_pretensioned_2turn mean_deg=2.5643 seed_sd_deg=0.0393 slack_frac=0.5955 seed_means=[2.5599, 2.6018, 2.5330, 2.5200, 2.6069]
+  C_high_pretension mean_deg=2.6050 seed_sd_deg=0.0261 slack_frac=0.0000 seed_means=[2.6008, 2.6327, 2.5839, 2.5764, 2.6312]
+  lowest_error_arm=A_balanced_pretension_2turn
+regime R2_high_load: tau_mean=0.55 tau_sd=0.06 retention=1.00
+  A_balanced_pretension_2turn mean_deg=4.3713 seed_sd_deg=0.0315 slack_frac=0.0020 seed_means=[4.3667, 4.4042, 4.3457, 4.3366, 4.4032]
+  B_under_pretensioned_2turn mean_deg=6.2895 seed_sd_deg=0.0627 slack_frac=1.0000 seed_means=[6.2794, 6.3560, 6.2388, 6.2209, 6.3523]
+  C_high_pretension mean_deg=4.5228 seed_sd_deg=0.0314 slack_frac=0.0000 seed_means=[4.5178, 4.5560, 4.4975, 4.4885, 4.5542]
+  lowest_error_arm=A_balanced_pretension_2turn
+regime R3_creep_relaxation_lose: tau_mean=0.55 tau_sd=0.06 retention=0.70
+  A_balanced_pretension_2turn mean_deg=4.7356 seed_sd_deg=0.0528 slack_frac=0.7780 seed_means=[4.7251, 4.7906, 4.6943, 4.6779, 4.7903]
+  B_under_pretensioned_2turn mean_deg=6.9341 seed_sd_deg=0.0627 slack_frac=1.0000 seed_means=[6.9240, 7.0006, 6.8834, 6.8655, 6.9969]
+  C_high_pretension mean_deg=4.4317 seed_sd_deg=0.0314 slack_frac=0.0000 seed_means=[4.4266, 4.4649, 4.4063, 4.3974, 4.4631]
+  lowest_error_arm=C_high_pretension
+```
+
+</SimOutput>
+
+## 本模型未覆盖的内容
+
+玩具不是完整的腱传动仿真器。它忽略了动态摩擦切换与滞回环、腱质量与横向振动、非线性或粘弹性刚度、真实蠕变速率、端接效率以及 Bowden 外鞘摩擦。它也使用合成的 0.05 与 0.70 常数，而不是从试验台辨识得到。就来源声明而言，官方来源为准（以原文为准）；本页未运行实物腱试验台（本页未运行）。
+
+## 建议自修计划
+
+本自修计划总共 180 分钟：`30+25+50+40+35=180`。
+
+- **30 min — 阅读原始资料** — 检查维基百科 Capstan（oldid 1381413639，L13–L114）、MuJoCable（L208–L378）和 PACT（L86–L1013），包括 L80 的表内不一致。
+- **25 min — 手算检核点** — 由合成参数计算 C1–C6，以及 0.30 N*m / 0.55 N*m 的预紧裕度，包括 0.70 蠕变保持率情形。
+- **50 min — 运行并检查玩具** — 执行脚本，与预期输出比较，并沿着张紧与松弛分支追踪 `R1_nominal`、`R2_high_load` 与 `R3_creep_relaxation_lose`。
+- **40 min — 参数实验** — 在临时副本中改变 `mu_drum`、`mu_guide` 与 `CREEP_RETENTION`，观察 `A_balanced_pretension_2turn` 何时进入松弛分支以及 `C_high_pretension` 何时胜出。
+- **35 min — 总结你的驱动预算** — 写一页绞盘-腱检查清单，覆盖鼓圈数、预紧裕度、导向损耗、刚度与蠕变。
+
+<Summary>
+- 把电机移离关节可降低远端质量，但 M3.3 的皮带/传动比模型没有 Euler-Eytelwein 比、没有腱轴向刚度、没有拮抗预紧，也没有导向摩擦；PACT 在 L86 指出远端布置、在 L155 指出走线损耗。
+- 维基百科 Capstan oldid 1381413639 给出 `T_load = T_hold exp(mu phi)`，`phi` 以弧度计（每圈 `2 pi`），张力比与半径无关，无滑移区间为 `exp(-mu phi) <= T_2 / T_1 <= exp(mu phi)`，旋转力关系为 `F = T_1 - T_2`，纵向不可伸长且非弯曲刚性的边界条件排除了 Bowden 外鞘；L80 的 6 661 是 6 611 的排印错误（`6610.80`）。
+- PACT 把更小绞盘半径与更高腱力、更低速度联系起来（L86），给出 `T_peak = tau_peak * eta / r_c`（L280–L282），并列出原型直径 12.7、11.0、13.0 与 36.0 mm（L797）；玩具固定端接，因此 1.8745 与 12.3453 的鼓比只是检核点。
+- 拮抗预紧要满足 `T_pre > Delta T / 2` 且 `Delta T = tau / r`；MuJoCable L208/L212–L214/L220 强制单边只拉张力，而走线损耗为 `T_i = T_{i-1} exp(sigma_i mu_i phi_i)`（L225–L228），PACT 实测累积损耗 14 %、24 %、32 %（效率 0.86、0.76、0.68），以及 24.5 % 的力损失与 14.82 deg 方向误差。
+- 合成检核点给出 `k_t = 26666.6667 N/m`、`K_theta = 7.6800 N*m/rad`、`f_n = 11.3882 Hz` 与 `eta_route = 0.5681`；在玩具中 `A` 在标称与高负载下胜出，但在 0.70 蠕变保持率下 `C` 以 4.4317 deg 胜过 `A` 的 4.7356 deg。
+</Summary>

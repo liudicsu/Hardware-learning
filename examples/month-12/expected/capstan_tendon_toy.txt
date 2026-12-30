@@ -1,0 +1,24 @@
+official_first_run: true | code_change_after_first_run: none
+protocol: SEEDS=(0, 1, 2, 3, 4) N_PER_SEED=400 r=12.0mm r_drum=6.0mm L=0.45m EA=12000N J=0.0015kg*m^2 guides=3*pi/2 mu_guide=0.12 mu_drum=0.2 hyst_coeff=0.05(synthetic)
+termination_note: fixed cable termination; drum holding ratios (0.5turn=1.8745, 2turn=12.3453) are checkpoints only, not an arm error mechanism
+C1 capstan_ratio: half=1.8745 one=3.5136 two=12.3453 inv_half=0.5335
+C2 peak_tension: synthetic_eta=0.9 r6=45.0000 r12=22.5000
+C3 pretension_window: delta_t=33.3333 t_pre_min=16.6667
+C4 stiffness: k_t=26666.6667 k_theta=7.6800
+C5 dynamics: omega_n=71.5542 f_n=11.3882
+C6 routing_efficiency: eta_route=0.5681
+regime R1_nominal: tau_mean=0.30 tau_sd=0.05 retention=1.00
+  A_balanced_pretension_2turn mean_deg=2.4531 seed_sd_deg=0.0261 slack_frac=0.0000 seed_means=[2.4489, 2.4808, 2.4320, 2.4245, 2.4793]
+  B_under_pretensioned_2turn mean_deg=2.5643 seed_sd_deg=0.0393 slack_frac=0.5955 seed_means=[2.5599, 2.6018, 2.5330, 2.5200, 2.6069]
+  C_high_pretension mean_deg=2.6050 seed_sd_deg=0.0261 slack_frac=0.0000 seed_means=[2.6008, 2.6327, 2.5839, 2.5764, 2.6312]
+  lowest_error_arm=A_balanced_pretension_2turn
+regime R2_high_load: tau_mean=0.55 tau_sd=0.06 retention=1.00
+  A_balanced_pretension_2turn mean_deg=4.3713 seed_sd_deg=0.0315 slack_frac=0.0020 seed_means=[4.3667, 4.4042, 4.3457, 4.3366, 4.4032]
+  B_under_pretensioned_2turn mean_deg=6.2895 seed_sd_deg=0.0627 slack_frac=1.0000 seed_means=[6.2794, 6.3560, 6.2388, 6.2209, 6.3523]
+  C_high_pretension mean_deg=4.5228 seed_sd_deg=0.0314 slack_frac=0.0000 seed_means=[4.5178, 4.5560, 4.4975, 4.4885, 4.5542]
+  lowest_error_arm=A_balanced_pretension_2turn
+regime R3_creep_relaxation_lose: tau_mean=0.55 tau_sd=0.06 retention=0.70
+  A_balanced_pretension_2turn mean_deg=4.7356 seed_sd_deg=0.0528 slack_frac=0.7780 seed_means=[4.7251, 4.7906, 4.6943, 4.6779, 4.7903]
+  B_under_pretensioned_2turn mean_deg=6.9341 seed_sd_deg=0.0627 slack_frac=1.0000 seed_means=[6.9240, 7.0006, 6.8834, 6.8655, 6.9969]
+  C_high_pretension mean_deg=4.4317 seed_sd_deg=0.0314 slack_frac=0.0000 seed_means=[4.4266, 4.4649, 4.4063, 4.3974, 4.4631]
+  lowest_error_arm=C_high_pretension
