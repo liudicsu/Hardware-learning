@@ -459,7 +459,9 @@ regime R3_noisy_tdcv_ringing_lose: tau_loop=N(200.0,15.0^2)ns eps_tdcv=N(+45.0,3
 
 </SimOutput>
 
-## 建议自修计划（180 分钟）
+## 建议自修计划
+
+本自修计划共 180 分钟：`30+25+50+40+35=180`。
 
 - **30 分钟 — 精读上游源码** — 阅读 `calc_bittiming.c`（L24–L200）、`bittiming.h`（L17–L207）与 `can.rst`（L1415–L1528），核对 `can.rst:1506–1507` 正文 `5 Mbit/s` 与命令 `4 Mbit/s` 的差异。
 - **25 分钟 — 手算两个核验点** — 手推 `4 Mbit/s` 数据段（`dbrp = 1`、`N_tq = 20`、`tdco = 15` 即 `187.5 ns`）与 `500 kbit/s` 数据段（`dbrp = 5`、`N_tq = 32`、`sp = 875`、TDC 关闭）。
