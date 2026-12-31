@@ -198,3 +198,23 @@ MDX components, `CodeSource` / `SimOutput`, reproducibility). Decision notes and
 | Path | What |
 | --- | --- |
 | `src/app/[locale]/…` | Pages: home, month overview, lesson, resources, about (Next.js 16 App Router) |
+| `src/content/m<N>/<lesson>/{zh,en}.mdx` | Lesson bodies |
+| `src/lib/curriculum.ts` | Months, lessons, tasks, milestones (bilingual) |
+| `src/lib/resources.ts` | Resource cards: URL, author, licence, original summary; `extra: true` = our supplement, not in the original list |
+| `src/lib/circuits.ts` | Falstad circuits |
+| `src/components/mdx/*` | `Falstad`, `Quiz`, `Callout`, `Formula`, `CodeSource`, `SimOutput`, code blocks |
+| `src/components/progress/*` | localStorage progress UI |
+| `messages/{zh,en}.json` | UI strings (next-intl) |
+| `examples/month-N/` | Every program quoted in the lessons, with `check.sh` and `expected/` where there are real runs |
+| `tools/sim/` | simavr harness, toy models, ROS/MoveIt runners, `expected/` outputs, `reproduce.sh` |
+| `tools/check_quotes.py` | Lesson quotes vs. repository files |
+| `tools/check_links.py` | External link check (manual, not in CI) |
+| `docs/` | Content guide and notes |
+
+Stack: Next.js 16 (App Router, static generation) · React 19 · Tailwind CSS v4 · next-intl v4 · MDX (`@next/mdx`).
+
+## Credits & copyright / 版权
+
+- Course structure, goals, milestones and resource list: @DeRonin_.
+- Every linked resource belongs to its author; this repository contains only original summaries and links.
+- Falstad CircuitJS by Paul Falstad and Iain Sharp (GPLv2), embedded from falstad.com.
