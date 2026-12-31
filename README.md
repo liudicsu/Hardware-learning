@@ -32,7 +32,7 @@ Month 10 is complete: 7 of 7 lessons.
 | 9 | Long-horizon tasks, contact control & mobile manipulation (site supplement) / 长时程任务、接触力控与移动操作（本站补充） | 9 |
 | 10 | Generative policies, real-time inference & real-world RL (site supplement) / 生成式策略、实时推理与真实世界强化学习（本站补充） | 7 |
 | 11 | Actuator hardware, tactile contact & cross-embodiment collection (site supplement) / 执行器硬件、触觉接触与跨本体采集（本站补充） | 7 |
-| 12 | Frontier robot hardware: deterministic buses, tendon & QDD mechanisms, event vision & safe field operation (site supplement) / 前沿机器人硬件：确定性总线、肌腱与准直驱机构、事件视觉与现场安全运行（本站补充） || 3 |
+| 12 | Frontier robot hardware: deterministic buses, tendon & QDD mechanisms, event vision & safe field operation (site supplement) / 前沿机器人硬件：确定性总线、肌腱与准直驱机构、事件视觉与现场安全运行（本站补充） | 3 |
 
 Each lesson has an explanation, worked examples, quizzes with instant feedback, a hands-on task checklist and
 resource cards; Month 1 embeds the official [Falstad](https://www.falstad.com/circuit/) circuit simulator.
