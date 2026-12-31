@@ -20,5 +20,6 @@ run_diff () {
 
 run_diff canfd_bittiming_tdc_toy "$ROOT/canfd-bittiming-tdc/canfd_bittiming_tdc_toy.py"
 run_diff capstan_tendon_toy "$ROOT/capstan-tendon-mechanisms/capstan_tendon_toy.py"
+run_diff qdd_actuator_toy "$ROOT/qdd-actuator-sizing/qdd_actuator_toy.py"
 
 exit $fail

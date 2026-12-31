@@ -7511,6 +7511,58 @@ export const resources: Record<string, Resource> = {
     extra: true,
   },
 
+  "arxiv-urs-qdd-motor-metrics": {
+    id: "arxiv-urs-qdd-motor-metrics",
+    url: "https://arxiv.org/abs/2202.12365v1",
+    title: {
+      zh: "准直驱执行器电机选型的替代指标（Urs 等，arXiv:2202.12365v1）",
+      en: "Alternative metrics to select motors for Quasi-Direct Drive actuators (Urs et al., arXiv:2202.12365v1)",
+    },
+    author: "Karthik Urs, Challen Enninful Adu, Elliott J. Rouse, Talia Y. Moore (University of Michigan)",
+    kind: "textbook",
+    cost: { zh: "免费（arXiv）", en: "Free (arXiv)" },
+    summary: {
+      zh: "arXiv 2202.12365v1。提出传动比不变的响应性指标 S_M = J_m / K_M^2 与转矩比惯量 S_T = J_m / K_T^2，给出通用电机常数 K_M = sqrt(K_T K_B / R_phi) 并实测对比 T-Motor RI50 与 U8，剖析薄环气隙半径缩放律与真实定子铜填充的偏差。数值以原文为准；本页未运行实机测试。",
+      en: "arXiv 2202.12365v1. Introduces gear-ratio-invariant motor selection metrics S_M = J_m / K_M^2 and S_T = J_m / K_T^2, states general K_M = sqrt(K_T K_B / R_phi), and benchmarks T-Motor RI50 vs U8 to show why stator copper fill deviates from ideal thin-ring gap-radius scaling. Upstream paper is authoritative (以原文为准); no physical motor is run on this page (本页未运行).",
+    },
+    license: { zh: "预印本（arXiv 非独占分发许可），© 原作者；仅提供外链", en: "Preprint (arXiv non-exclusive distribution licence), © authors; external link only" },
+    extra: true,
+  },
+  "arxiv-urs-3dp-qdd-actuators": {
+    id: "arxiv-urs-3dp-qdd-actuators",
+    url: "https://arxiv.org/abs/2202.12395v1",
+    title: {
+      zh: "面向腿式运动的开源 3D 打印执行器设计与表征（Urs 等，arXiv:2202.12395v1）",
+      en: "Design and Characterization of 3D Printed, Open-Source Actuators for Legged Locomotion (Urs et al., arXiv:2202.12395v1)",
+    },
+    author: "Karthik Urs, Challen Enninful Adu, Elliott J. Rouse, Talia Y. Moore (University of Michigan)",
+    kind: "textbook",
+    cost: { zh: "免费（arXiv）", en: "Free (arXiv)" },
+    summary: {
+      zh: "arXiv 2202.12395v1。对比 7.5:1 行星、15.04:1 沃尔夫勒姆与 MIT Mini Cheetah 6:1 基准执行器，通过频域反驱辨识验证 J_a ~ N^2 J_m（92 %–98 % VAF），给出双节点热 RC 模型与约 3.5 倍风扇散热优势，并指出低速高转矩下大减速比更高效。数值以原文为准；本页未运行实体测功机。",
+      en: "arXiv 2202.12395v1. Benchmarks 7.5:1 planetary, 15.04:1 Wolfrom, and MIT Mini Cheetah 6:1 actuators, validates J_a ~ N^2 J_m via frequency-domain backdriving (92 %–98 % VAF), identifies two-node thermal RC models with ~3.5x fan cooling gain, and shows higher ratios win slow high-torque regimes. Upstream paper is authoritative (以原文为准); no physical dynamometer is run on this page (本页未运行).",
+    },
+    license: { zh: "预印本（arXiv 非独占分发许可），© 原作者；仅提供外链", en: "Preprint (arXiv non-exclusive distribution licence), © authors; external link only" },
+    extra: true,
+  },
+  "arxiv-grimminger-odri-solo": {
+    id: "arxiv-grimminger-odri-solo",
+    url: "https://arxiv.org/abs/1910.00093v1",
+    title: {
+      zh: "面向腿式运动研究的开源力矩控制模块化机器人架构 ODRI Solo（Grimminger 等，arXiv:1910.00093v1）",
+      en: "An Open Torque-Controlled Modular Robot Architecture for Legged Locomotion Research — ODRI Solo (Grimminger et al., arXiv:1910.00093v1)",
+    },
+    author: "Felix Grimminger, Avadesh Meduri, Majid Khadiv, Julian Viereck, Manuel Wüthrich, Maximilien Naveau, Vincent Berenz, Steve Heim, Felix Widmaier, Jonathan Fiene, Alexander Badri-Spröwitz, Ludovic Righetti (MPI-IS / NYU)",
+    kind: "textbook",
+    cost: { zh: "免费（arXiv）", en: "Free (arXiv)" },
+    summary: {
+      zh: "arXiv 1910.00093v1。详述 ODRI Solo 开源准直驱模块：150 g、T-Motor 4004（300 kV）配 9:1 两级同步带、12 A 下输出 2.5 N*m，在 24 V 母线上以 10 kHz 运行双电机 FOC，支持仅靠电机电流的开环本体感受力矩控制。数值以原文为准；本页未运行实体模块。",
+      en: "arXiv 1910.00093v1. Details the open-source ODRI Solo QDD actuator module: 150 g, T-Motor 4004 (300 kV) with a 9:1 dual-stage timing belt producing 2.5 N*m at 12 A under 10 kHz dual-motor FOC on a 24 V bus for open-loop current-based proprioceptive torque control. Upstream paper is authoritative (以原文为准); no physical actuator is run on this page (本页未运行).",
+    },
+    license: { zh: "预印本（arXiv 非独占分发许可），© 原作者；仅提供外链", en: "Preprint (arXiv non-exclusive distribution licence), © authors; external link only" },
+    extra: true,
+  },
+
 }
 
 export function resourceUrl(r: Resource, locale: "zh" | "en"): string {
