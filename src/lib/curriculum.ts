@@ -2154,6 +2154,52 @@ const month12Lessons: Lesson[] = [
       },
     ],
   },
+  {
+    slug: "qdd-actuator-sizing",
+    title: {
+      zh: "准直驱（QDD）执行器选型：电机常数、反射惯量与热-速度权衡",
+      en: "Quasi-direct-drive (QDD) actuator sizing: motor constant, reflected inertia & thermal-speed trade-offs",
+    },
+    minutes: 180,
+    summary: {
+      zh: "从通用电机常数 K_M = sqrt(K_T K_B / R_phi)、传动比不变指标（S_M、S_T）与薄环气隙缩放律出发，联合单自由度冲击缓解因子、热铜损连续转矩包络与 SVPWM 空载转速上限，完成 QDD、直驱与高减速比三架构的定量选型。",
+      en: "Combine general motor constant K_M = sqrt(K_T K_B / R_phi), gear-ratio-invariant metrics (S_M, S_T), and thin-ring gap-radius scaling with 1-DOF impact mitigation, hot-copper continuous torque, and SVPWM no-load speed ceilings to size QDD vs direct-drive and high-ratio actuators.",
+    },
+    objectives: [
+      {
+        zh: "能区分通用电机常数 K_M = sqrt(K_T K_B / R_phi) 与理想 PMSM 特例 K_T / sqrt(R_phi)，并计算传动比不变指标 S_M = J_m / K_M^2 与 S_T = J_m / K_T^2 及薄环气隙缩放偏差。",
+        en: "Distinguish general K_M = sqrt(K_T K_B / R_phi) from the ideal PMSM special case K_T / sqrt(R_phi), compute gear-ratio-invariant S_M = J_m / K_M^2 and S_T = J_m / K_T^2, and explain deviations from thin-ring gap-radius scaling.",
+      },
+      {
+        zh: "能计算反射转子惯量 J_a = N^2 J_m、单自由度冲击缓解因子 IMF_1D = J_l / (J_l + N^2 J_m)、含输出侧摩擦的热铜损连续转矩上限与幅值不变 SVPWM 空载转速上限。",
+        en: "Compute reflected rotor inertia J_a = N^2 J_m, 1-DOF impact mitigation factor IMF_1D = J_l / (J_l + N^2 J_m), hot-copper continuous torque with output-side friction, and the amplitude-invariant SVPWM no-load speed ceiling.",
+      },
+      {
+        zh: "能复现检核点 C1–C6，并在动态小跑、触地冲击与重载静持负例三工况 CRN 玩具上比较 6:1 QDD、1:1 直驱与 50:1 高减速比三臂。",
+        en: "Reproduce checkpoints C1–C6 and compare 6:1 QDD, 1:1 direct-drive, and 50:1 high-ratio arms on the 3-regime CRN toy (dynamic trot, impact compliance, and heavy static-hold lose regime).",
+      },
+    ],
+    prereqs: [
+      "motors-drivers",
+      "transmissions",
+      "foc-actuator-lab",
+      "capstan-tendon-mechanisms",
+    ],
+    resources: [
+      "arxiv-urs-qdd-motor-metrics",
+      "arxiv-urs-3dp-qdd-actuators",
+      "arxiv-grimminger-odri-solo",
+    ],
+    tasks: [
+      {
+        id: "qdd-actuator-sizing",
+        text: {
+          zh: "运行 examples/month-12/qdd-actuator-sizing/qdd_actuator_toy.py，核对 C1–C6 检核点与三工况 CRN 结果（动态小跑与冲击缓解下 A 胜出，重载静持负例下 C 胜出且 A 达 152.77 C），并与 expected/qdd_actuator_toy.txt 逐字节一致。",
+          en: "Run examples/month-12/qdd-actuator-sizing/qdd_actuator_toy.py, verify checkpoints C1–C6 and all 3 CRN regimes (A wins dynamic trot and impact compliance; C wins the heavy static-hold lose regime while A reaches 152.77 C), and match expected/qdd_actuator_toy.txt byte-for-byte.",
+        },
+      },
+    ],
+  },
 ];
 
 
@@ -2453,6 +2499,10 @@ export const months: Month[] = [
         zh: "绞盘方程、拮抗腱预紧、导向摩擦与关节刚度/固有频率",
         en: "Capstan equation, antagonistic tendon pretension, guide friction & joint stiffness/natural frequency",
       },
+      {
+        zh: "准直驱（QDD）执行器选型：电机常数 K_M、反射惯量与热-速度权衡",
+        en: "Quasi-direct-drive (QDD) actuator sizing: motor constant K_M, reflected inertia & thermal-speed trade-offs",
+      },
     ],
     milestones: [
       {
@@ -2462,6 +2512,10 @@ export const months: Month[] = [
       {
         zh: "从 Euler-Eytelwein 方程与边界条件推出预紧阈值 T_pre > ΔT/2、多导向段效率 exp(-Σ μ_i φ_i) 与关节刚度/固有频率，并复现 C1–C6 与三工况 CRN 玩具（含蠕变松弛负例）。",
         en: "Derive T_pre > ΔT/2, multi-guide efficiency exp(-Σ μ_i φ_i), and joint stiffness/natural frequency from the Euler-Eytelwein equation and boundary conditions, then reproduce C1–C6 and the 3-regime CRN toy (including the creep-relaxation lose regime).",
+      },
+      {
+        zh: "结合通用电机常数 K_M、传动比不变指标（S_M、S_T）、单自由度冲击缓解因子与热铜损/SVPWM 包络，复现 C1–C6 与三工况 CRN 选型玩具（含重载静持负例）。",
+        en: "Combine general motor constant K_M, gear-ratio-invariant metrics (S_M, S_T), 1-DOF impact mitigation, and hot-copper/SVPWM envelopes to reproduce C1–C6 and the 3-regime CRN sizing toy (including the heavy static-hold lose regime).",
       },
     ],
     lessons: month12Lessons,

@@ -11,13 +11,13 @@ external resources are shown as cards with a link, and their copyright stays wit
 
 ## What the site contains / 网站内容
 
-Twelve months, 73 lessons (about 50 580 minutes of study time), all in Chinese (default, `/zh`) and English (`/en`).
+Twelve months, 74 lessons (about 50 760 minutes of study time), all in Chinese (default, `/zh`) and English (`/en`).
 Months 1–6 follow the original course; Months 7–12 are site supplements written here and are not part of it.
-Month 12 is open: 2 of 6 lessons.
+Month 12 is open: 3 of 6 lessons.
 Month 11 is complete: 7 of 7 lessons.
 Month 10 is complete: 7 of 7 lessons.
 
-十二个月、73 课（约 50 580 分钟）；第 1–6 个月沿用原课程，第 7–12 个月是本站补充内容；第 12 个月已开启（2/6 课），第 11 个月 7 课已全部写完。
+十二个月、74 课（约 50 760 分钟）；第 1–6 个月沿用原课程，第 7–12 个月是本站补充内容；第 12 个月已开启（3/6 课），第 11 个月 7 课已全部写完。
 
 | Month | Topic | Lessons |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ npm run dev         # http://localhost:3000 → redirects to /zh; /en for Englis
 Production build:
 
 ```bash
-npm run build       # prerenders every page (2 locales × home, about, resources, 12 months, 73 lessons)
+npm run build       # prerenders every page (2 locales × home, about, resources, 12 months, 74 lessons)
 npm start           # serves the build on http://localhost:3000 (npm start -- -p 3100 for another port)
 ```
 
@@ -198,23 +198,3 @@ MDX components, `CodeSource` / `SimOutput`, reproducibility). Decision notes and
 | Path | What |
 | --- | --- |
 | `src/app/[locale]/…` | Pages: home, month overview, lesson, resources, about (Next.js 16 App Router) |
-| `src/content/m<N>/<lesson>/{zh,en}.mdx` | Lesson bodies |
-| `src/lib/curriculum.ts` | Months, lessons, tasks, milestones (bilingual) |
-| `src/lib/resources.ts` | Resource cards: URL, author, licence, original summary; `extra: true` = our supplement, not in the original list |
-| `src/lib/circuits.ts` | Falstad circuits |
-| `src/components/mdx/*` | `Falstad`, `Quiz`, `Callout`, `Formula`, `CodeSource`, `SimOutput`, code blocks |
-| `src/components/progress/*` | localStorage progress UI |
-| `messages/{zh,en}.json` | UI strings (next-intl) |
-| `examples/month-N/` | Every program quoted in the lessons, with `check.sh` and `expected/` where there are real runs |
-| `tools/sim/` | simavr harness, toy models, ROS/MoveIt runners, `expected/` outputs, `reproduce.sh` |
-| `tools/check_quotes.py` | Lesson quotes vs. repository files |
-| `tools/check_links.py` | External link check (manual, not in CI) |
-| `docs/` | Content guide and notes |
-
-Stack: Next.js 16 (App Router, static generation) · React 19 · Tailwind CSS v4 · next-intl v4 · MDX (`@next/mdx`).
-
-## Credits & copyright / 版权
-
-- Course structure, goals, milestones and resource list: @DeRonin_.
-- Every linked resource belongs to its author; this repository contains only original summaries and links.
-- Falstad CircuitJS by Paul Falstad and Iain Sharp (GPLv2), embedded from falstad.com.

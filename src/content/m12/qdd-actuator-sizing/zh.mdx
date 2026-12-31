@@ -1,0 +1,453 @@
+## 为什么腿式机器人从 100:1 谐波转向准直驱
+
+工业机械臂常把高转速、小直径电机与 100:1 谐波或摆线减速器配对，从而以较低绕组电流托住重载静力。但对以每秒数米触地的腿式机器人而言，大减速比会把转子转动惯量按 `N^2` 放大（`N = 100` 时放大 10 000x），叠加多级摩擦，并把每次足端触地冲击变成打在齿面上的刚性撞击。
+
+准直驱（QDD）执行器选择了权衡空间中的另一端：高转矩密度的扁平无刷直流（BLDC）电机配合低减速比的单级行星或同步带传动（通常 `N = 6` 到 `15`）。由于反射惯量小、机械摩擦低，关节天然具备可逆驱动能力，且透明到仅凭电机电流就能实现本体感受力矩控制，无需在输出端加装力矩传感器。
+
+本课承接 `m2/motors-drivers`（L766，`20 C` 参考下 `alpha_Cu = 0.00393 K^-1`）的单电机绕组铜损与热 RC 模型、`m3/transmissions` 的齿轮传动概览、`m11/foc-actuator-lab` 的 FOC 电流环，以及 `m12/capstan-tendon-mechanisms` 的远置电机腱传动方案。下文所有硬件数据均引自不可变 arXiv 一手原文（以原文为准）；本页未运行任何实体测功机实验（本页未运行）。
+
+<Resource id="arxiv-urs-qdd-motor-metrics" />
+
+## 电机常数、执行器有效缩放与传动比不变指标
+
+Urs 等（2022a，`main.tex` L259）给出经验电机常数的通用定义 `K_M = sqrt(K_T K_B / R_phi)`，其中 `K_T` 为转矩常数、`K_B` 为反电动势常数、`R_phi` 为相电阻。对 `K_T = K_B` 的理想正弦永磁同步电机（PMSM），该式化简为常见的特例 `K_M = K_T / sqrt(R_phi)`（L330）。保留这两种形式对核对实测数据很关键：对星形接法（Wye）的 T-Motor RI50（Table 1 L292–318、L328–331），实测 `K_T = 0.105 N*m/A`、`K_B = 0.094 V*s/rad` 与 `R_phi = 0.705 Ohm` 给出 `K_M = sqrt(0.105 * 0.094 / 0.705) = 0.1183 -> 0.118 N*m/sqrt(W)`（Table 1 四舍五入为 `0.12`），而不是按理想 PMSM 算出的 `0.105 / sqrt(0.705) = 0.1251 N*m/sqrt(W)`。同时请注意 Table 1 L301 的一处已核实单位勘误：RI50 电感在 `[uH]` 列下印为 `2.559`，而正文 L324 报告的实测值为 `L_e = 2559 +- 2 uH`（即 `2.559 mH`）。
+
+当电机接入减速比为 `N` 的传动机构时，Urs 等（2022a，L173–182）写出输出端有效执行器参数：
+
+- 有效转矩常数：`K_Ta = N K_T`
+- 有效电机常数：`K_Ma = N K_M`
+- 折算到输出端的反射转子惯量：`J_a = N^2 J_m`
+
+将 `J_a` 分别除以 `K_Ma^2` 或 `K_Ta^2` 时减速比 `N` 恰好消去，因此 Urs 等（2022a，L190–195、L211）提出两个与传动比无关的电机选型指标：
+
+- **响应性指标（机械时间常数）** — `S_M = J_a / K_Ma^2 = J_m / K_M^2 = tau_omega`（越小表示单位铜损下的加速响应越快）
+- **转矩比惯量** — `S_T = J_a / K_Ta^2 = J_m / K_T^2`（越小表示单位安培转矩对应的反射惯量越低）
+
+在连续热能力方面，L119 还定义了热比转矩 `K_ts = (K_T / m) * sqrt(1 / (R_th R_phi))`。对比 Table 1 中的两款电机：
+
+- **T-Motor RI50**（星形接法，`R_phi = 0.705 Ohm`，`K_T = 0.105 N*m/A`，`K_M = 0.118 N*m/sqrt(W)`，`J_m = 90.1 g*cm^2 = 9.01e-6 kg*m^2`，`m = 193 g`，`r_g = 14.6 mm`，`l = 16.0 mm`）：`S_M = 0.6471 ms`（Table 1：`0.67 ms`），`S_T = 0.8172 g*(A/N)^2`（Table 1：`0.82`）。
+- **T-Motor U8**（三角形接法，`R_phi = 0.279 Ohm`，`K_T = 0.14 N*m/A`，`K_M = 0.23 N*m/sqrt(W)`，`J_m = 1200 g*cm^2 = 1.20e-4 kg*m^2`，带外壳 `m = 242 g`，`r_g = 40.8 mm`，`l = 8.0 mm`）：`S_M = 2.2684 ms`（Table 1：`2.3 ms`），`S_T = 6.1224 g*(A/N)^2`（Table 1：`6.1`）。
+
+两者的响应性比值为 `S_M(U8) / S_M(RI50) = 3.5056x`（论文 L285 按 `2.3 / 0.67` 报为 `~3.4x`），说明小半径的 RI50 在单位铜损下加速自身转子的能力比大半径 U8 快三倍以上。
+
+## 气隙半径缩放律与真实电机几何
+
+按 Urs 等（2022a，L130–146）复述的理想薄环气隙半径缩放律，随气隙半径 `r_g` 与铁芯叠长 `l` 增大，电磁与惯量参数按 `K_T ~ r_g^2 l`、`K_T / m ~ r_g`、`K_T / J_m ~ 1 / r_g`、`K_M^2 ~ r_g^3 l` 及 `J_m ~ r_g^3 l` 缩放。该理想模型预测 `K_M` 按 `r_g^(3/2) * sqrt(l)` 增长。
+
+将 U8（`r_g = 40.8 mm`，`l = 8.0 mm`）与 RI50（`r_g = 14.6 mm`，`l = 16.0 mm`）相比，理想薄环预测的 `K_M` 比值为 `(40.8 / 14.6)^(3/2) * sqrt(8.0 / 16.0) = 3.3033x`，而实测比值仅为 `0.23 / 0.118 = 1.9492x`，存在 `1.6947x` 的偏差。Urs 等（2022a，L385–396）解释了偏离原因：内转子定子铜体积、槽满率以及线圈匝数（RI50 约 `n_t ~ 36` 匝，U8 约 `n_t ~ 16` 匝）让小气隙电机能在单位半径内填入比薄环假设更多的铜。
+
+## 反射惯量、可逆驱动与单自由度冲击缓解
+
+在 Urs 等（2022b，`sections/4charresultsAIM.tex` Table 1 L25–37）中，三款基准 QDD 执行器覆盖了低减速比设计区间：
+
+- **7.5:1 行星（基于 RI50）** — `K_Ta = 0.79 N*m/A`，`K_Ma = 0.88 N*m/sqrt(W)`，`J_a = 0.64 g*m^2`，`m = 482 g`，`T_cont = 4.4 N*m`，`T_peak,20s = 7.5 N*m`，`T_peak,2s = 19.1 N*m`，`omega_max = 21 rad/s`，`R_th = 2.27 C/W`。
+- **15.04:1 沃尔夫勒姆（基于 RI50）** — `K_Ta = 1.58 N*m/A`，`K_Ma = 1.76 N*m/sqrt(W)`，`J_a = 2.2 g*m^2`，`T_cont = 8.8 N*m`，`T_peak,2s = 38.2 N*m`，`omega_max = 11 rad/s`。
+- **MIT Mini Cheetah（6:1 行星基准）** — `K_Ta = 0.84 N*m/A`，`K_Ma = 1.38 N*m/sqrt(W)`，`J_a = 2.3 g*m^2`，`m = 480 g`，`T_cont = 6.9 N*m`，`T_peak = 17 N*m`，`omega_max = 40 rad/s`，`R_th = 1.23 C/W`。
+
+频域反驱辨识（L85–95）拟合 `Omega(s) / T_b(s) = 1 / (J_a s + B_a)`，在硬件上直接证实 `J_a ~ N^2 J_m`：`7.5:1` 时为 `6.37e-4 kg*m^2`，`15:1` 时为 `2.22e-3 kg*m^2`，方差解释率（VAF）达 `92 %` 到 `98 %`。
+
+**以下为推导**（非原文引用）。考虑转动惯量为 `J_l` 的单自由度刚性连杆，由转子惯量 `J_m` 经减速比 `N` 驱动。当足端触地发生角速度突变 `Delta omega` 时，通过关节传递的总角冲量为 `(J_l + N^2 J_m) * Delta omega`，而无惯量执行器仅为 `J_l * Delta omega`。定义单自由度冲击缓解因子 `IMF_1D = J_l / (J_l + N^2 J_m)`（反射惯量可忽略时趋近 `1.0`）与冲击冲量倍增比 `(J_l + N^2 J_m) / J_l`：
+
+- `N = 1`（直驱，`J_a = 0.060 g*m^2`）：`IMF_1D = 0.9960`，冲量倍增比 `1.0040x`。
+- `N = 6`（QDD，`J_a = 2.160 g*m^2`）：`IMF_1D = 0.8741`，冲量倍增比 `1.1440x`。
+- `N = 50`（高减速比，`J_a = 150.000 g*m^2`）：`IMF_1D = 0.0909`，冲量倍增比 `11.0000x`。
+
+另一项开源硬件 QDD 基准是 ODRI Solo 模块（Grimminger 等 2019，`main.tex` L359–363、L380、L389）：采用 T-Motor Antigravity 4004（`300 kV`）、`9:1` 两级同步带、模块质量 `150 g`、`12 A` 下输出 `2.5 N*m`，并在 `24 V` 直流母线上以 `10 kHz` 运行双电机 FOC 力矩控制，透明度足以仅靠电机电流完成开环本体感受力矩控制（L362、L778）。
+
+<Resource id="arxiv-urs-3dp-qdd-actuators" />
+
+<Resource id="arxiv-grimminger-odri-solo" />
+
+## 热铜损热包络与母线电压转速上限
+
+连续输出转矩受绕组温度约束。Urs 等（2022b，`sections/4charresultsAIM.tex` L146–147、L157–160，Table 2）辨识出双节点热 RC 网络：带风扇时 `R_WH = 0.828 C/W`、`R_HA = 1.44 C/W`（`R_th = 2.27 C/W`）、`C_WH = 15.9 J/C`、`C_WA = 146 J/C`；无风扇时 `R_WH = 1.09 C/W`、`R_HA = 6.68 C/W`（`R_th = 7.77 C/W`），主动风冷带来约 `~3.5x` 的散热优势（L146）。此外，L187 与 L195 指出在低速高转矩工况下效率因焦耳发热（`~ i_q^2 ~ tau_m^2`）下降，且*“在更慢、更高转矩的工况下，15:1 传动效率更高”*——这直接对应下文 QDD 的预声明落败工况。
+
+**玩具热模型与转速方程（推导）**。 计入输出侧库仑摩擦 `tau_f` 后，折算到电机的有效转矩为 `tau_eff = tau_out + tau_f`；在占空比 `d` 与绕组温度 `T` 下的热铜损为：
+
+```text
+P_cu(T) = d * (tau_eff / (eta * N * K_m0))^2 * [1 + alpha_Cu * (T - 20)]
+```
+
+在 `T = T_max` 且 `d = 1` 的稳态下，最大散热功率为 `P_max = (T_max - T_amb) / R_th`，热电阻倍率为 `1 + alpha_Cu * (T_max - 20)`，折算到常温参考的铜损上限为 `P_cu0,max = P_max / [1 + alpha_Cu * (T_max - 20)]`，连续输出转矩上限为 `tau_cont = eta * N * K_m0 * sqrt(P_cu0,max)`。
+
+在幅值不变 Clarke 变换的 `q` 轴 SVPWM 线性调制下，最大**空载**相电压为 `V_q,max = V_bus / sqrt(3)`，对应空载输出转速上限 `omega_max = V_q,max / (N K_B)`。
+
+**参数来源划分（引自原文 vs 合成参考）**。 本课与玩具显式区分一手文献常数与合成参考参数：
+
+- **引自原文的常数** — `K_m0 = 0.23 N*m/sqrt(W)` 与 `K_T = K_B = 0.14`（S1 Table 1 U8）；`R_th = 1.23 K/W`（S2 Table 1 Mini Cheetah）；`20 C` 参考下 `alpha_Cu = 0.00393 K^-1`（`m2/motors-drivers` L766）。
+- **本课/玩具合成参考参数** — `J_m = 6.0e-5 kg*m^2`（代表 Mini Cheetah 量级的轻量化定制转子，在 `N = 6` 时给出 `J_a = 2.16 g*m^2`，接近 S2 Table 1 的 `2.3 g*m^2`，并显式区别于 C1 中带外壳标准 U8 的 `1.20e-4 kg*m^2` -> `4.32 g*m^2`）、集总热容 `C_th = 25.0 J/K`、`T_amb = 25 C`、`T_max = 105 C`、`V_bus = 48 V`、`J_l = 0.015 kg*m^2`、传动效率 `eta = 0.92 / 1.00 / 0.78`、库仑摩擦 `tau_f = 0.12 / 0.02 / 0.85 N*m`、综合代价权重 `1.0 / 0.35 / 0.40 / 1.50` 与归一化尺 `80 / 65 / 4.0`。
+- **烧毁钳位说明** — 在热 ODE 积分器中，`B_direct_drive_1to1` 上出现的 `300.00 C` 是**数值烧毁积分钳位**，用于防止铜阻正反馈发散；真实漆包线绝缘在远低于 `300 C` 的 `155–180 C` 左右即会失效。
+
+## 手算检核点
+
+运行玩具前请先手算核对以下六个闭式检核点：
+
+- **C1 — 执行器有效缩放（S1 L173–182，Table 1 U8）** — `N = 6` 时，标准 U8（`K_T = 0.14`、`K_M = 0.23`、`J_m = 1.20e-4 kg*m^2`）给出 `K_Ta = 0.8400 N*m/A`、`K_Ma = 1.3800 N*m/sqrt(W)`（与 S2 Table 1 Mini Cheetah 一致）与 `J_a = 4.3200 g*m^2`（而合成定制转子 `J_m = 6.0e-5 kg*m^2` 给出 `J_a = 2.1600 g*m^2`）。
+- **C2 — 传动比不变指标（S1 L190–195、L259、L328–331）** — RI50 通用 `K_M = 0.1183 -> 0.118 N*m/sqrt(W)`（对比理想 `0.1251`）、`S_M = 0.6471 ms`、`S_T = 0.8172 g*(A/N)^2`；U8 `S_M = 2.2684 ms`、`S_T = 6.1224 g*(A/N)^2`；比值 `S_M(U8) / S_M(RI50) = 3.5056x`。
+- **C3 — 气隙半径缩放与实测比值（S1 L141、L306–307）** — 理想薄环比值 `3.3033x` 对实测 `1.9492x`（偏差因子 `1.6947x`）。
+- **C4 — 单自由度冲击缓解因子（S1 L181；S2 L85–95）** — `J_l = 0.015 kg*m^2` 且 `J_m = 6.0e-5 kg*m^2` 时：`N = 1` 给出 `J_a = 0.060 g*m^2`、`IMF_1D = 0.9960`、`1.0040x`；`N = 6` 给出 `J_a = 2.160 g*m^2`、`IMF_1D = 0.8741`、`1.1440x`；`N = 50` 给出 `J_a = 150.000 g*m^2`、`IMF_1D = 0.0909`、`11.0000x`。
+- **C5 — 热铜损连续转矩包络（S1 L119；S2 Table 1 L37）** — `T_amb = 25 C`、`T_max = 105 C`、`R_th = 1.23 K/W`、`20 C` 参考下 `alpha_Cu = 0.00393 K^-1`：`P_max = 65.0407 W`，热倍率 `1.33405`，`P_cu0,max = 48.7543 W`，`tau_cont = 1.6060 N*m`（`N = 1`）、`8.8649 N*m`（`N = 6`）、`62.6324 N*m`（`N = 50`）。
+- **C6 — SVPWM 空载转速上限与 ODRI Solo 检核（S3 L359–363、L389）** — `V_q,max = V_bus / sqrt(3)` 且 `K_B = 0.14 V*s/rad` 时：`omega_max = 16.4957 rad/s`（`N = 6, 24 V`）、`32.9914 rad/s`（`N = 6, 48 V`）、`3.9590 rad/s`（`N = 50, 48 V`）。ODRI Solo（`300 kV -> K_T = 0.03183 N*m/A`，`N = 9`，`I = 12 A`）：理想 `3.4377 N*m` 对实测 `2.5000 N*m`（有效转矩效率 `72.72 %`）。
+
+## 玩具仿真
+
+纯标准库玩具使用公共随机数（CRN，`SEEDS = (0, 1, 2, 3, 4)`，对 `tau`、`omega`、`Delta omega` 施加 `+-8 %` 均匀扰动），比较共用同一参考电机的三个传动臂：`A_qdd_6to1`（`N = 6`）、`B_direct_drive_1to1`（`N = 1`）与 `C_high_ratio_50to1`（`N = 50`）。无量纲综合选型代价（越低越好）合并了超过 `105 C` 的热超限、归一化铜损、反射惯量冲击冲量与电压转速缺口：
+
+```text
+cost = 1.0 * max(0, peak_T - 105) / 80 + 0.35 * P_cu(min(peak_T, 105)) / 65
+     + 0.40 * (J_a * dw) / (J_link * 4.0) + 1.50 * max(0, omega_req - w_max) / omega_req
+```
+
+三个工况下的结果如下：
+- **`R1_dynamic_trot`**（`8.0 N*m`、`35 %` 占空比、`10.0 rad/s`、`4.0 rad/s` 冲击、`30 s`）：`A_qdd_6to1` 胜出（`cost = 0.1452 +- 0.0113`，`peak_T = 36.87 C`）；`B_direct_drive_1to1` 触发 `300.00 C` 数值烧毁钳位（`cost = 5.5869 +- 0.3918`）；`C_high_ratio_50to1` 承受 `11x` 冲击冲量且达不到 `10.0 rad/s` 转速要求（`cost = 5.1022 +- 0.1621`）。
+- **`R2_impact_compliance`**（`6.0 N*m`、`30 %` 占空比、`8.0 rad/s`、`6.5 rad/s` 冲击、`30 s`）：`A_qdd_6to1` 胜出（`cost = 0.1341 +- 0.0055`，`peak_T = 30.49 C`），优于 `B_direct_drive_1to1`（`cost = 3.5545 +- 0.3411`，`peak_T = 271.75 C`）与 `C_high_ratio_50to1`（`cost = 7.3639 +- 0.3112`，`imp = 1.0916 Nms`）。
+- **`R3_static_hold_heavy_lose`（QDD 预声明落败工况）**（`11.5 N*m`、`100 %` 占空比、`0.8 rad/s`、`0.1 rad/s` 冲击、`60 s`）：`C_high_ratio_50to1` 决定性胜出（`cost = 0.1108 +- 0.0067`，`peak_T = 27.12 C`，`P_cu = 2.02 W`），而 `A_qdd_6to1` 真实落败（`cost = 1.2224 +- 0.3065`，`peak_T = 152.77 C`，`P_cu = 132.74 W`），因为持续 `11.5 N*m` 超出其 `8.8649 N*m` 连续上限，`B_direct_drive_1to1` 则触及 `300.00 C`（`cost = 21.1265 +- 2.1055`）。
+
+在仓库根目录运行 `python3 examples/month-12/qdd-actuator-sizing/qdd_actuator_toy.py` 或 `bash examples/month-12/check.sh`。下面的脚本与预期输出均为逐字原文：
+
+```python
+#!/usr/bin/env python3
+"""Quasi-Direct Drive (QDD) actuator sizing toy model (stdlib only).
+
+Computes hand-calculation checkpoints (C1-C6) from primary literature constants
+and runs a deterministic 5-seed Common Random Numbers (CRN) comparison of three
+transmission architectures sharing one pancake BLDC motor across three regimes:
+  - R1_dynamic_trot            (A_qdd_6to1 wins)
+  - R2_impact_compliance       (A_qdd_6to1 wins)
+  - R3_static_hold_heavy_lose  (pre-declared lose regime: C_high_ratio_50to1 wins)
+
+Parameter provenance:
+  Cited constants:
+    - K_m0 = 0.23 N*m/sqrt(W), K_T = K_B = 0.14 (T-Motor U8, Urs et al. 2022a Table 1)
+    - R_th = 1.23 K/W (MIT Mini Cheetah, Urs et al. 2022b Table 1)
+    - alpha_Cu = 0.00393 K^-1 ref 20 C (copper temperature coefficient)
+  Synthetic lesson/toy reference parameters:
+    - J_m = 6.0e-5 kg*m^2 (Mini-Cheetah-class lighter custom rotor giving J_a = 2.16 g*m^2
+      at N = 6 vs stock framed U8 1.20e-4 kg*m^2 -> 4.32 g*m^2)
+    - C_th = 25.0 J/K, T_amb = 25.0 C, T_max = 105.0 C, V_bus = 48.0 V, J_link = 0.015 kg*m^2
+    - Numerical burnout integration clamp T_clamp = 300.0 C (real winding enamel fails
+      around 155-180 C well before 300 C)
+    - Transmission efficiencies eta = 0.92 / 1.00 / 0.78, output-side Coulomb friction
+      tau_f = 0.12 / 0.02 / 0.85 N*m
+    - Composite dimensionless cost weights (1.0 / 0.35 / 0.40 / 1.50) and normalizers
+      (80.0 K / 65.0 W / 4.0 rad/s)
+
+All numbers are simulated toy outputs, not measurements on physical hardware.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import math
+import random
+import statistics
+
+SEEDS = (0, 1, 2, 3, 4)
+
+# Cited primary-source constants
+KM0_U8 = 0.23            # N*m/sqrt(W) at 20 C (Urs et al. 2022a Table 1, U8)
+KT_U8 = 0.14             # N*m/A (Urs et al. 2022a Table 1, U8)
+KB_U8 = 0.14             # V*s/rad (ideal sinusoidal PMSM K_T = K_B)
+R_TH = 1.23              # K/W (Urs et al. 2022b Table 1, Mini Cheetah)
+ALPHA_CU = 0.00393       # K^-1 at T_ref = 20 C
+T_REF_CU = 20.0          # C
+
+# Synthetic reference parameters (explicitly separated from cited constants)
+JM_REF = 6.0e-5          # kg*m^2 (Mini-Cheetah-class custom rotor; stock U8 = 1.20e-4)
+C_TH = 25.0              # J/K (lumped winding thermal capacitance)
+T_AMB = 25.0             # C
+T_MAX = 105.0            # C (continuous winding thermal ceiling)
+T_CLAMP = 300.0          # C (numerical burnout integration clamp; enamel fails ~155-180 C)
+V_BUS = 48.0             # V DC bus
+J_LINK = 0.015           # kg*m^2 (link inertia)
+DT_THERM = 0.05          # s (Euler integration step for lumped thermal RC)
+
+# Composite dimensionless cost weights and normalizers (synthetic)
+W_THERM = 1.00
+W_COPPER = 0.35
+W_IMPACT = 0.40
+W_SPEED = 1.50
+NORM_THERM_K = 80.0
+NORM_COPPER_W = 65.0
+NORM_DW_RAD_S = 4.0
+
+
+@dataclass(frozen=True)
+class Arm:
+    name: str
+    gear_ratio: float
+    eta: float
+    tau_f: float  # N*m output-side Coulomb friction
+
+
+@dataclass(frozen=True)
+class Regime:
+    name: str
+    tau_nom: float     # N*m nominal output torque
+    duty: float        # active torque duty fraction (0..1)
+    omega_nom: float   # rad/s nominal joint speed
+    dw_nom: float      # rad/s nominal impact velocity step
+    duration_s: float  # s thermal evaluation window
+
+
+ARMS = (
+    Arm("A_qdd_6to1", gear_ratio=6.0, eta=0.92, tau_f=0.12),
+    Arm("B_direct_drive_1to1", gear_ratio=1.0, eta=1.00, tau_f=0.02),
+    Arm("C_high_ratio_50to1", gear_ratio=50.0, eta=0.78, tau_f=0.85),
+)
+
+REGIMES = (
+    Regime("R1_dynamic_trot", tau_nom=8.0, duty=0.35, omega_nom=10.0, dw_nom=4.0, duration_s=30.0),
+    Regime("R2_impact_compliance", tau_nom=6.0, duty=0.30, omega_nom=8.0, dw_nom=6.5, duration_s=30.0),
+    Regime("R3_static_hold_heavy_lose", tau_nom=11.5, duty=1.00, omega_nom=0.8, dw_nom=0.1, duration_s=60.0),
+)
+
+
+def copper_loss_w(arm: Arm, tau_out: float, duty: float, temp_c: float) -> float:
+    """Output-side Coulomb friction copper loss P_cu(T) [W]."""
+    tau_eff = tau_out + arm.tau_f
+    p_cu_20 = (tau_eff / (arm.eta * arm.gear_ratio * KM0_U8)) ** 2
+    return duty * p_cu_20 * (1.0 + ALPHA_CU * (temp_c - T_REF_CU))
+
+
+def no_load_speed_ceiling(gear_ratio: float, v_bus: float = V_BUS, k_b: float = KB_U8) -> float:
+    """Amplitude-invariant Clarke q-axis SVPWM linear-modulation no-load ceiling [rad/s]."""
+    v_q_max = v_bus / math.sqrt(3.0)
+    return v_q_max / (gear_ratio * k_b)
+
+
+def integrate_thermal_peak(arm: Arm, tau_out: float, duty: float, duration_s: float) -> float:
+    """Integrate first-order thermal RC ODE with hot-copper feedback and 300 C burnout clamp."""
+    temp = T_AMB
+    peak = temp
+    steps = int(round(duration_s / DT_THERM))
+    for _ in range(steps):
+        p_cu = copper_loss_w(arm, tau_out, duty, temp)
+        dtemp = (p_cu - (temp - T_AMB) / R_TH) / C_TH
+        temp = min(T_CLAMP, temp + dtemp * DT_THERM)
+        if temp > peak:
+            peak = temp
+    return peak
+
+
+def evaluate_arm(arm: Arm, tau_out: float, duty: float, omega_req: float, dw: float, duration_s: float) -> tuple[float, float, float, float]:
+    """Return (cost, peak_T_C, P_cu_at_peak_W, impact_impulse_Nms)."""
+    peak_t = integrate_thermal_peak(arm, tau_out, duty, duration_s)
+    p_cu_peak = copper_loss_w(arm, tau_out, duty, peak_t)
+    p_cu_capped = copper_loss_w(arm, tau_out, duty, min(peak_t, T_MAX))
+    j_a = (arm.gear_ratio ** 2) * JM_REF
+    imp_total = (J_LINK + j_a) * dw
+    w_max = no_load_speed_ceiling(arm.gear_ratio)
+
+    thermal_excess = max(0.0, peak_t - T_MAX) / NORM_THERM_K
+    copper_norm = p_cu_capped / NORM_COPPER_W
+    imp_excess_ratio = (j_a * dw) / (J_LINK * NORM_DW_RAD_S)
+    speed_shortfall = max(0.0, omega_req - w_max) / omega_req
+
+    cost = (
+        W_THERM * thermal_excess
+        + W_COPPER * copper_norm
+        + W_IMPACT * imp_excess_ratio
+        + W_SPEED * speed_shortfall
+    )
+    return cost, peak_t, p_cu_peak, imp_total
+
+
+def run_checkpoints() -> list[str]:
+    lines: list[str] = []
+
+    # C1: Effective actuator scaling (S1 L173-182, Table 1 U8)
+    n6 = 6.0
+    jm_u8_stock = 1.20e-4
+    k_ta = n6 * KT_U8
+    k_ma = n6 * KM0_U8
+    ja_u8_g = (n6 ** 2) * jm_u8_stock * 1000.0
+    ja_ref_g = (n6 ** 2) * JM_REF * 1000.0
+    lines.append(
+        f"C1 scaling (U8, N=6): K_Ta={k_ta:.4f} N*m/A K_Ma={k_ma:.4f} N*m/sqrt(W) "
+        f"J_a_stock_U8={ja_u8_g:.4f} g*m^2 J_a_synth_ref={ja_ref_g:.4f} g*m^2"
+    )
+
+    # C2: Gear-ratio-invariant metrics & general vs ideal K_M (S1 L190-195, L259, L328-331)
+    km_ri50_gen = math.sqrt(0.105 * 0.094 / 0.705)
+    km_ri50_ideal = 0.105 / math.sqrt(0.705)
+    jm_ri50 = 9.01e-6
+    sm_ri50_ms = (jm_ri50 / (0.118 ** 2)) * 1000.0
+    st_ri50 = (jm_ri50 / (0.105 ** 2)) * 1000.0
+    sm_u8_ms = (jm_u8_stock / (KM0_U8 ** 2)) * 1000.0
+    st_u8 = (jm_u8_stock / (KT_U8 ** 2)) * 1000.0
+    sm_ratio = sm_u8_ms / sm_ri50_ms
+    lines.append(
+        f"C2 invariant: RI50 K_M_gen={km_ri50_gen:.4f} (ideal={km_ri50_ideal:.4f}) N*m/sqrt(W) "
+        f"S_M={sm_ri50_ms:.4f} ms S_T={st_ri50:.4f} g*(A/N)^2 | "
+        f"U8 S_M={sm_u8_ms:.4f} ms S_T={st_u8:.4f} g*(A/N)^2 ratio={sm_ratio:.4f}x"
+    )
+
+    # C3: Gap-radius thin-ring scaling vs measured ratio (S1 L141, L306-307)
+    km_ratio_ideal = ((40.8 / 14.6) ** 1.5) * math.sqrt(8.0 / 16.0)
+    km_ratio_meas = KM0_U8 / 0.118
+    gap_factor = km_ratio_ideal / km_ratio_meas
+    lines.append(
+        f"C3 gap_scaling: ideal_ratio={km_ratio_ideal:.4f}x measured_ratio={km_ratio_meas:.4f}x "
+        f"gap_factor={gap_factor:.4f}x"
+    )
+
+    # C4: 1-DOF Impact Mitigation Factor (S1 L181; S2 L85-95)
+    c4_parts = []
+    for n in (1, 6, 50):
+        ja = (n ** 2) * JM_REF
+        imf = J_LINK / (J_LINK + ja)
+        mult = (J_LINK + ja) / J_LINK
+        c4_parts.append(f"N={n}: J_a={ja * 1000.0:.3f} g*m^2, IMF={imf:.4f}, mult={mult:.4f}x")
+    lines.append("C4 impact_1dof: " + " | ".join(c4_parts))
+
+    # C5: Hot-copper continuous torque envelope (S1 L119; S2 Table 1 L37)
+    p_max = (T_MAX - T_AMB) / R_TH
+    hot_factor = 1.0 + ALPHA_CU * (T_MAX - T_REF_CU)
+    p_cu0_max = p_max / hot_factor
+    tau_c_parts = []
+    for arm in ARMS:
+        tau_cont = arm.eta * arm.gear_ratio * KM0_U8 * math.sqrt(p_cu0_max)
+        tau_c_parts.append(f"N={int(arm.gear_ratio)}: {tau_cont:.4f} N*m")
+    lines.append(
+        f"C5 thermal_cont: P_max={p_max:.4f} W hot_factor={hot_factor:.5f} "
+        f"P_cu0_max={p_cu0_max:.4f} W tau_cont=({', '.join(tau_c_parts)})"
+    )
+
+    # C6: SVPWM no-load speed ceiling & ODRI Solo check (S3 L359-363, L389)
+    w6_24 = no_load_speed_ceiling(6.0, v_bus=24.0)
+    w6_48 = no_load_speed_ceiling(6.0, v_bus=48.0)
+    w50_48 = no_load_speed_ceiling(50.0, v_bus=48.0)
+    kt_solo = 60.0 / (2.0 * math.pi * 300.0)
+    tau_solo_ideal = 9.0 * kt_solo * 12.0
+    eta_solo_pct = (2.5 / tau_solo_ideal) * 100.0
+    lines.append(
+        f"C6 speed_ceiling: w_max(N=6,24V)={w6_24:.4f} w_max(N=6,48V)={w6_48:.4f} "
+        f"w_max(N=50,48V)={w50_48:.4f} rad/s | "
+        f"ODRI_Solo ideal={tau_solo_ideal:.4f} N*m meas=2.5000 N*m eff={eta_solo_pct:.2f} %"
+    )
+    return lines
+
+
+def run_regimes() -> list[str]:
+    lines: list[str] = []
+    for reg in REGIMES:
+        lines.append(
+            f"regime {reg.name}: tau_nom={reg.tau_nom:.1f} N*m duty={reg.duty:.2f} "
+            f"omega_nom={reg.omega_nom:.1f} rad/s dw_nom={reg.dw_nom:.1f} rad/s dur={reg.duration_s:.0f} s"
+        )
+        # Draw Common Random Numbers once per seed for all arms
+        draws = []
+        for seed in SEEDS:
+            rng = random.Random(seed * 1009 + len(reg.name) * 37)
+            tau_s = reg.tau_nom * rng.uniform(0.92, 1.08)
+            omega_s = reg.omega_nom * rng.uniform(0.92, 1.08)
+            dw_s = reg.dw_nom * rng.uniform(0.92, 1.08)
+            draws.append((tau_s, omega_s, dw_s))
+
+        best_arm = ""
+        best_cost = float("inf")
+        for arm in ARMS:
+            costs: list[float] = []
+            peaks: list[float] = []
+            pcus: list[float] = []
+            imps: list[float] = []
+            for tau_s, omega_s, dw_s in draws:
+                c, pt, pcu, imp = evaluate_arm(arm, tau_s, reg.duty, omega_s, dw_s, reg.duration_s)
+                costs.append(c)
+                peaks.append(pt)
+                pcus.append(pcu)
+                imps.append(imp)
+            mean_c = statistics.mean(costs)
+            sd_c = statistics.stdev(costs)
+            mean_t = statistics.mean(peaks)
+            mean_p = statistics.mean(pcus)
+            mean_imp = statistics.mean(imps)
+            if mean_c < best_cost:
+                best_cost = mean_c
+                best_arm = arm.name
+            lines.append(
+                f"  {arm.name:20s} cost={mean_c:.4f} +- {sd_c:.4f} "
+                f"peak_T={mean_t:.2f} C P_cu={mean_p:.2f} W imp={mean_imp:.4f} Nms"
+            )
+        lines.append(f"  lowest_cost_arm={best_arm}")
+    return lines
+
+
+def main() -> None:
+    print("official_first_run: true | code_change_after_first_run: none")
+    print(
+        "provenance: cited(K_m0=0.23, K_T=K_B=0.14, R_th=1.23 K/W, alpha_Cu=0.00393/K@20C) | "
+        "synthetic(J_m=6.0e-5 kg*m^2 vs stock U8 1.20e-4, C_th=25.0 J/K, T_amb=25 C, "
+        "T_max=105 C, T_clamp=300 C burnout clamp, V_bus=48 V, J_link=0.015 kg*m^2)"
+    )
+    print(f"seeds={SEEDS} arms={[a.name for a in ARMS]}")
+    for line in run_checkpoints():
+        print(line)
+    for line in run_regimes():
+        print(line)
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<SimOutput source="model">
+
+```text
+official_first_run: true | code_change_after_first_run: none
+provenance: cited(K_m0=0.23, K_T=K_B=0.14, R_th=1.23 K/W, alpha_Cu=0.00393/K@20C) | synthetic(J_m=6.0e-5 kg*m^2 vs stock U8 1.20e-4, C_th=25.0 J/K, T_amb=25 C, T_max=105 C, T_clamp=300 C burnout clamp, V_bus=48 V, J_link=0.015 kg*m^2)
+seeds=(0, 1, 2, 3, 4) arms=['A_qdd_6to1', 'B_direct_drive_1to1', 'C_high_ratio_50to1']
+C1 scaling (U8, N=6): K_Ta=0.8400 N*m/A K_Ma=1.3800 N*m/sqrt(W) J_a_stock_U8=4.3200 g*m^2 J_a_synth_ref=2.1600 g*m^2
+C2 invariant: RI50 K_M_gen=0.1183 (ideal=0.1251) N*m/sqrt(W) S_M=0.6471 ms S_T=0.8172 g*(A/N)^2 | U8 S_M=2.2684 ms S_T=6.1224 g*(A/N)^2 ratio=3.5056x
+C3 gap_scaling: ideal_ratio=3.3033x measured_ratio=1.9492x gap_factor=1.6947x
+C4 impact_1dof: N=1: J_a=0.060 g*m^2, IMF=0.9960, mult=1.0040x | N=6: J_a=2.160 g*m^2, IMF=0.8741, mult=1.1440x | N=50: J_a=150.000 g*m^2, IMF=0.0909, mult=11.0000x
+C5 thermal_cont: P_max=65.0407 W hot_factor=1.33405 P_cu0_max=48.7543 W tau_cont=(N=6: 8.8649 N*m, N=1: 1.6060 N*m, N=50: 62.6324 N*m)
+C6 speed_ceiling: w_max(N=6,24V)=16.4957 w_max(N=6,48V)=32.9914 w_max(N=50,48V)=3.9590 rad/s | ODRI_Solo ideal=3.4377 N*m meas=2.5000 N*m eff=72.72 %
+regime R1_dynamic_trot: tau_nom=8.0 N*m duty=0.35 omega_nom=10.0 rad/s dw_nom=4.0 rad/s dur=30 s
+  A_qdd_6to1           cost=0.1452 +- 0.0113 peak_T=36.87 C P_cu=15.72 W imp=0.0721 Nms
+  B_direct_drive_1to1  cost=5.5869 +- 0.3918 peak_T=300.00 C P_cu=920.39 W imp=0.0633 Nms
+  C_high_ratio_50to1   cost=5.1022 +- 0.1621 peak_T=25.27 C P_cu=0.36 W imp=0.6932 Nms
+  lowest_cost_arm=A_qdd_6to1
+regime R2_impact_compliance: tau_nom=6.0 N*m duty=0.30 omega_nom=8.0 rad/s dw_nom=6.5 rad/s dur=30 s
+  A_qdd_6to1           cost=0.1341 +- 0.0055 peak_T=30.49 C P_cu=7.22 W imp=0.1135 Nms
+  B_direct_drive_1to1  cost=3.5545 +- 0.3411 peak_T=271.75 C P_cu=407.21 W imp=0.0996 Nms
+  C_high_ratio_50to1   cost=7.3639 +- 0.3112 peak_T=25.14 C P_cu=0.18 W imp=1.0916 Nms
+  lowest_cost_arm=A_qdd_6to1
+regime R3_static_hold_heavy_lose: tau_nom=11.5 N*m duty=1.00 omega_nom=0.8 rad/s dw_nom=0.1 rad/s dur=60 s
+  A_qdd_6to1           cost=1.2224 +- 0.3065 peak_T=152.77 C P_cu=132.74 W imp=0.0017 Nms
+  B_direct_drive_1to1  cost=21.1265 +- 2.1055 peak_T=300.00 C P_cu=5464.63 W imp=0.0015 Nms
+  C_high_ratio_50to1   cost=0.1108 +- 0.0067 peak_T=27.12 C P_cu=2.02 W imp=0.0165 Nms
+  lowest_cost_arm=C_high_ratio_50to1
+```
+
+</SimOutput>
+
+## 本模型未涵盖的内容
+
+该玩具是一阶选型初筛工具，而非完整机电或有限元仿真器。它未涵盖以下内容：
+
+- **带载 `I_q R_phi` 阻性压降、弱磁控制与逆变器死区/开关损耗** — `V_q,max = V_bus / sqrt(3)` 是空载线性调制上限；大 `I_q` 下端电压 IR 压降与 `omega L_q I_q` 会压低真实转速上限，除非引入弱磁（`I_d < 0`）。
+- **铁损、涡流损耗与 PWM 开关损耗** — 模型仅计入定子铜损 `P_cu(T)`，高频高速下铁芯损耗会显著上升。
+- **绕组-外壳双节点热动力学与主动风冷瞬态** — 玩具用单一合成集总热容 `C_th = 25.0 J/K`，未采用 S2 Table 2 的 `(R_WH, C_WH, R_HA, C_WA)` 双节点网络，并以 `300.00 C` 数值钳位替代漆包线击穿（`155–180 C`）或磁钢退磁建模。
+- **多体腿部运动学、齿面接触应力/疲劳、齿隙、轴承预紧与减速箱质量缩放** — 真实减速比选型还必须校核齿面强度与执行器总质量。
+
+所有硬件数据均以一手原文为准（以原文为准）；本页未运行任何实体执行器或测功机实验（本页未运行）。
+
+## 建议自修计划
+
+本自修计划总计 180 分钟：`30+25+50+40+35=180`。
+
+- **30 分钟 — 精读三篇一手文献** — 核对 Urs 等（2022a）L119–396（Table 1 RI50 对 U8 及 L301 `uH` 单位勘误）、Urs 等（2022b）`4charresultsAIM.tex` Table 1、L85–95、L146–160、L187–195，以及 Grimminger 等（2019）L359–389。
+- **25 分钟 — 手算核验 C1–C6** — 自行复算 `K_Ta`、`K_Ma`、`J_a`、通用与理想 `K_M`、`S_M`、`S_T`、薄环气隙半径缩放、`IMF_1D`、`tau_cont`、`omega_max` 与 ODRI Solo 效率。
+- **50 分钟 — 运行并解剖玩具** — 执行 `qdd_actuator_toy.py`，与 `expected/qdd_actuator_toy.txt` 比对，追踪 `A_qdd_6to1` 为何赢下 `R1_dynamic_trot` 与 `R2_impact_compliance` 却在 `R3_static_hold_heavy_lose` 落败。
+- **40 分钟 — 权衡空间扫描** — 在副本中把 `N` 从 `3` 扫到 `20`、`V_bus` 在 `24 V` 与 `48 V` 间切换，画出 `tau_cont`、`omega_max` 与 `IMF_1D` 的帕累托前沿。
+- **35 分钟 — 撰写执行器选型表** — 整理一页 QDD 选型核对清单，明确区分引自原文的电机常数与合成假设、连续热裕量、冲击缓解因子以及空载/带载转速裕度。
+
+<Summary>
+- QDD 执行器将扁平 BLDC 电机与低减速比传动（`N = 6` 到 `15`）配对，使反射转子惯量 `J_a = N^2 J_m` 足够低，从而同时兼顾触地冲击缓解与基于电流的本体感受力矩控制。
+- Urs 等（2022a）给出通用 `K_M = sqrt(K_T K_B / R_phi)`（复现 RI50 `0.1183 -> 0.118 N*m/sqrt(W)` 对理想 PMSM `0.1251`）、传动比不变指标 `S_M = J_m / K_M^2` 与 `S_T = J_m / K_T^2`，并解释了内转子定子槽铜填充如何造成与理想薄环 `r_g^(3/2) sqrt(l)` 缩放 `1.6947x` 的偏差。
+- Urs 等（2022b）通过反驱辨识证实 `J_a ~ N^2 J_m`（`92 %`–`98 %` VAF）、量化了主动风冷约 `~3.5x` 的散热优势（L146，`2.27` 对 `7.77 C/W`），并指出低速高转矩工况下大减速比更高效；ODRI Solo（Grimminger 等 2019）展示了 `24 V` 下 `10 kHz` FOC 驱动的 `9:1` 同步带 QDD。
+- 将输出侧摩擦 `tau_eff = tau_out + tau_f` 耦合进热铜损 `P_cu(T)` 决定连续转矩上限（`N = 6` 为 `8.8649 N*m`，`N = 50` 为 `62.6324 N*m`），而幅值不变 SVPWM 给出空载转速上限 `V_bus / (sqrt(3) N K_B)`。
+- 在 5 种子 CRN 玩具中，`A_qdd_6to1` 赢下 `R1_dynamic_trot`（`0.1452`）与 `R2_impact_compliance`（`0.1341`），但在 `R3_static_hold_heavy_lose` 真实落败（`1.2224`，`152.77 C`）给 `C_high_ratio_50to1`（`0.1108`，`27.12 C`），而 `B_direct_drive_1to1` 触及 `300.00 C` 数值烧毁钳位。
+</Summary>

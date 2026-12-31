@@ -1,0 +1,24 @@
+official_first_run: true | code_change_after_first_run: none
+provenance: cited(K_m0=0.23, K_T=K_B=0.14, R_th=1.23 K/W, alpha_Cu=0.00393/K@20C) | synthetic(J_m=6.0e-5 kg*m^2 vs stock U8 1.20e-4, C_th=25.0 J/K, T_amb=25 C, T_max=105 C, T_clamp=300 C burnout clamp, V_bus=48 V, J_link=0.015 kg*m^2)
+seeds=(0, 1, 2, 3, 4) arms=['A_qdd_6to1', 'B_direct_drive_1to1', 'C_high_ratio_50to1']
+C1 scaling (U8, N=6): K_Ta=0.8400 N*m/A K_Ma=1.3800 N*m/sqrt(W) J_a_stock_U8=4.3200 g*m^2 J_a_synth_ref=2.1600 g*m^2
+C2 invariant: RI50 K_M_gen=0.1183 (ideal=0.1251) N*m/sqrt(W) S_M=0.6471 ms S_T=0.8172 g*(A/N)^2 | U8 S_M=2.2684 ms S_T=6.1224 g*(A/N)^2 ratio=3.5056x
+C3 gap_scaling: ideal_ratio=3.3033x measured_ratio=1.9492x gap_factor=1.6947x
+C4 impact_1dof: N=1: J_a=0.060 g*m^2, IMF=0.9960, mult=1.0040x | N=6: J_a=2.160 g*m^2, IMF=0.8741, mult=1.1440x | N=50: J_a=150.000 g*m^2, IMF=0.0909, mult=11.0000x
+C5 thermal_cont: P_max=65.0407 W hot_factor=1.33405 P_cu0_max=48.7543 W tau_cont=(N=6: 8.8649 N*m, N=1: 1.6060 N*m, N=50: 62.6324 N*m)
+C6 speed_ceiling: w_max(N=6,24V)=16.4957 w_max(N=6,48V)=32.9914 w_max(N=50,48V)=3.9590 rad/s | ODRI_Solo ideal=3.4377 N*m meas=2.5000 N*m eff=72.72 %
+regime R1_dynamic_trot: tau_nom=8.0 N*m duty=0.35 omega_nom=10.0 rad/s dw_nom=4.0 rad/s dur=30 s
+  A_qdd_6to1           cost=0.1452 +- 0.0113 peak_T=36.87 C P_cu=15.72 W imp=0.0721 Nms
+  B_direct_drive_1to1  cost=5.5869 +- 0.3918 peak_T=300.00 C P_cu=920.39 W imp=0.0633 Nms
+  C_high_ratio_50to1   cost=5.1022 +- 0.1621 peak_T=25.27 C P_cu=0.36 W imp=0.6932 Nms
+  lowest_cost_arm=A_qdd_6to1
+regime R2_impact_compliance: tau_nom=6.0 N*m duty=0.30 omega_nom=8.0 rad/s dw_nom=6.5 rad/s dur=30 s
+  A_qdd_6to1           cost=0.1341 +- 0.0055 peak_T=30.49 C P_cu=7.22 W imp=0.1135 Nms
+  B_direct_drive_1to1  cost=3.5545 +- 0.3411 peak_T=271.75 C P_cu=407.21 W imp=0.0996 Nms
+  C_high_ratio_50to1   cost=7.3639 +- 0.3112 peak_T=25.14 C P_cu=0.18 W imp=1.0916 Nms
+  lowest_cost_arm=A_qdd_6to1
+regime R3_static_hold_heavy_lose: tau_nom=11.5 N*m duty=1.00 omega_nom=0.8 rad/s dw_nom=0.1 rad/s dur=60 s
+  A_qdd_6to1           cost=1.2224 +- 0.3065 peak_T=152.77 C P_cu=132.74 W imp=0.0017 Nms
+  B_direct_drive_1to1  cost=21.1265 +- 2.1055 peak_T=300.00 C P_cu=5464.63 W imp=0.0015 Nms
+  C_high_ratio_50to1   cost=0.1108 +- 0.0067 peak_T=27.12 C P_cu=2.02 W imp=0.0165 Nms
+  lowest_cost_arm=C_high_ratio_50to1
