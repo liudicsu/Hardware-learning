@@ -14356,7 +14356,7 @@ print("protocol pass")
   ok(/"arxiv-urs-qdd-motor-metrics": \{[\s\S]*?2202\.12365v1"[\s\S]*?kind: "textbook"[\s\S]*?extra: true/.test(res), "b57p1 resources: arxiv-urs-qdd-motor-metrics (textbook)");
   ok(/"arxiv-urs-3dp-qdd-actuators": \{[\s\S]*?2202\.12395v1"[\s\S]*?kind: "textbook"[\s\S]*?extra: true/.test(res), "b57p1 resources: arxiv-urs-3dp-qdd-actuators (textbook)");
   ok(/"arxiv-grimminger-odri-solo": \{[\s\S]*?1910\.00093v1"[\s\S]*?kind: "textbook"[\s\S]*?extra: true/.test(res), "b57p1 resources: arxiv-grimminger-odri-solo (textbook)");
-  ok(/Twelve months, 74 lessons \(about 50 760 minutes/.test(readme) && /Month 12 is open: 3 of 6 lessons\./.test(readme) && /十二个月、74 课（约 50 760 分钟）/.test(readme) && /第 12 个月已开启（3\/6 课）/.test(readme), "b57p1 README: 12 months / 74 lessons / 50 760 / 3 of 6");
+  ok(/Twelve months, 74 lessons \(about 50 760 minutes/.test(readme) && /Month 12 is open: 3 of 6 lessons\./.test(readme) && /十二个月、74 课（约 50 760 分钟）/.test(readme) && /第 12 个月已开启（3\/6 课）/.test(readme) && /\| 12 \|[^\n]*\| 3 \|/.test(readme), "b57p1 README: 12 months / 74 lessons / 50 760 / 3 of 6 / table row 3");
   ok(/QDD actuator sizing \(12\.3\)/.test(exReadme), "b57p1 examples/README.md: 12.3 listed");
   ok(/qdd-actuator-sizing\//.test(m12Readme), "b57p1 examples/month-12/README.md: 12.3 row");
   ok(/run_diff qdd_actuator_toy /.test(m12Check), "b57p1 examples/month-12/check.sh: qdd_actuator_toy hook");
